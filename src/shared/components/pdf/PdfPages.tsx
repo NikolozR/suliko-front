@@ -5,6 +5,26 @@
 import { Loader2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { findText, type TextRun } from "./findText";
+
+/**
+ * A piece of text to show on the page: drawn round and scrolled to. The first of `texts` found on
+ * the page is marked; `occurrence` picks among repeats of it. A new `key` scrolls to it again.
+ */
+export interface PdfHighlight {
+  key: string;
+  page: number;
+  texts: string[];
+  occurrence?: number;
+}
+
+/** A highlight's boxes, in CSS pixels from the page's top left. */
+interface Spot {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 /** A page of the PDF, in the points a PDF is measured in. */
 interface PageSize {
@@ -43,6 +63,7 @@ export function PdfPages({
   onFailed,
   onLoaded,
   loadingLabel,
+  highlight = null,
 }: {
   data: ArrayBuffer;
   /** 1 fits the page to the box; more is larger, and scrolls sideways. */
@@ -55,8 +76,11 @@ export function PdfPages({
   onLoaded?: (pages: number) => void;
   /** What shows while the PDF is opened. */
   loadingLabel: ReactNode;
+  /** Text to mark on its page and bring into view. */
+  highlight?: PdfHighlight | null;
 }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const pages = useRef(new Map<number, HTMLDivElement>());
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [sizes, setSizes] = useState<PageSize[] | null>(null);
   const [width, setWidth] = useState(0);
@@ -117,6 +141,24 @@ export function PdfPages({
 
   const pageWidth = Math.max(160, Math.round((width - MARGIN * 2) * zoom));
 
+  // Brought into view: the page at once, then the text itself once it is found on it.
+  const reveal = useCallback(
+    (page: number, top: number | null) => {
+      const element = pages.current.get(page);
+      if (!box || !element) return;
+      // Measured on screen: offsetTop counts from whatever positioned element is above, not the box.
+      const pageTop = element.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      const y = pageTop + (top ?? 0) - (top === null ? 8 : box.clientHeight * 0.3);
+      box.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    },
+    [box],
+  );
+  const highlightKey = highlight?.key;
+  const highlightPage = highlight?.page;
+  useEffect(() => {
+    if (highlightPage && sizes) reveal(highlightPage, null);
+  }, [highlightKey, highlightPage, sizes, reveal]);
+
   return (
     <div ref={attach} className="bg-muted/40 size-full overflow-auto">
       {pdf && sizes ? (
@@ -129,6 +171,12 @@ export function PdfPages({
               size={size}
               width={pageWidth}
               root={box}
+              highlight={highlight?.page === index + 1 ? highlight : null}
+              onFound={reveal}
+              holderRef={(element) => {
+                if (element) pages.current.set(index + 1, element);
+                else pages.current.delete(index + 1);
+              }}
             />
           ))}
         </div>
@@ -147,6 +195,9 @@ function PdfPage({
   size,
   width,
   root,
+  highlight,
+  onFound,
+  holderRef,
 }: {
   pdf: PDFDocumentProxy;
   number: number;
@@ -154,11 +205,77 @@ function PdfPage({
   /** The width it is drawn at, in CSS pixels. */
   width: number;
   root: HTMLElement | null;
+  highlight: PdfHighlight | null;
+  /** Told where on the page the highlight was found, to scroll to it. */
+  onFound: (page: number, top: number) => void;
+  holderRef: (element: HTMLDivElement | null) => void;
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
+  const [spots, setSpots] = useState<Spot[]>([]);
+  // The page's text, read once: what a highlight is looked for in.
+  const runs = useRef<{ pdf: PDFDocumentProxy; items: Promise<TextRun[]> } | null>(null);
   const height = Math.round((width * size.height) / size.width);
+
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      holder.current = element;
+      holderRef(element);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // Where the highlight is, in this page's pixels at the width it is drawn.
+  const onFoundRef = useRef(onFound);
+  onFoundRef.current = onFound;
+  const highlightKey = highlight?.key;
+  useEffect(() => {
+    if (!highlight) {
+      setSpots([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const page = await pdf.getPage(number);
+      // Read again for a new PDF (made again after a correction).
+      let read = runs.current;
+      if (read?.pdf !== pdf) {
+        read = runs.current = {
+          pdf,
+          items: page.getTextContent().then((content) => content.items.flatMap((item) => ("str" in item ? [item as TextRun] : []))),
+        };
+      }
+      const items = await read.items;
+      let boxes = null;
+      for (const text of highlight.texts) {
+        boxes = findText(items, text, highlight.occurrence ?? 0) ?? findText(items, text);
+        if (boxes) break;
+      }
+      if (cancelled) return;
+      const view = page.getViewport({ scale: width / size.width });
+      const found = (boxes ?? []).map((b) => {
+        const [x1, y1, x2, y2] = view.convertToViewportRectangle([b.x, b.y, b.x + b.width, b.y + b.height]);
+        const pad = 3;
+        return {
+          left: Math.min(x1, x2) - pad,
+          top: Math.min(y1, y2) - pad,
+          width: Math.abs(x2 - x1) + pad * 2,
+          height: Math.abs(y2 - y1) + pad * 2,
+        };
+      });
+      setSpots(found);
+      if (found.length > 0) onFoundRef.current(number, Math.min(...found.map((s) => s.top)));
+    })().catch(() => {
+      if (!cancelled) setSpots([]);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // The key says when it is a new highlight; the width when the page was drawn again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightKey, pdf, number, width, size.width]);
 
   useEffect(() => {
     const element = holder.current;
@@ -199,11 +316,19 @@ function PdfPage({
 
   return (
     <div
-      ref={holder}
-      className="shrink-0 bg-white shadow-sm ring-1 ring-black/10"
+      ref={attach}
+      className="relative shrink-0 bg-white shadow-sm ring-1 ring-black/10"
       style={{ width, height }}
     >
       <canvas ref={canvas} className="block size-full" aria-label={String(number)} />
+      {spots.map((spot, index) => (
+        <span
+          key={`${highlightKey}-${index}`}
+          aria-hidden
+          className="pdf-highlight pointer-events-none absolute rounded-[3px] bg-sky-400/20 ring-2 ring-sky-500/90 shadow-[0_0_0_4px_rgba(14,165,233,0.15)]"
+          style={{ left: spot.left, top: spot.top, width: spot.width, height: spot.height }}
+        />
+      ))}
     </div>
   );
 }
