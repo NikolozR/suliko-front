@@ -622,8 +622,8 @@
     },
     "scannedPdf": {
       "title": "Zeskanowany PDF",
-      "body": "Dla zeskanowanego pliku najlepiej sprawdzi się „Dokument z formatowaniem”. Nic nie pobrano.",
-      "continue": "Kontynuuj z formatowaniem"
+      "body": "Dla zeskanowanego pliku najlepszy jest format „Dokument z formatowaniem”",
+      "continue": "Kontynuuj"
     },
     "translateError": {
       "insufficientBalance": "Za mało stron na ten dokument. Doładuj, aby kontynuować.",

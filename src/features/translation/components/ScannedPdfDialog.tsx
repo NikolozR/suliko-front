@@ -18,8 +18,8 @@ function Page({ scanned }: { scanned?: boolean }) {
     <div
       className={
         scanned
-          ? "flex h-12 w-[38px] flex-col gap-1 rounded-[4px] bg-muted px-1.5 py-2 blur-[0.6px] opacity-70"
-          : "flex h-12 w-[38px] flex-col gap-1 rounded-[4px] bg-gray-200 px-1.5 py-2"
+          ? "flex h-[72px] w-14 flex-col gap-1.5 rounded-md bg-muted px-2 py-3 blur-[0.7px] opacity-70"
+          : "flex h-[72px] w-14 flex-col gap-1.5 rounded-md bg-gray-200 px-2 py-3"
       }
     >
       {[0, 1, 2, 3, 4].map((i) => (
@@ -46,30 +46,30 @@ export default function ScannedPdfDialog({ open, onOpenChange, onContinue }: Sca
       <DialogPortal>
         <DialogOverlay />
         <DialogPrimitive.Content
-          className="bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-xl border px-[22px] pt-[26px] pb-5 text-center shadow-float-2 duration-200"
+          className="bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border px-8 pt-10 pb-7 text-center shadow-float-2 duration-200"
         >
           <DialogPrimitive.Close
-            className="absolute top-3 right-3 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="absolute top-4 right-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={tA("close")}
           >
-            <X className="h-[18px] w-[18px]" />
+            <X className="h-5 w-5" />
           </DialogPrimitive.Close>
 
-          <div className="mb-4 flex items-center justify-center gap-2.5" aria-hidden="true">
+          <div className="mb-6 flex items-center justify-center gap-4" aria-hidden="true">
             <Page scanned />
-            <ArrowRight className="h-4 w-4 text-muted-foreground" />
+            <ArrowRight className="h-5 w-5 text-muted-foreground" />
             <Page />
           </div>
 
           <DialogPrimitive.Title className="sr-only">{t("title")}</DialogPrimitive.Title>
-          <DialogPrimitive.Description className="text-sm leading-relaxed text-foreground/80">
+          <DialogPrimitive.Description className="text-base leading-relaxed text-foreground/85">
             {t("body")}
           </DialogPrimitive.Description>
 
           <Button
             type="button"
             onClick={onContinue}
-            className="mt-[18px] h-auto w-full rounded-lg bg-green-600 py-2.5 text-sm font-medium text-white hover:bg-green-700"
+            className="mt-6 h-auto w-full rounded-lg bg-green-600 py-3 text-base font-medium text-white hover:bg-green-700"
           >
             {t("continue")}
           </Button>
