@@ -602,8 +602,8 @@
     },
     "scannedPdf": {
       "title": "Scanned PDF",
-      "body": "For a scanned file, \"Formatted document\" works best. Nothing was charged.",
-      "continue": "Continue as formatted"
+      "body": "For a scanned file, the \"Formatted document\" format works best",
+      "continue": "Continue"
     },
     "translateError": {
       "insufficientBalance": "Not enough pages left for this document. Top up to continue.",
