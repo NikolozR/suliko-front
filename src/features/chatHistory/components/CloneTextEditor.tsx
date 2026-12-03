@@ -1,15 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, RotateCcw, Wand2, X } from "lucide-react";
+import { ArrowDownRight, Check, Loader2, RotateCcw, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
-import { Textarea } from "@/features/ui/components/ui/textarea";
 import { cn } from "@/shared/lib/utils";
 import { CloneRebuildError, getCloneText, rebuildClone } from "../services/chatService";
 import type { CloneReport, CloneUnitText } from "../types/types.Chat";
 import { joinMarks, plainText, splitMarks } from "../utils/cloneMarks";
+
+/** The piece being worked on, for the PDF beside the editor to show. */
+export interface ActivePiece {
+  id: string;
+  page: number;
+  /** What to look for on the page: the translation the PDF has now, then the original words. */
+  texts: string[];
+  /** Which of the same text on that page it is: 0 for the first. */
+  occurrence: number;
+}
 
 interface Props {
   chatId: string;
@@ -18,6 +27,8 @@ interface Props {
   onRebuilt: (report: CloneReport) => void;
   /** Whether there are corrections not yet made into the PDF. */
   onDirtyChange: (dirty: boolean) => void;
+  /** The piece being worked on changed (null: none). */
+  onActiveChange?: (piece: ActivePiece | null) => void;
   onClose: () => void;
 }
 
@@ -33,12 +44,17 @@ const KNOWN = new Set([
   "unsupported_script",
 ]);
 
+/** How long a piece shows that it was made into the PDF. */
+const UPDATED_MS = 2600;
+
 /**
  * The clone's text, piece by piece, beside the PDF it makes. A person corrects the words; the PDF is
- * made again in the same design when they ask, free of charge. The styles inside a piece (a bold
- * word) are kept as separate parts, so they cannot be lost by editing.
+ * made again in the same design when they ask, free of charge. The piece being worked on is marked
+ * on the PDF. The styles inside a piece (a bold word) are separate parts, so they cannot be lost.
+ *
+ * Keys: Ctrl/⌘+Enter makes the PDF, Alt+↑/↓ moves between pieces, Esc leaves the piece.
  */
-export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChange, onClose }: Props) {
+export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChange, onActiveChange, onClose }: Props) {
   const t = useTranslations("CloneEdit");
   const [units, setUnits] = useState<CloneUnitText[] | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -46,6 +62,9 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
   const [attempt, setAttempt] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [updated, setUpdated] = useState<Set<string>>(new Set());
+  const rows = useRef(new Map<string, HTMLLIElement>());
 
   useEffect(() => {
     let cancelled = false;
@@ -70,17 +89,40 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
   );
   useEffect(() => onDirtyChange(changed.length > 0), [changed.length, onDirtyChange]);
 
-  // The report names a small piece by its page and the start of its original words.
-  const small = useMemo(() => {
-    const ids = new Set<string>();
+  // The report names a shrunk piece by its page and the start of its original words.
+  const shrunk = useMemo(() => {
+    const scales = new Map<string, number>();
     for (const warning of report?.warnings ?? []) {
       const unit = (units ?? []).find((u) => u.page === warning.page && plainText(u.text).startsWith(warning.text));
-      if (unit) ids.add(unit.id);
+      if (unit) scales.set(unit.id, warning.scale);
     }
-    return ids;
+    return scales;
   }, [report, units]);
 
-  const rebuild = async () => {
+  // What the PDF beside it should mark: the piece as the PDF has it now, not as it is being typed.
+  const onActiveRef = useRef(onActiveChange);
+  onActiveRef.current = onActiveChange;
+  useEffect(() => {
+    const unit = units?.find((u) => u.id === active);
+    if (!unit || !units) {
+      onActiveRef.current?.(null);
+      return;
+    }
+    const now = plainText(unit.translation);
+    const occurrence = units.filter(
+      (u) => u.page === unit.page && units.indexOf(u) < units.indexOf(unit) && plainText(u.translation) === now,
+    ).length;
+    onActiveRef.current?.({ id: unit.id, page: unit.page, texts: [now, plainText(unit.text)], occurrence });
+  }, [active, units]);
+  useEffect(() => () => onActiveRef.current?.(null), []);
+
+  const focusPiece = useCallback((id: string) => {
+    const row = rows.current.get(id);
+    row?.querySelector("textarea")?.focus();
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, []);
+
+  const rebuild = useCallback(async () => {
     if (changed.length === 0 || busy) return;
     setBusy(true);
     const edits = Object.fromEntries(changed.map((u) => [u.id, drafts[u.id]]));
@@ -88,6 +130,7 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
       const next = await rebuildClone(chatId, edits);
       setUnits((prev) => (prev ?? []).map((u) => (u.id in edits ? { ...u, translation: edits[u.id] } : u)));
       setDrafts({});
+      setUpdated(new Set(Object.keys(edits)));
       onRebuilt(next);
       toast.success(t("rebuilt", { count: changed.length }));
     } catch (error) {
@@ -96,12 +139,38 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     } finally {
       setBusy(false);
     }
+  }, [busy, changed, chatId, drafts, onRebuilt, t]);
+
+  useEffect(() => {
+    if (updated.size === 0) return;
+    const timer = setTimeout(() => setUpdated(new Set()), UPDATED_MS);
+    return () => clearTimeout(timer);
+  }, [updated]);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (!units) return;
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void rebuild();
+      return;
+    }
+    if (event.altKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      const index = units.findIndex((u) => u.id === active);
+      const next = units[Math.min(units.length - 1, Math.max(0, index + (event.key === "ArrowDown" ? 1 : -1)))];
+      if (next) focusPiece(next.id);
+      return;
+    }
+    if (event.key === "Escape" && active) {
+      (document.activeElement as HTMLElement | null)?.blur();
+      setActive(null);
+    }
   };
 
   if (blocked) {
     return (
       <Panel onClose={onClose} title={t("title")} closeLabel={t("close")}>
-        <p className="p-4 text-sm text-muted-foreground">{t(`blocked.${KNOWN.has(blocked) ? blocked : "failed"}`)}</p>
+        <p className="p-5 text-sm text-muted-foreground">{t(`blocked.${KNOWN.has(blocked) ? blocked : "failed"}`)}</p>
       </Panel>
     );
   }
@@ -110,17 +179,21 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     return (
       <Panel onClose={onClose} title={t("title")} closeLabel={t("close")}>
         {loadFailed ? (
-          <div role="alert" className="p-4 text-sm">
+          <div role="alert" className="p-5 text-sm">
             <p>{t("loadFailed")}</p>
             <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setAttempt((n) => n + 1)}>
               {t("retry")}
             </Button>
           </div>
         ) : (
-          <p role="status" className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            {t("loading")}
-          </p>
+          <div role="status" aria-label={t("loading")} className="space-y-3 p-4">
+            {[0, 1, 2, 3].map((n) => (
+              <div key={n} className="animate-pulse space-y-2 rounded-xl p-3">
+                <div className="h-2.5 w-1/3 rounded-full bg-muted" />
+                <div className="h-4 w-4/5 rounded-full bg-muted" />
+              </div>
+            ))}
+          </div>
         )}
       </Panel>
     );
@@ -128,18 +201,39 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
 
   let lastPage = 0;
   return (
-    <Panel onClose={onClose} title={t("title")} closeLabel={t("close")}>
-      <ol className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-label={t("pieces")}>
+    <Panel onClose={onClose} title={t("title")} closeLabel={t("close")} count={changed.length > 0 ? t("changes", { count: changed.length }) : null}>
+      <ol
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3"
+        aria-label={t("pieces")}
+        onKeyDown={onKeyDown}
+      >
         {units.map((unit) => {
           const heading = unit.page !== lastPage;
           lastPage = unit.page;
           return (
-            <li key={unit.id} className="list-none">
-              {heading && <h3 className="mb-2 mt-1 text-xs font-semibold uppercase text-muted-foreground">{t("page", { page: unit.page })}</h3>}
+            <li
+              key={unit.id}
+              ref={(element) => {
+                if (element) rows.current.set(unit.id, element);
+                else rows.current.delete(unit.id);
+              }}
+              className="list-none"
+            >
+              {heading && (
+                <div className="sticky top-0 z-10 -mx-2 flex items-center gap-2 bg-background/85 px-3 pb-1.5 pt-3 backdrop-blur-md">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground">
+                    {t("page", { page: unit.page })}
+                  </span>
+                  <span className="h-px flex-1 bg-border" aria-hidden />
+                </div>
+              )}
               <Piece
                 unit={unit}
                 value={drafts[unit.id] ?? unit.translation}
-                small={small.has(unit.id)}
+                active={active === unit.id}
+                shrunkTo={shrunk.get(unit.id)}
+                justUpdated={updated.has(unit.id)}
+                onFocus={() => setActive(unit.id)}
                 onChange={(value) => setDrafts((prev) => ({ ...prev, [unit.id]: value }))}
                 onUndo={() =>
                   setDrafts((prev) => {
@@ -154,38 +248,73 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
         })}
       </ol>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
-        <span className="text-sm text-muted-foreground" aria-live="polite">
-          {t("changes", { count: changed.length })}
-        </span>
-        <div className="flex gap-2">
-          {changed.length > 0 && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setDrafts({})} disabled={busy}>
-              {t("discard")}
+      <div className="border-t border-border/70 bg-background/80 px-3 py-2.5 backdrop-blur">
+        <div className="flex items-center justify-between gap-2">
+          <p className="hidden min-w-0 truncate text-[11px] text-muted-foreground lg:block">
+            <Kbd>Ctrl</Kbd> <Kbd>↵</Kbd> {t("keysRebuild")} · <Kbd>Alt</Kbd> <Kbd>↑↓</Kbd> {t("keysMove")}
+          </p>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {changed.length > 0 && !busy && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setDrafts({})} className="text-muted-foreground">
+                {t("discard")}
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={rebuild}
+              disabled={changed.length === 0 || busy}
+              className={cn(
+                "suliko-default-bg rounded-full px-4 text-white shadow-sm transition-all hover:opacity-90",
+                changed.length > 0 && !busy && "shadow-md shadow-sky-500/20",
+              )}
+            >
+              {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : <Check className="mr-1.5 h-4 w-4" aria-hidden />}
+              {busy ? t("rebuilding") : t("rebuild")}
+              {changed.length > 0 && !busy && (
+                <span className="ml-2 rounded-full bg-white/25 px-1.5 text-[11px] font-semibold tabular-nums">{changed.length}</span>
+              )}
             </Button>
-          )}
-          <Button
-            type="button"
-            size="sm"
-            onClick={rebuild}
-            disabled={changed.length === 0 || busy}
-            className="suliko-default-bg text-white hover:opacity-90"
-          >
-            {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : <Wand2 className="mr-1.5 h-4 w-4" aria-hidden />}
-            {busy ? t("rebuilding") : t("rebuild")}
-          </Button>
+          </div>
         </div>
       </div>
     </Panel>
   );
 }
 
-function Panel({ title, closeLabel, onClose, children }: { title: string; closeLabel: string; onClose: () => void; children: React.ReactNode }) {
+function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-lg border border-border bg-background">
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} className="h-8 w-8">
+    <kbd className="rounded border border-border bg-muted px-1 py-px font-sans text-[10px] font-medium text-foreground/70">
+      {children}
+    </kbd>
+  );
+}
+
+function Panel({
+  title,
+  closeLabel,
+  onClose,
+  count = null,
+  children,
+}: {
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  /** What is waiting to be made into the PDF, beside the title. */
+  count?: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
+      <div className="flex items-center gap-2 px-4 py-3">
+        <h2 className="min-w-0 truncate text-sm font-semibold tracking-tight">{title}</h2>
+        {count && (
+          <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            {count}
+          </span>
+        )}
+        <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} className="ml-auto h-8 w-8 rounded-full">
           <X className="h-4 w-4" aria-hidden />
         </Button>
       </div>
@@ -197,57 +326,125 @@ function Panel({ title, closeLabel, onClose, children }: { title: string; closeL
 function Piece({
   unit,
   value,
-  small,
+  active,
+  shrunkTo,
+  justUpdated,
+  onFocus,
   onChange,
   onUndo,
 }: {
   unit: CloneUnitText;
   value: string;
-  small: boolean;
+  active: boolean;
+  /** How small the PDF had to set it, when much smaller than the original. */
+  shrunkTo?: number;
+  justUpdated: boolean;
+  onFocus: () => void;
   onChange: (value: string) => void;
   onUndo: () => void;
 }) {
   const t = useTranslations("CloneEdit");
   const parts = useMemo(() => splitMarks(value), [value]);
   const edited = value !== unit.translation;
+  const original = plainText(unit.text);
   // A mark typed by hand would be taken for a style.
   const setPart = (index: number, text: string) =>
     onChange(joinMarks(parts.map((p, i) => (i === index ? { ...p, text: text.replace(/<\/?s\d+>/g, "") } : p))));
 
   return (
-    <div className={cn("rounded-md border p-2.5", small ? "border-amber-300/70 bg-amber-50/50 dark:bg-amber-950/20" : "border-border")}>
-      <div className="mb-1.5 flex items-start justify-between gap-2">
-        <p className="min-w-0 break-words text-xs text-muted-foreground">{plainText(unit.text)}</p>
-        <div className="flex shrink-0 items-center gap-1">
-          {small && <span className="rounded bg-amber-200/70 px-1.5 text-[11px] text-amber-950">{t("smallBadge")}</span>}
+    <div
+      onFocus={onFocus}
+      onMouseDown={(event) => {
+        // A click anywhere on the piece puts the cursor in it.
+        if (!(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLButtonElement)) {
+          event.preventDefault();
+          event.currentTarget.querySelector("textarea")?.focus();
+        }
+      }}
+      className={cn(
+        "group relative mt-1 cursor-text rounded-xl py-2.5 pl-4 pr-3 transition-colors duration-150",
+        active ? "bg-sky-500/[0.06] ring-1 ring-sky-500/40" : "hover:bg-muted/50",
+        justUpdated && "pdf-piece-updated",
+      )}
+    >
+      {/* What the piece is: blue while worked on, green once changed, amber when the PDF shrank it. */}
+      <span
+        aria-hidden
+        className={cn(
+          "absolute bottom-2.5 left-1.5 top-2.5 w-[3px] rounded-full transition-colors",
+          active ? "bg-sky-500" : edited ? "bg-emerald-500" : shrunkTo !== undefined ? "bg-amber-400" : "bg-transparent",
+        )}
+      />
+      <div className="mb-1 flex items-start gap-2">
+        <p className={cn("min-w-0 flex-1 break-words text-xs leading-relaxed text-muted-foreground", !active && "line-clamp-2")}>
+          {original}
+        </p>
+        <div className="flex h-5 shrink-0 items-center gap-1">
+          {justUpdated && (
+            <span className="flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+              <Check className="h-3 w-3" aria-hidden />
+              {t("updated")}
+            </span>
+          )}
+          {shrunkTo !== undefined && !justUpdated && (
+            <span
+              className="flex items-center gap-0.5 rounded-full bg-amber-400/15 px-1.5 text-[10px] font-medium text-amber-800 dark:text-amber-200"
+              title={t("shrunk", { percent: Math.round(shrunkTo * 100) })}
+            >
+              <ArrowDownRight className="h-3 w-3" aria-hidden />
+              {Math.round(shrunkTo * 100)}%
+            </span>
+          )}
           {edited && (
-            <Button type="button" variant="ghost" size="icon" onClick={onUndo} aria-label={t("undo")} title={t("undo")} className="h-6 w-6">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-            </Button>
+            <>
+              <span className="sr-only">{t("edited")}</span>
+              <button
+                type="button"
+                onClick={onUndo}
+                aria-label={t("undo")}
+                title={t("undo")}
+                className="rounded-full p-1 text-muted-foreground opacity-70 transition hover:bg-muted hover:text-foreground hover:opacity-100"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden />
+              </button>
+            </>
           )}
         </div>
       </div>
       {parts.length === 1 ? (
-        <Textarea
+        <Field
           value={parts[0].text}
-          onChange={(e) => setPart(0, e.target.value)}
-          aria-label={t("translationOf", { text: plainText(unit.text).slice(0, 80) })}
-          className={cn("min-h-0 resize-none py-1.5", edited && "border-suliko-default-color")}
+          onChange={(text) => setPart(0, text)}
+          label={t("translationOf", { text: original.slice(0, 80) })}
         />
       ) : (
-        <div className="space-y-1">
-          <p className="text-[11px] text-muted-foreground">{t("partsHint")}</p>
+        <div className="space-y-0.5" title={t("partsHint")}>
           {parts.map((part, index) => (
-            <Textarea
-              key={index}
-              value={part.text}
-              onChange={(e) => setPart(index, e.target.value)}
-              aria-label={t("part", { number: index + 1, text: plainText(unit.text).slice(0, 60) })}
-              className={cn("min-h-0 resize-none border-l-4 py-1", edited && "border-suliko-default-color")}
-            />
+            <div key={index} className="flex items-start gap-2">
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/20" aria-hidden />
+              <Field
+                value={part.text}
+                onChange={(text) => setPart(index, text)}
+                label={t("part", { number: index + 1, text: original.slice(0, 60) })}
+              />
+            </div>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+/** Reads as text; grows with what is in it. */
+function Field({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  return (
+    <textarea
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      rows={1}
+      spellCheck
+      className="field-sizing-content block w-full resize-none bg-transparent p-0 text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+    />
   );
 }
