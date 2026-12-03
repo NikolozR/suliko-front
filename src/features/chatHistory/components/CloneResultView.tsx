@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, Download, Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import DocumentPreview, { PreviewScrollerContext } from "@/features/translation/components/DocumentPreview";
 import { useScrollTogether } from "@/features/orders/scrollTogether";
 import { SendToOrder } from "@/features/orders/components/SendToOrder";
 import { generateLocalizedFilename, useTranslatedSuffix } from "@/shared/utils/filenameUtils";
 import { cn } from "@/shared/lib/utils";
-import { getClonedPdf } from "../services/chatService";
+import { getClonedPdf, getLayoutEngineSource } from "../services/chatService";
 import type { CloneReport } from "../types/types.Chat";
 
 interface Props {
@@ -61,17 +62,12 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
     [chatId, pdf, translatedSuffix],
   );
 
-  const download = () => {
-    if (!pdf) return;
-    const url = URL.createObjectURL(pdf);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    // Not at once: some browsers are still reading it.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  const downloadSource = async () => {
+    try {
+      save(await getLayoutEngineSource(), "layout-engine-source.zip");
+    } catch {
+      toast.error(t("sourceFailed"));
+    }
   };
 
   // On a phone the two lie in the same place and one is out of sight, so each keeps its position.
@@ -85,7 +81,7 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
         <p className="max-w-prose text-sm text-muted-foreground">{t("intro")}</p>
         <Button
           type="button"
-          onClick={download}
+          onClick={() => pdf && save(pdf, fileName)}
           disabled={!pdf}
           className="suliko-default-bg text-white hover:opacity-90"
         >
@@ -158,8 +154,28 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
           </div>
         </section>
       </div>
+
+      {/* Not decoration: the engine's licence asks for this offer. See micro/LICENSING.md in the API. */}
+      <p className="mt-4 text-xs text-muted-foreground">
+        {t("sourceNote")}{" "}
+        <button type="button" onClick={downloadSource} className="underline underline-offset-2 hover:text-foreground">
+          {t("sourceDownload")}
+        </button>
+      </p>
     </>
   );
+}
+
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Not at once: some browsers are still reading it.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /** Nothing at all when there is nothing to look at. */

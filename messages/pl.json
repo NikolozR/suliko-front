@@ -2561,6 +2561,9 @@
     "platformBilling": "Rozliczenia platformy"
   },
   "CloneResult": {
+    "sourceNote": "Silnik układu, który utworzył ten PDF, to wolne oprogramowanie (AGPL).",
+    "sourceDownload": "Pobierz kod źródłowy",
+    "sourceFailed": "Nie udało się pobrać kodu źródłowego. Spróbuj później.",
     "intro": "Twój PDF przetłumaczony z zachowaniem wyglądu.",
     "download": "Pobierz PDF",
     "compare": "Oryginał i tłumaczenie",

@@ -359,6 +359,13 @@ export const getClonedPdf = async (chatId: string): Promise<Blob> => {
   return response.blob();
 };
 
+/** The layout engine's source: its licence (AGPL) says the people using it are offered it. */
+export const getLayoutEngineSource = async (): Promise<Blob> => {
+  const response = await fetchWithAuth("/Document/clone/source");
+  if (!response.ok) throw new Error("Failed to load the source");
+  return response.blob();
+};
+
 /**
  * Update chat document content
  */

@@ -2714,6 +2714,9 @@
     }
   },
   "CloneResult": {
+    "sourceNote": "The layout engine that made this PDF is free software (AGPL).",
+    "sourceDownload": "Download its source code",
+    "sourceFailed": "The source code could not be downloaded. Try again later.",
     "intro": "Your PDF, translated in its own design.",
     "download": "Download PDF",
     "compare": "Original and translation",
