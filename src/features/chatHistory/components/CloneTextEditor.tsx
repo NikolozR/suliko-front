@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, RotateCcw, Search, Wand2, X } from "lucide-react";
+import { Loader2, RotateCcw, Wand2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { Textarea } from "@/features/ui/components/ui/textarea";
@@ -45,8 +45,6 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [query, setQuery] = useState("");
-  const [onlySmall, setOnlySmall] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -81,16 +79,6 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     }
     return ids;
   }, [report, units]);
-
-  const shown = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    return (units ?? []).filter((u) => {
-      if (onlySmall && !small.has(u.id)) return false;
-      if (!needle) return true;
-      const now = drafts[u.id] ?? u.translation;
-      return (plainText(u.text) + "\n" + plainText(now)).toLocaleLowerCase().includes(needle);
-    });
-  }, [units, drafts, query, onlySmall, small]);
 
   const rebuild = async () => {
     if (changed.length === 0 || busy) return;
@@ -141,32 +129,8 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
   let lastPage = 0;
   return (
     <Panel onClose={onClose} title={t("title")} closeLabel={t("close")}>
-      <div className="space-y-2 border-b border-border p-3">
-        <p className="text-xs text-muted-foreground">{t("intro")}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="relative min-w-[12rem] flex-1">
-            <span className="sr-only">{t("search")}</span>
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("search")}
-              className="h-9 w-full rounded-md border border-input bg-transparent pl-8 pr-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            />
-          </label>
-          {small.size > 0 && (
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-amber-300/60 px-2.5 text-sm">
-              <input type="checkbox" checked={onlySmall} onChange={(e) => setOnlySmall(e.target.checked)} />
-              {t("onlySmall", { count: small.size })}
-            </label>
-          )}
-        </div>
-      </div>
-
       <ol className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-label={t("pieces")}>
-        {shown.length === 0 && <li className="text-sm text-muted-foreground">{t("nothingFound")}</li>}
-        {shown.map((unit) => {
+        {units.map((unit) => {
           const heading = unit.page !== lastPage;
           lastPage = unit.page;
           return (

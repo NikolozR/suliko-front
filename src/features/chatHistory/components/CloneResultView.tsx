@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Download, Loader2, PencilLine } from "lucide-react";
+import { Download, Loader2, PencilLine } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { ConfirmDialog } from "@/features/ui/components/ui/confirm-dialog";
@@ -29,7 +29,7 @@ type Side = "original" | "translation";
 
 /**
  * A translation made in the document's own design: the PDF that was sent beside the same PDF in
- * the other language, and what may need a person's eye. Its text can be corrected in place of the
+ * the other language. Its text can be corrected in place of the
  * original, and the PDF made again in the same design.
  */
 export default function CloneResultView({ chatId, original, fileName, report: firstReport, canEdit = false }: Props) {
@@ -145,8 +145,6 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
         }}
       />
 
-      <Checks report={report} />
-
       <div role="tablist" aria-label={t("compare")} className="mb-3 flex gap-2 md:hidden">
         {(["original", "translation"] as const).map((side) => (
           <button
@@ -242,64 +240,4 @@ function save(blob: Blob, name: string) {
   link.remove();
   // Not at once: some browsers are still reading it.
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-/** Nothing at all when there is nothing to look at. */
-function Checks({ report }: { report?: CloneReport | null }) {
-  const t = useTranslations("CloneResult");
-  if (!report) return null;
-
-  const items: { key: string; text: string; details?: string[] }[] = [];
-  if (report.missing.length > 0) {
-    items.push({ key: "missing", text: t("missing", { count: report.missing.length }), details: report.missing });
-  }
-  if (report.warnings.length > 0) {
-    items.push({
-      key: "small",
-      text: t("small", { count: report.warnings.length }),
-      details: report.warnings.map((w) =>
-        t("smallItem", { page: w.page, text: w.text, percent: Math.round(w.scale * 100) }),
-      ),
-    });
-  }
-  if (report.pagesWithoutText.length > 0) {
-    items.push({
-      key: "pictures",
-      text: t("pictures", { count: report.pagesWithoutText.length, pages: report.pagesWithoutText.join(", ") }),
-    });
-  }
-  if (report.rotatedLines > 0) items.push({ key: "rotated", text: t("rotated", { count: report.rotatedLines }) });
-  if (items.length === 0) return null;
-
-  return (
-    <section
-      aria-label={t("checkTitle")}
-      className="mb-4 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-100"
-    >
-      <h2 className="flex items-center gap-2 font-semibold">
-        <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-        {t("checkTitle")}
-      </h2>
-      <ul className="mt-2 space-y-1.5">
-        {items.map((item) => (
-          <li key={item.key}>
-            {item.details ? (
-              <details>
-                <summary className="cursor-pointer">{item.text}</summary>
-                <ul className="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-8">
-                  {item.details.map((detail, index) => (
-                    <li key={index} className="break-words">
-                      {detail}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : (
-              item.text
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }
