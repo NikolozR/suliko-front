@@ -2751,7 +2751,7 @@
     "changes": "{count, plural, =0 {No changes} one {# change} other {# changes}}",
     "discard": "Discard changes",
     "rebuild": "Make PDF again",
-    "rebuilding": "Making the PDFâ€¦",
+    "rebuilding": "Making the PDF…",
     "rebuilt": "The PDF was made again with {count, plural, one {# change} other {# changes}}.",
     "loading": "Loading the text",
     "loadFailed": "The text could not be loaded.",
