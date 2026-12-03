@@ -1,6 +1,8 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import CompanyLegalInfo from "@/shared/components/CompanyLegalInfo";
+import { COMPANY_ADDRESS_KA } from "@/shared/constants/company";
 
 const COLUMNS = [
   {
@@ -38,6 +40,8 @@ const COLUMNS = [
 
 export default function MerchantFooter() {
   const t = useTranslations("Merchant.footer");
+  const locale = useLocale();
+
   return (
     <footer className="border-t border-border bg-white py-14">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -68,6 +72,15 @@ export default function MerchantFooter() {
           <span>{t("copyright")}</span>
           <span className="text-muted-foreground/70">{t("inOnePlace")}</span>
         </div>
+
+        {/* suliko.ge's front page keeps the registered company and address on it: card processors
+            require both to be readable on the site. */}
+        {locale === "ka" && (
+          <div className="mt-4 flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+            <CompanyLegalInfo />
+            <p>{COMPANY_ADDRESS_KA}</p>
+          </div>
+        )}
       </div>
     </footer>
   );

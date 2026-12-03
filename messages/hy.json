@@ -2675,7 +2675,19 @@
         "beingNotarised": "Նոտարական վավերացվում է",
         "completed": "Ավարտված",
         "readyForPickup": "Պատրաստ է վերցնելու",
-        "withTranslator": "Թարգմանչի մոտ"
+        "withTranslator": "Թարգմանչի մոտ",
+        "pairs": {
+          "serviceAgreement": "EN → DE",
+          "powerOfAttorney": "FR → EN",
+          "birthCertificate": "EN → ES",
+          "diplomaSupplement": "PL → EN"
+        },
+        "people": {
+          "serviceAgreement": "Jonas W.",
+          "powerOfAttorney": "Marta L.",
+          "birthCertificate": "Nino K.",
+          "diplomaSupplement": "Nino K."
+        }
       }
     },
     "dev": {

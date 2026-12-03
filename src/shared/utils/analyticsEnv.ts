@@ -81,7 +81,8 @@ export function isAnalyticsEnabled(): boolean {
 }
 
 /**
- * Pixel dedicated to the Georgian Suliko Office landing page (/ka/office).
+ * Pixel dedicated to the Georgian Suliko Office campaign: the Office landing page
+ * (/ka/office) and the Georgian front page (/ka), where its ads may also point.
  *
  * It is a separate pixel from the main Suliko one so the office campaign has its
  * own audiences. Events for it must use `trackSingle` so they never reach the

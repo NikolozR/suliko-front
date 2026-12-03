@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/shared/components/LanguageSwitcher";
 
 const NAV = [
@@ -15,12 +15,21 @@ const NAV = [
   { href: "#pricing", key: "pricing" },
 ] as const;
 
+/* The Georgian and Armenian labels are too long for one row below xl, so there the menu button
+   stays longer. */
+const WIDE = {
+  default: { row: "lg:flex", hidden: "lg:hidden" },
+  long: { row: "xl:flex", hidden: "xl:hidden" },
+} as const;
+const LONG_LABEL_LOCALES: readonly string[] = ["ka", "hy"];
+
 /**
- * The international (English) landing page's own header — a new, sharper design,
- * kept apart from `LandingHeader` so that one stays untouched for other locales.
+ * The front-door landing page's own header — a new, sharper design, kept apart
+ * from `LandingHeader` so that one stays untouched on the product pages.
  */
 export default function MerchantHeader() {
   const t = useTranslations("Merchant.nav");
+  const wide = WIDE[LONG_LABEL_LOCALES.includes(useLocale()) ? "long" : "default"];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -49,7 +58,7 @@ export default function MerchantHeader() {
           />
         </a>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className={`hidden items-center gap-8 ${wide.row}`}>
           {NAV.map((l) => (
             <a
               key={l.href}
@@ -63,7 +72,7 @@ export default function MerchantHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className={`hidden items-center gap-5 ${wide.row}`}>
           <LanguageSwitcher />
           <Link
             href="/sign-in"
@@ -85,14 +94,14 @@ export default function MerchantHeader() {
         <button
           aria-label={open ? t("closeMenu") : t("openMenu")}
           onClick={() => setOpen((v) => !v)}
-          className={`-mr-2 p-2 lg:hidden ${scrolled || open ? "text-foreground" : "text-white"}`}
+          className={`-mr-2 p-2 ${wide.hidden} ${scrolled || open ? "text-foreground" : "text-white"}`}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-border bg-white px-5 pb-6 pt-2 lg:hidden">
+        <div className={`border-t border-border bg-white px-5 pb-6 pt-2 ${wide.hidden}`}>
           <nav className="flex flex-col">
             {NAV.map((l) => (
               <a
