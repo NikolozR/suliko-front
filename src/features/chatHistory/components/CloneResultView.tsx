@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Download, Loader2 } from "lucide-react";
+import { AlertTriangle, Download, Loader2, PencilLine } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
+import { ConfirmDialog } from "@/features/ui/components/ui/confirm-dialog";
+import CloneTextEditor from "./CloneTextEditor";
 import DocumentPreview, { PreviewScrollerContext } from "@/features/translation/components/DocumentPreview";
 import { useScrollTogether } from "@/features/orders/scrollTogether";
 import { SendToOrder } from "@/features/orders/components/SendToOrder";
@@ -19,16 +21,20 @@ interface Props {
   /** What the server named the translated PDF. */
   fileName: string;
   report?: CloneReport | null;
+  /** Whether the text can be corrected and the PDF made again (the API says so per translation). */
+  canEdit?: boolean;
 }
 
 type Side = "original" | "translation";
 
 /**
  * A translation made in the document's own design: the PDF that was sent beside the same PDF in
- * the other language. There is nothing to edit here, so what may need a person's eye is listed.
+ * the other language, and what may need a person's eye. Its text can be corrected in place of the
+ * original, and the PDF made again in the same design.
  */
-export default function CloneResultView({ chatId, original, fileName, report }: Props) {
+export default function CloneResultView({ chatId, original, fileName, report: firstReport, canEdit = false }: Props) {
   const t = useTranslations("CloneResult");
+  const tEdit = useTranslations("CloneEdit");
   const translatedSuffix = useTranslatedSuffix();
   const scroll = useScrollTogether();
   const [pdf, setPdf] = useState<File | null>(null);
@@ -36,6 +42,27 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
   const [attempt, setAttempt] = useState(0);
   // A phone has room for one of them.
   const [shown, setShown] = useState<Side>("translation");
+  const [report, setReport] = useState<CloneReport | null | undefined>(firstReport);
+  const [editing, setEditing] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  useEffect(() => setReport(firstReport), [firstReport]);
+
+  // Corrections not yet made into the PDF are not lost to a closed tab without a word.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const closeEditor = () => (dirty ? setConfirmClose(true) : setEditing(false));
+  const rebuilt = useCallback((next: CloneReport) => {
+    setReport(next);
+    setAttempt((n) => n + 1);
+    setShown("translation");
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,16 +106,44 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose text-sm text-muted-foreground">{t("intro")}</p>
-        <Button
-          type="button"
-          onClick={() => pdf && save(pdf, fileName)}
-          disabled={!pdf}
-          className="suliko-default-bg text-white hover:opacity-90"
-        >
-          <Download className="mr-1.5 h-4 w-4" aria-hidden />
-          {t("download")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {canEdit && !editing && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setEditing(true);
+                setShown("original");
+              }}
+            >
+              <PencilLine className="mr-1.5 h-4 w-4" aria-hidden />
+              {tEdit("open")}
+            </Button>
+          )}
+          <Button
+            type="button"
+            onClick={() => pdf && save(pdf, fileName)}
+            disabled={!pdf}
+            className="suliko-default-bg text-white hover:opacity-90"
+          >
+            <Download className="mr-1.5 h-4 w-4" aria-hidden />
+            {t("download")}
+          </Button>
+        </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmClose}
+        onOpenChange={setConfirmClose}
+        title={tEdit("discardTitle")}
+        description={tEdit("discardText")}
+        confirmLabel={tEdit("discardConfirm")}
+        onConfirm={() => {
+          setConfirmClose(false);
+          setDirty(false);
+          setEditing(false);
+        }}
+      />
 
       <Checks report={report} />
 
@@ -105,16 +160,27 @@ export default function CloneResultView({ chatId, original, fileName, report }: 
               shown === side ? "bg-suliko-default-color text-white" : "bg-muted text-muted-foreground",
             )}
           >
-            {t(side)}
+            {side === "original" && editing ? tEdit("title") : t(side)}
           </button>
         ))}
       </div>
 
       <div className="grid h-[75dvh] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-4 md:h-[calc(100vh-200px)] md:min-h-[480px] md:grid-cols-2">
-        <section aria-label={t("original")} className={cn(pane, shown !== "original" && "invisible md:visible")}>
-          <h2 className="mb-2 hidden text-sm font-semibold md:block">{t("original")}</h2>
+        <section
+          aria-label={editing ? tEdit("title") : t("original")}
+          className={cn(pane, shown !== "original" && "invisible md:visible")}
+        >
+          {!editing && <h2 className="mb-2 hidden text-sm font-semibold md:block">{t("original")}</h2>}
           <div className="min-h-0 flex-1">
-            {original ? (
+            {editing ? (
+              <CloneTextEditor
+                chatId={chatId}
+                report={report}
+                onRebuilt={rebuilt}
+                onDirtyChange={setDirty}
+                onClose={closeEditor}
+              />
+            ) : original ? (
               <PreviewScrollerContext.Provider value={scroll.reportFirst}>
                 <DocumentPreview file={original} trackPageCount={false} />
               </PreviewScrollerContext.Provider>

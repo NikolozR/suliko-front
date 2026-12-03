@@ -667,6 +667,7 @@ export default function TranslationDetailPage() {
           original={reconstructedFile}
           fileName={chat.translationResult.fileName}
           report={chat.translationResult.cloneReport}
+          canEdit={!!chat.translationResult.canEditClone}
         />
       </div>
     );

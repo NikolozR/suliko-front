@@ -2579,5 +2579,49 @@
     "smallItem": "Strona {page}: {text} ({percent}% rozmiaru oryginału)",
     "pictures": "Strony bez tekstu, tylko z obrazami: {pages}. Pozostawione jak w oryginale.",
     "rotated": "Wiersze ustawione pod kątem: {count}. Pozostawione w języku oryginału."
+  },
+  "CloneEdit": {
+    "open": "Edytuj tekst",
+    "title": "Edycja tÅ‚umaczenia",
+    "close": "Zamknij edytor",
+    "intro": "Popraw tekst i utwÃ³rz PDF ponownie. WyglÄ…d pozostaje ten sam, a poprawki sÄ… bezpÅ‚atne.",
+    "search": "ZnajdÅº tekst",
+    "onlySmall": "Tylko zmniejszone fragmenty ({count})",
+    "pieces": "Fragmenty tekstu",
+    "nothingFound": "Brak pasujÄ…cego tekstu.",
+    "page": "Strona {page}",
+    "smallBadge": "Zmniejszony",
+    "undo": "Cofnij tÄ™ zmianÄ™",
+    "translationOf": "TÅ‚umaczenie: {text}",
+    "part": "CzÄ™Å›Ä‡ {number}: {text}",
+    "partsHint": "KaÅ¼da czÄ™Å›Ä‡ zachowuje swÃ³j styl (pogrubienie, kolor). Popraw tekst w kaÅ¼dej czÄ™Å›ci.",
+    "changes": "Zmiany: {count}",
+    "discard": "OdrzuÄ‡ zmiany",
+    "rebuild": "UtwÃ³rz PDF ponownie",
+    "rebuilding": "Tworzenie PDFâ€¦",
+    "rebuilt": "PDF zostaÅ‚ utworzony ponownie. Zmiany: {count}.",
+    "loading": "Wczytywanie tekstu",
+    "loadFailed": "Nie udaÅ‚o siÄ™ wczytaÄ‡ tekstu.",
+    "retry": "SprÃ³buj ponownie",
+    "discardTitle": "OdrzuciÄ‡ zmiany?",
+    "discardText": "Twoje poprawki nie zostaÅ‚y jeszcze wprowadzone do pliku PDF.",
+    "discardConfirm": "OdrzuÄ‡",
+    "blocked": {
+      "too_old": "To tÅ‚umaczenie powstaÅ‚o, zanim moÅ¼na byÅ‚o edytowaÄ‡ tekst. PrzetÅ‚umacz dokument ponownie, aby go edytowaÄ‡.",
+      "original_removed": "Oryginalny plik nie jest juÅ¼ przechowywany, wiÄ™c nie moÅ¼na ponownie utworzyÄ‡ PDF.",
+      "not_a_clone": "Tego tÅ‚umaczenia nie moÅ¼na tu edytowaÄ‡.",
+      "failed": "Tekstu nie moÅ¼na teraz edytowaÄ‡."
+    },
+    "errors": {
+      "document_changed": "Oryginalny plik nie odczytuje siÄ™ juÅ¼ tak samo, wiÄ™c PDF nie zostaÅ‚ zmieniony.",
+      "original_removed": "Oryginalny plik nie jest juÅ¼ przechowywany, wiÄ™c nie moÅ¼na ponownie utworzyÄ‡ PDF.",
+      "too_old": "To tÅ‚umaczenie powstaÅ‚o, zanim moÅ¼na byÅ‚o edytowaÄ‡ tekst.",
+      "too_long": "Poprawka jest znacznie dÅ‚uÅ¼sza niÅ¼ oryginaÅ‚. SkrÃ³Ä‡ jÄ… i sprÃ³buj ponownie.",
+      "unknown_piece": "Tekst zmieniÅ‚ siÄ™ od otwarcia. OdÅ›wieÅ¼ stronÄ™ i sprÃ³buj ponownie.",
+      "too_many_attempts": "Zbyt wiele prÃ³b. Odczekaj kilka minut i sprÃ³buj ponownie.",
+      "unavailable": "Edycja PDF jest teraz niedostÄ™pna. SprÃ³buj pÃ³Åºniej.",
+      "unsupported_script": "Poprawka zawiera litery, ktÃ³rych nie majÄ… czcionki PDF.",
+      "failed": "Nie udaÅ‚o siÄ™ ponownie utworzyÄ‡ PDF. Zmiany zostaÅ‚y zachowane, sprÃ³buj ponownie."
+    }
   }
 }
