@@ -549,6 +549,9 @@
     },
     "deliverable": {
       "label": "Format wyniku",
+      "richShort": "Z formatowaniem",
+      "plainShort": "Zwykły tekst",
+      "cloneShort": "Ten sam wygląd",
       "richTitle": "Dokument z formatowaniem",
       "richDesc": "Zachowuje kolory, style i tabele z oryginału. Trwa nieco dłużej.",
       "plainTitle": "Zwykły tekst",

@@ -530,6 +530,9 @@
     },
     "deliverable": {
       "label": "Deliverable",
+      "richShort": "Formatted",
+      "plainShort": "Plain text",
+      "cloneShort": "Same design",
       "richTitle": "Formatted document",
       "richDesc": "Keeps colours, styling and tables from your original. Takes a little longer.",
       "plainTitle": "Plain text",
