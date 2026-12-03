@@ -15,11 +15,13 @@ const NAV = [
   { href: "#pricing", key: "pricing" },
 ] as const;
 
-/* The Georgian labels are too long for one row below xl, so there the menu button stays longer. */
+/* The Georgian and Armenian labels are too long for one row below xl, so there the menu button
+   stays longer. */
 const WIDE = {
   default: { row: "lg:flex", hidden: "lg:hidden" },
-  ka: { row: "xl:flex", hidden: "xl:hidden" },
+  long: { row: "xl:flex", hidden: "xl:hidden" },
 } as const;
+const LONG_LABEL_LOCALES: readonly string[] = ["ka", "hy"];
 
 /**
  * The front-door landing page's own header — a new, sharper design, kept apart
@@ -27,7 +29,7 @@ const WIDE = {
  */
 export default function MerchantHeader() {
   const t = useTranslations("Merchant.nav");
-  const wide = WIDE[useLocale() === "ka" ? "ka" : "default"];
+  const wide = WIDE[LONG_LABEL_LOCALES.includes(useLocale()) ? "long" : "default"];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

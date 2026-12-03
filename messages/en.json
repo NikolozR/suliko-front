@@ -2657,7 +2657,19 @@
         "beingNotarised": "Being notarised",
         "completed": "Completed",
         "readyForPickup": "Ready for pickup",
-        "withTranslator": "With translator"
+        "withTranslator": "With translator",
+        "pairs": {
+          "serviceAgreement": "EN → DE",
+          "powerOfAttorney": "FR → EN",
+          "birthCertificate": "EN → ES",
+          "diplomaSupplement": "PL → EN"
+        },
+        "people": {
+          "serviceAgreement": "Jonas W.",
+          "powerOfAttorney": "Marta L.",
+          "birthCertificate": "Nino K.",
+          "diplomaSupplement": "Nino K."
+        }
       }
     },
     "dev": {

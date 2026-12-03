@@ -2650,14 +2650,26 @@
       "mock": {
         "title": "Suliko Office: შეკვეთები",
         "month": "ამ თვეში: 124",
-        "serviceAgreement": "მომსახურების ხელშეკრულება",
+        "serviceAgreement": "ხელშეკრულება",
         "powerOfAttorney": "მინდობილობა",
         "birthCertificate": "დაბადების მოწმობა",
         "diplomaSupplement": "დიპლომის დანართი",
         "beingNotarised": "ნოტარიუსთან",
         "completed": "დასრულებული",
         "readyForPickup": "მზადაა გასაცემად",
-        "withTranslator": "თარჯიმანთან"
+        "withTranslator": "თარჯიმანთან",
+        "pairs": {
+          "serviceAgreement": "KA → EN",
+          "powerOfAttorney": "KA → DE",
+          "birthCertificate": "KA → IT",
+          "diplomaSupplement": "KA → EN"
+        },
+        "people": {
+          "serviceAgreement": "გიორგი ბ.",
+          "powerOfAttorney": "მარიამ ლ.",
+          "birthCertificate": "ნინო კ.",
+          "diplomaSupplement": "ნინო კ."
+        }
       }
     },
     "dev": {

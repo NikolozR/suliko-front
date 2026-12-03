@@ -26,11 +26,13 @@ export default function MerchantHero() {
         <source src="/merchant-video/suliko_hero_web_720p.mp4" type="video/mp4" media="(max-width: 900px)" />
         <source src="/merchant-video/suliko_hero_web_1080p.mp4" type="video/mp4" />
       </video>
+      {/* The loop has near-white frames, so the shade stays this dark all the way down: any lighter
+          and the white text over it stops being readable. */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(8,10,12,.5) 0%, rgba(8,10,12,.08) 22%, rgba(8,10,12,.08) 48%, rgba(8,10,12,.42) 78%, rgba(8,10,12,.62) 100%)",
+            "linear-gradient(180deg, rgba(8,10,12,.64) 0%, rgba(8,10,12,.56) 22%, rgba(8,10,12,.58) 60%, rgba(8,10,12,.72) 100%)",
         }}
       />
 
@@ -38,7 +40,7 @@ export default function MerchantHero() {
         <h1 className="max-w-3xl text-balance text-[clamp(2.1rem,5.2vw,4.25rem)] font-medium leading-[1.06] tracking-[-0.025em] text-white [text-shadow:0_2px_30px_rgba(0,0,0,.28)]">
           {t("title")}
         </h1>
-        <p className="mt-5 max-w-xl text-pretty text-[clamp(1rem,1.5vw,1.3rem)] font-medium text-white/90">
+        <p className="mt-5 max-w-xl text-pretty text-[clamp(1rem,1.5vw,1.3rem)] font-medium text-white [text-shadow:0_1px_12px_rgba(0,0,0,.45)]">
           {t("subtitle")}
         </p>
 
@@ -60,7 +62,7 @@ export default function MerchantHero() {
             <div key={key}>
               <dt className="sr-only">{t(`stats.${key}`)}</dt>
               <dd className="text-[1.6rem] font-semibold text-white sm:text-[1.9rem]">{value}</dd>
-              <div className="mt-1 text-[12.5px] font-medium text-white/65">{t(`stats.${key}`)}</div>
+              <div className="mt-1 text-[12.5px] font-medium text-white/85">{t(`stats.${key}`)}</div>
             </div>
           ))}
         </dl>

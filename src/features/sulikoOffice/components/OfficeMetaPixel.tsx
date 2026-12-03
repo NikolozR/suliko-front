@@ -6,7 +6,7 @@ import {
 } from "@/shared/utils/analyticsEnv";
 
 /**
- * Second Meta pixel for the Georgian Office landing page only.
+ * Second Meta pixel, for the Georgian Office landing page and the Georgian front page.
  *
  * Follows the same two-half guard as the main pixel in the locale layout: the
  * server emits nothing outside a production deployment, and the snippet itself

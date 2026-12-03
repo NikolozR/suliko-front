@@ -5,11 +5,12 @@
  */
 import { useTranslations } from "next-intl";
 
+/* Language pairs and names are in the messages too: each market sees its own sample orders. */
 const ROWS = [
-  { icon: "blue", doc: "serviceAgreement", pair: "EN → DE", status: "beingNotarised", tone: "amber", who: "Jonas W." },
-  { icon: "coral", doc: "powerOfAttorney", pair: "FR → EN", status: "completed", tone: "emerald", who: "Marta L." },
-  { icon: "amber", doc: "birthCertificate", pair: "EN → ES", status: "readyForPickup", tone: "blue", who: "Nino K." },
-  { icon: "blue", doc: "diplomaSupplement", pair: "PL → EN", status: "withTranslator", tone: "slate", who: "Nino K." },
+  { icon: "blue", doc: "serviceAgreement", status: "beingNotarised", tone: "amber" },
+  { icon: "coral", doc: "powerOfAttorney", status: "completed", tone: "emerald" },
+  { icon: "amber", doc: "birthCertificate", status: "readyForPickup", tone: "blue" },
+  { icon: "blue", doc: "diplomaSupplement", status: "withTranslator", tone: "slate" },
 ] as const;
 
 const ICON: Record<string, string> = {
@@ -52,7 +53,7 @@ export default function MerchantOfficeMockPanel() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13.5px] font-medium text-white/90">{t(r.doc)}</div>
-                <div className="text-[11.5px] text-white/45">{r.pair}</div>
+                <div className="text-[11.5px] text-white/45">{t(`pairs.${r.doc}`)}</div>
               </div>
               <span
                 className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 sm:inline-block ${TONE[r.tone]}`}
@@ -61,9 +62,9 @@ export default function MerchantOfficeMockPanel() {
               </span>
               <span className="hidden shrink-0 items-center gap-1.5 text-[12px] text-white/55 md:flex">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[9px] font-semibold text-white/70">
-                  {r.who[0]}
+                  {Array.from(t(`people.${r.doc}`))[0]}
                 </span>
-                {r.who}
+                {t(`people.${r.doc}`)}
               </span>
             </div>
           ))}

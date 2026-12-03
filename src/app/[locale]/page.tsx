@@ -13,6 +13,7 @@ import MerchantClosingCta from "@/shared/components/merchant/MerchantClosingCta"
 import MerchantFooter from "@/shared/components/merchant/MerchantFooter";
 import PricingSection from "@/shared/components/PricingSection";
 import LandingClientExtras from "./translate/_LandingClientExtras";
+import OfficeMetaPixel from "@/features/sulikoOffice/components/OfficeMetaPixel";
 
 export async function generateMetadata({
   params,
@@ -82,6 +83,8 @@ export default async function LocaleRoot({ params }: { params: Promise<{ locale:
 
   return (
     <div id="top" className="min-h-screen bg-background">
+      {/* Ads that point at the bare suliko.ge address used to land on Office, so they still count there. */}
+      {locale === "ka" && <OfficeMetaPixel />}
       <MerchantHeader />
       <main id="main-content">
         <MerchantHero />
