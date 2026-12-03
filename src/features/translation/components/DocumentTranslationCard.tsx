@@ -29,6 +29,7 @@ import ErrorAlert from "@/shared/components/ErrorAlert";
 import { EmailPromptModal } from "@/shared/components/EmailPromptModal";
 import { startTranslationProject } from "../utils/startTranslationProject";
 import { DocumentTranslateError } from "../services/translationService";
+import { canClone, CLONE_FORMAT, CloneError } from "../services/cloneService";
 import { suggestNameTranslations } from "../services/nameTranslationService";
 import { useNameSearch } from "../hooks/useNameSearch";
 import NameReviewModal from "./NameReviewModal";
@@ -216,6 +217,9 @@ const DocumentTranslationCard = () => {
   };
 
   const hasFile = currentFile && currentFile.length > 0;
+  // The design can be kept for a PDF only: another file gets the formatted document instead.
+  const cloneAvailable = !hasFile || canClone(currentFile[0]);
+  const chosenFormat = outputFormat === CLONE_FORMAT && !cloneAvailable ? 6 : outputFormat;
 
   // A bureau's file, when the address names one (an order's "Translate"), and
   // the order the file on screen belongs to for as long as it is that file.
@@ -827,7 +831,7 @@ const DocumentTranslationCard = () => {
         data,
         estimatedPageCount || 1,
         reviewedNames,
-        outputFormat,
+        chosenFormat,
         {
           // Already uploaded at selection time; this only re-uploads if
           // something went wrong and we have nothing prepared.
@@ -843,7 +847,8 @@ const DocumentTranslationCard = () => {
       // so we persist them in two places:
       if (!data.isSrt) {
         // 1. Server-side copy — visible on any device for ~1 month (primary preview source).
-        uploadOriginalForChat(chatId, data.currentFile[0]).catch(() => {});
+        //    A clone's original was stored when it was sent.
+        if (chosenFormat !== CLONE_FORMAT) uploadOriginalForChat(chatId, data.currentFile[0]).catch(() => {});
         // 2. Browser-local copy — instant preview in this browser until cache is cleared.
         if (typeof window !== 'undefined' && 'indexedDB' in window) {
           saveOriginalFileForChat(chatId, data.currentFile[0]).catch(() => {});
@@ -894,6 +899,10 @@ const DocumentTranslationCard = () => {
         // is void — drop it and make the user pick the file again.
         setError(t("translateError.fileChanged"));
         setPrepared(null);
+      } else if (err instanceof CloneError && err.reason !== "unknown") {
+        // Found before anything was charged, so each says what to do instead.
+        setError(t(`translateError.${err.reason}`));
+        if (err.reason === "insufficientBalance") fetchUserProfile().catch(() => {});
       } else {
         // Prefer the server's explanation (e.g. an unsupported file type) over the
         // generic fallback — otherwise every failure looks identical to the user.
@@ -1188,7 +1197,7 @@ const DocumentTranslationCard = () => {
 
                   <aside className="flex w-full flex-col gap-4 lg:w-[392px] lg:shrink-0">
                     {!isOcrOnly && !watch("isSrt") && (
-                      <DeliverableSelect value={outputFormat} onChange={setOutputFormat} />
+                      <DeliverableSelect value={chosenFormat} onChange={setOutputFormat} cloneAvailable={cloneAvailable} />
                     )}
                     {!isOcrOnly && !watch("isSrt") && (
                       <NamesBlock

@@ -42,6 +42,7 @@ const PROBLEM_KEYS: Record<Problem, string> = {
 export function SendToOrder({
   chatId,
   build,
+  only,
 }: {
   chatId: string;
   /**
@@ -49,6 +50,8 @@ export function SendToOrder({
    * `sourceName` (the bureau's file).
    */
   build: (format: OrderExportFormat, sourceName: string) => Promise<File>;
+  /** The one kind this translation exists as, when there is no choice. */
+  only?: OrderExportFormat;
 }) {
   const t = useTranslations("Orders");
   // Read after mount: the note is in this browser, which the server does not see.
@@ -65,7 +68,7 @@ export function SendToOrder({
   if (!note) return null;
 
   // Subtitles go back as subtitles; anything else as a document.
-  const formats: OrderExportFormat[] = /\.srt$/i.test(note.fileName) ? ["srt"] : ["docx", "pdf"];
+  const formats: OrderExportFormat[] = only ? [only] : /\.srt$/i.test(note.fileName) ? ["srt"] : ["docx", "pdf"];
   const chosen = formats.includes(format) ? format : formats[0];
 
   const send = async () => {

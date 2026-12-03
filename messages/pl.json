@@ -552,7 +552,10 @@
       "richTitle": "Dokument z formatowaniem",
       "richDesc": "Zachowuje kolory, style i tabele z oryginału. Trwa nieco dłużej.",
       "plainTitle": "Zwykły tekst",
-      "plainDesc": "Sam przetłumaczony tekst, bez kolorów i układu. Szybciej."
+      "plainDesc": "Sam przetłumaczony tekst, bez kolorów i układu. Szybciej.",
+      "cloneTitle": "Ten sam wygląd (PDF)",
+      "cloneDesc": "Twój własny PDF w innym języku: obrazy, kolory i układ zostają na miejscu. Tylko do pobrania, bez edycji tutaj.",
+      "clonePdfOnly": "tylko PDF"
     },
     "names": {
       "title": "Potwierdź nazwy",
@@ -620,7 +623,12 @@
     "translateError": {
       "insufficientBalance": "Za mało stron na ten dokument. Doładuj, aby kontynuować.",
       "fileChanged": "Plik zmienił się od pomiaru. Prześlij go ponownie.",
-      "sameLanguage": "Ten dokument jest już w wybranym języku docelowym. Wybierz inny język docelowy."
+      "sameLanguage": "Ten dokument jest już w wybranym języku docelowym. Wybierz inny język docelowy.",
+      "noTextLayer": "Ten PDF to skan albo nie da się odczytać jego tekstu, więc nie można zachować wyglądu. Wybierz „Dokument z formatowaniem”. Nic nie pobrano.",
+      "password": "Ten PDF jest chroniony hasłem. Usuń hasło i prześlij plik ponownie. Nic nie pobrano.",
+      "unreadable": "Nie udało się otworzyć tego pliku PDF. Może być uszkodzony. Nic nie pobrano.",
+      "unsupportedScript": "Ten sam wygląd nie jest jeszcze dostępny w tym języku. Wybierz „Dokument z formatowaniem”. Nic nie pobrano.",
+      "unavailable": "Tłumaczenie z tym samym wyglądem jest teraz niedostępne. Spróbuj później lub wybierz „Dokument z formatowaniem”. Nic nie pobrano."
     },
     "inProgress": {
       "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# stron}}",
@@ -2551,5 +2559,25 @@
     "passportTemplates": "Szablony paszportów",
     "workspaces": "Przestrzenie robocze",
     "platformBilling": "Rozliczenia platformy"
+  },
+  "CloneResult": {
+    "sourceNote": "Silnik układu, który utworzył ten PDF, to wolne oprogramowanie (AGPL).",
+    "sourceDownload": "Pobierz kod źródłowy",
+    "sourceFailed": "Nie udało się pobrać kodu źródłowego. Spróbuj później.",
+    "intro": "Twój PDF przetłumaczony z zachowaniem wyglądu.",
+    "download": "Pobierz PDF",
+    "compare": "Oryginał i tłumaczenie",
+    "original": "Oryginał",
+    "translation": "Tłumaczenie",
+    "originalGone": "Oryginalny plik nie jest już przechowywany.",
+    "loading": "Wczytywanie przetłumaczonego pliku PDF",
+    "loadFailed": "Nie udało się wczytać przetłumaczonego pliku PDF.",
+    "retry": "Spróbuj ponownie",
+    "checkTitle": "Sprawdź przed użyciem",
+    "missing": "Fragmenty pozostawione w języku oryginału: {count}",
+    "small": "Fragmenty mocno zmniejszone, aby się zmieściły: {count}",
+    "smallItem": "Strona {page}: {text} ({percent}% rozmiaru oryginału)",
+    "pictures": "Strony bez tekstu, tylko z obrazami: {pages}. Pozostawione jak w oryginale.",
+    "rotated": "Wiersze ustawione pod kątem: {count}. Pozostawione w języku oryginału."
   }
 }

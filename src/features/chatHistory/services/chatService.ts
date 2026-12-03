@@ -352,6 +352,20 @@ export const getChatDocument = async (chatId: string): Promise<Blob | null> => {
   return response.blob();
 };
 
+/** The translated PDF of a translation made in the document's own design. */
+export const getClonedPdf = async (chatId: string): Promise<Blob> => {
+  const response = await fetchWithAuth(`/document-translation/chat/${chatId}/clone`);
+  if (!response.ok) throw new Error("Failed to load the translated PDF");
+  return response.blob();
+};
+
+/** The layout engine's source: its licence (AGPL) says the people using it are offered it. */
+export const getLayoutEngineSource = async (): Promise<Blob> => {
+  const response = await fetchWithAuth("/Document/clone/source");
+  if (!response.ok) throw new Error("Failed to load the source");
+  return response.blob();
+};
+
 /**
  * Update chat document content
  */

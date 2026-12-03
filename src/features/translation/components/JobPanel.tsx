@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, CircleHelp, Plus, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/shared/lib/utils";
+import { CLONE_FORMAT } from "../services/cloneService";
 
 /**
  * The right-hand job panel on /document: what the translation will produce,
@@ -27,6 +28,7 @@ import { cn } from "@/shared/lib/utils";
 export const DELIVERABLES = [
   { format: 6, titleKey: "richTitle", descKey: "richDesc" },
   { format: 5, titleKey: "plainTitle", descKey: "plainDesc" },
+  { format: CLONE_FORMAT, titleKey: "cloneTitle", descKey: "cloneDesc" },
 ] as const;
 
 function PanelCard({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -48,6 +50,8 @@ function MicroLabel({ children }: { children: React.ReactNode }) {
 interface DeliverableProps {
   value: number;
   onChange: (format: number) => void;
+  /** False when the file on screen is not a PDF: there is no design to keep. */
+  cloneAvailable: boolean;
 }
 
 /**
@@ -55,32 +59,36 @@ interface DeliverableProps {
  * enum values as user-facing names and did not match the formats offered at the
  * download step.
  */
-export function DeliverableSelect({ value, onChange }: DeliverableProps) {
+export function DeliverableSelect({ value, onChange, cloneAvailable }: DeliverableProps) {
   const t = useTranslations("DocumentTranslationCard.deliverable");
   const current = DELIVERABLES.find((d) => d.format === value) ?? DELIVERABLES[0];
 
   return (
     <PanelCard className="p-4">
       <MicroLabel>{t("label")}</MicroLabel>
-      <div role="radiogroup" aria-label={t("label")} className="flex gap-1 rounded-xl bg-muted p-1">
+      <div role="radiogroup" aria-label={t("label")} className="flex flex-col gap-1 rounded-xl bg-muted p-1">
         {DELIVERABLES.map(({ format, titleKey }) => {
           const selected = value === format;
+          const disabled = format === CLONE_FORMAT && !cloneAvailable;
           return (
             <button
               key={format}
               type="button"
               role="radio"
               aria-checked={selected}
+              disabled={disabled}
               onClick={() => onChange(format)}
               className={cn(
-                "flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-[background-color,box-shadow,color] duration-150",
+                "rounded-lg px-3 py-2 text-left text-sm font-medium transition-[background-color,box-shadow,color] duration-150",
                 "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-suliko-default-color/50",
+                "disabled:cursor-not-allowed disabled:hover:text-muted-foreground",
                 selected
                   ? "bg-background text-foreground shadow-sm ring-1 ring-border"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               {t(titleKey)}
+              {disabled && <span className="ml-1.5 font-normal">({t("clonePdfOnly")})</span>}
             </button>
           );
         })}

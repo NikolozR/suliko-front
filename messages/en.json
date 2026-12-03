@@ -533,7 +533,10 @@
       "richTitle": "Formatted document",
       "richDesc": "Keeps colours, styling and tables from your original. Takes a little longer.",
       "plainTitle": "Plain text",
-      "plainDesc": "Just the translated text, without colours or layout. Faster."
+      "plainDesc": "Just the translated text, without colours or layout. Faster.",
+      "cloneTitle": "Same design (PDF)",
+      "cloneDesc": "Your own PDF in the other language: pictures, colours and layout stay where they are. Download only, not editable here.",
+      "clonePdfOnly": "PDF files only"
     },
     "names": {
       "title": "Confirm names first",
@@ -600,7 +603,12 @@
     "translateError": {
       "insufficientBalance": "Not enough pages left for this document. Top up to continue.",
       "fileChanged": "This file changed since we measured it. Please upload it again.",
-      "sameLanguage": "This document is already in the target language you chose. Choose a different target language."
+      "sameLanguage": "This document is already in the target language you chose. Choose a different target language.",
+      "noTextLayer": "This PDF is a scan, or its text cannot be read, so its design cannot be kept. Choose \"Formatted document\" instead. Nothing was charged.",
+      "password": "This PDF is locked with a password. Remove the password and upload it again. Nothing was charged.",
+      "unreadable": "This PDF could not be opened. It may be damaged. Nothing was charged.",
+      "unsupportedScript": "The same design is not available in this language yet. Choose \"Formatted document\" instead. Nothing was charged.",
+      "unavailable": "Translation in the same design is not available right now. Try again later, or choose \"Formatted document\". Nothing was charged."
     },
     "inProgress": {
       "pages": "{count, plural, one {# page} other {# pages}}",
@@ -2704,5 +2712,25 @@
       "copyright": "© 2026 Suliko. All rights reserved.",
       "inOnePlace": "Translate and Suliko Office, in one place."
     }
+  },
+  "CloneResult": {
+    "sourceNote": "The layout engine that made this PDF is free software (AGPL).",
+    "sourceDownload": "Download its source code",
+    "sourceFailed": "The source code could not be downloaded. Try again later.",
+    "intro": "Your PDF, translated in its own design.",
+    "download": "Download PDF",
+    "compare": "Original and translation",
+    "original": "Original",
+    "translation": "Translation",
+    "originalGone": "The original file is no longer stored.",
+    "loading": "Loading the translated PDF",
+    "loadFailed": "The translated PDF could not be loaded.",
+    "retry": "Try again",
+    "checkTitle": "Worth checking before you use it",
+    "missing": "{count, plural, one {# piece of text was} other {# pieces of text were}} left in the original language",
+    "small": "{count, plural, one {# piece of text was} other {# pieces of text were}} made much smaller to fit",
+    "smallItem": "Page {page}: {text} ({percent}% of the original size)",
+    "pictures": "{count, plural, one {Page {pages} has} other {Pages {pages} have}} no text, only pictures. Left as in the original.",
+    "rotated": "{count, plural, one {# line is} other {# lines are}} set at an angle. Left in the original language."
   }
 }
