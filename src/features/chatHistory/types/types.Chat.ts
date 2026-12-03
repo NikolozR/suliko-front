@@ -54,6 +54,21 @@ export interface ChatTrnalsationResult {
     verification?: VerificationSummary | null;
     /** Whether the Word editor has saved a Word file for this translation that is still current. */
     hasEditedDocument?: boolean;
+    /** The translation is the customer's own PDF in the other language, fetched with getClonedPdf. */
+    hasClonedPdf?: boolean;
+    cloneReport?: CloneReport | null;
+}
+
+/** What a person should look at in a cloned PDF before using it. */
+export interface CloneReport {
+    /** Pieces the text did not fit at a readable size: `scale` is how much smaller it was set. */
+    warnings: { page: number; text: string; scale: number }[];
+    /** Pieces left in the original language. */
+    missing: string[];
+    /** Pages with nothing but pictures on them: left as they are. */
+    pagesWithoutText: number[];
+    /** Lines set at an angle: left as they are. */
+    rotatedLines: number;
 }
 
 export interface ChatHistoryResponse {

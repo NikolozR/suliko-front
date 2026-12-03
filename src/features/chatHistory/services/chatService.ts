@@ -352,6 +352,13 @@ export const getChatDocument = async (chatId: string): Promise<Blob | null> => {
   return response.blob();
 };
 
+/** The translated PDF of a translation made in the document's own design. */
+export const getClonedPdf = async (chatId: string): Promise<Blob> => {
+  const response = await fetchWithAuth(`/document-translation/chat/${chatId}/clone`);
+  if (!response.ok) throw new Error("Failed to load the translated PDF");
+  return response.blob();
+};
+
 /**
  * Update chat document content
  */
