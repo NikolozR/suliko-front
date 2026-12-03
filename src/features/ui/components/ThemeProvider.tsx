@@ -10,10 +10,10 @@ import { ThemeProvider as NextThemesProvider, type ThemeProviderProps } from 'ne
  * look unfinished. next-themes applies a forced theme in its pre-paint script,
  * so there is no flash of dark on load.
  *
- * The bare locale root is included because that's the English merchant
- * landing page ([locale]/page.tsx) - light-only, same as /office. Georgian
- * and Polish never actually render it (middleware redirects their bare root
- * to /office first), so matching it there too is harmless.
+ * The bare locale root is included because that's the landing page
+ * ([locale]/page.tsx) - light-only, same as /office. Polish never actually
+ * renders it (middleware redirects its bare root to /office first), so
+ * matching it there too is harmless.
  */
 const LIGHT_ONLY = /^\/[a-z]{2}\/?$|^\/[a-z]{2}\/office(\/|$)/
 

@@ -8,9 +8,10 @@ const DOMAIN_PL = "https://suliko.ge"; // pl uses path prefix: /pl/
 // The legal pages are listed so a card processor's review — and a search engine —
 // can find them without walking the footer.
 //
-// The bare address is not listed: it redirects to Suliko Office, and a sitemap
-// should hold only pages that answer 200. Each product has its own landing page.
+// "" is the bare address: the landing page in front of the two products, which
+// each have a landing page of their own too.
 const staticPages = [
+  "",
   "/office",
   "/translate",
   "/blog",
@@ -20,9 +21,9 @@ const staticPages = [
   "/refund-policy",
 ] as const;
 
-/** The two product landing pages are the entry points; the legal pages are reference material. */
+/** The landing pages are the entry points; the legal pages are reference material. */
 function priorityFor(path: string): number {
-  if (path === "/office" || path === "/translate") return 1.0;
+  if (path === "" || path === "/office" || path === "/translate") return 1.0;
   if (path === "/blog") return 0.8;
   return 0.4;
 }
@@ -42,13 +43,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const localePages: MetadataRoute.Sitemap = staticPages.map((path) => ({
     url: `${DOMAIN_KA}${path}`,
     lastModified: new Date(),
-    changeFrequency: path === "/translate" || path === "/office" || path === "/blog" ? "weekly" : "yearly",
+    changeFrequency: priorityFor(path) >= 0.8 ? "weekly" : "yearly",
     priority: priorityFor(path),
     alternates: {
       languages: {
         ka: `${DOMAIN_KA}${path}`,
         en: `${DOMAIN_EN}${path}`,
-        pl: `${DOMAIN_PL}/pl${path}`,
+        // The Polish bare address is a redirect, not a version of the landing page.
+        ...(path && { pl: `${DOMAIN_PL}/pl${path}` }),
         hy: `${DOMAIN_PL}/hy${path}`,
         "x-default": `${DOMAIN_KA}${path}`,
       },

@@ -2553,6 +2553,10 @@
     "platformBilling": "Platform billing"
   },
   "Merchant": {
+    "meta": {
+      "title": "Suliko Translate",
+      "description": "Translate documents with precision. Suliko delivers fast, accurate, and secure translations for legal, technical, and business documents in 50+ languages."
+    },
     "nav": {
       "product": "Product",
       "howItWorks": "How it works",

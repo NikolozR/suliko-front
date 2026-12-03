@@ -1,7 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import {routing} from './i18n/routing';
 import {NextRequest, NextResponse} from 'next/server';
-import {HOME_PRODUCT, PRODUCTS} from './shared/constants/products';
+import {HOME_PRODUCT, PRODUCTS, hasLandingPage} from './shared/constants/products';
 import {isOfficeRequest, officeZone} from './office-zone';
 
 // Helper function to get default locale based on domain (server-side)
@@ -45,19 +45,17 @@ export default function middleware(request: NextRequest) {
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
   );
 
-  // The bare site address is neither product: it hands the visitor on to
-  // HOME_PRODUCT. A temporary redirect (307), so the choice can change without
-  // browsers or search engines holding on to the old one, and in one hop from
-  // `/` rather than two. The query string stays, so UTM tags and ad click ids
-  // reach the page.
+  // Georgian, English and Armenian have a landing page at their bare address
+  // (`[locale]/page.tsx`), so a request for it falls through to the
+  // locale-prefixing logic and intlMiddleware below, same as any other page.
   //
-  // English and Armenian are the exception: their bare address is itself the international
-  // landing page (`[locale]/page.tsx`), not a redirect to either product — so a
-  // request for it is left alone here and falls through to the locale-prefixing
-  // logic and intlMiddleware below, same as any other English page.
+  // Polish has none: its bare address hands the visitor on to HOME_PRODUCT. A
+  // temporary redirect (307), so the choice can change without browsers or
+  // search engines holding on to the old one. The query string stays, so UTM
+  // tags and ad click ids reach the page.
   const localeRoot = routing.locales.find((locale) => pathname === `/${locale}` || pathname === `/${locale}/`);
   const rootLocale = localeRoot ?? (pathname === '/' ? defaultLocale : undefined);
-  if (rootLocale && rootLocale !== 'en' && rootLocale !== 'hy') {
+  if (rootLocale && !hasLandingPage(rootLocale)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${rootLocale}/${HOME_PRODUCT}`;
     return NextResponse.redirect(url, 307);
@@ -76,7 +74,7 @@ export default function middleware(request: NextRequest) {
   // If no locale in path, redirect to domain-specific default
   if (!pathnameHasLocale) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${defaultLocale}${pathname}`;
+    url.pathname = pathname === '/' ? `/${defaultLocale}` : `/${defaultLocale}${pathname}`;
     return Response.redirect(url);
   }
 

@@ -2,36 +2,40 @@ import { test, expect } from '@playwright/test';
 
 /**
  * Suliko is two products under one domain: Suliko Office (/office) and Suliko
- * Translate (/translate). For Georgian and Polish the locale root belongs to
- * neither and sends visitors to Office, keeping the query string so campaign
- * tags survive. English is the exception: its root is the international
- * landing page.
+ * Translate (/translate). The bare address belongs to neither: in Georgian,
+ * English and Armenian it is the landing page in front of both, in Polish it
+ * sends visitors to Office, keeping the query string so campaign tags survive.
  */
 
 test.describe('Suliko Office / Suliko Translate split', () => {
-  test('the bare address redirects to a language root or its Office page', async ({ request }) => {
+  test('the bare address goes to the landing page of the default language', async ({ request }) => {
     const res = await request.get('/', { maxRedirects: 0 });
     expect([302, 307]).toContain(res.status());
-    expect(res.headers()['location']).toMatch(/\/(ka|en)(\/office)?$/);
+    expect(new URL(res.headers()['location'], 'http://x').pathname).toMatch(/^\/(ka|en)$/);
   });
 
-  test('the English root is the international landing page, not a redirect', async ({ request }) => {
-    const res = await request.get('/en', { maxRedirects: 0 });
-    expect(res.status()).toBe(200);
-  });
-
-  test('a Georgian or Polish locale root redirects to that locale\'s Office page', async ({ request }) => {
-    for (const locale of ['ka', 'pl']) {
-      const res = await request.get(`/${locale}`, { maxRedirects: 0 });
-      expect(res.status(), locale).toBe(307);
-      expect(new URL(res.headers()['location'], 'http://x').pathname, locale).toBe(`/${locale}/office`);
+  test('the Georgian, English and Armenian roots are the landing page', async ({ page }) => {
+    for (const locale of ['ka', 'en', 'hy']) {
+      const response = await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), locale).toBe(200);
+      await expect(page, locale).toHaveURL(new RegExp(`/${locale}$`));
+      await expect(page.locator('h1').first(), locale).toBeVisible();
+      await expect(page.locator('#pricing'), locale).toBeAttached();
     }
+    await page.goto('/ka', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1').first()).toHaveText('თარგმანი ლოდინის გარეშე.');
+  });
+
+  test('the Polish root redirects to the Office page, temporarily', async ({ request }) => {
+    const res = await request.get('/pl', { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/pl/office');
   });
 
   test('the redirect keeps UTM tags and ad click ids', async ({ request }) => {
-    const res = await request.get('/ka?utm_source=meta&utm_campaign=spring&fbclid=abc123', { maxRedirects: 0 });
+    const res = await request.get('/pl?utm_source=meta&utm_campaign=spring&fbclid=abc123', { maxRedirects: 0 });
     const location = new URL(res.headers()['location'], 'http://x');
-    expect(location.pathname).toBe('/ka/office');
+    expect(location.pathname).toBe('/pl/office');
     expect(location.searchParams.get('utm_source')).toBe('meta');
     expect(location.searchParams.get('utm_campaign')).toBe('spring');
     expect(location.searchParams.get('fbclid')).toBe('abc123');
@@ -70,12 +74,11 @@ test.describe('Suliko Office / Suliko Translate split', () => {
     await expect(page.locator('header a[href="/en/translate"]').first()).toBeAttached();
   });
 
-  test('both landing pages are in the sitemap, the bare address is not', async ({ request }) => {
+  test('the landing pages are all in the sitemap', async ({ request }) => {
     const res = await request.get('/sitemap.xml');
     const xml = await res.text();
     expect(xml).toContain('https://suliko.ge/office');
     expect(xml).toContain('https://suliko.ge/translate');
-    expect(xml).not.toMatch(/<loc>https:\/\/suliko\.ge<\/loc>/);
-    expect(xml).not.toMatch(/<loc>https:\/\/suliko\.ge\/<\/loc>/);
+    expect(xml).toContain('<loc>https://suliko.ge</loc>');
   });
 });
