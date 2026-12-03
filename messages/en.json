@@ -2732,5 +2732,49 @@
     "smallItem": "Page {page}: {text} ({percent}% of the original size)",
     "pictures": "{count, plural, one {Page {pages} has} other {Pages {pages} have}} no text, only pictures. Left as in the original.",
     "rotated": "{count, plural, one {# line is} other {# lines are}} set at an angle. Left in the original language."
+  },
+  "CloneEdit": {
+    "open": "Edit text",
+    "title": "Edit the translation",
+    "close": "Close the editor",
+    "intro": "Correct the words and make the PDF again. The design stays the same, and it costs nothing.",
+    "search": "Find text",
+    "onlySmall": "Only text made smaller ({count})",
+    "pieces": "Pieces of text",
+    "nothingFound": "No text matches.",
+    "page": "Page {page}",
+    "smallBadge": "Made smaller",
+    "undo": "Undo this change",
+    "translationOf": "Translation of: {text}",
+    "part": "Part {number} of: {text}",
+    "partsHint": "Each part keeps its own style (bold, colour). Edit the words in each part.",
+    "changes": "{count, plural, =0 {No changes} one {# change} other {# changes}}",
+    "discard": "Discard changes",
+    "rebuild": "Make PDF again",
+    "rebuilding": "Making the PDFâ€¦",
+    "rebuilt": "The PDF was made again with {count, plural, one {# change} other {# changes}}.",
+    "loading": "Loading the text",
+    "loadFailed": "The text could not be loaded.",
+    "retry": "Try again",
+    "discardTitle": "Discard your changes?",
+    "discardText": "Your corrections have not been made into the PDF yet.",
+    "discardConfirm": "Discard",
+    "blocked": {
+      "too_old": "This translation was made before text editing was available. Translate the document again to edit it.",
+      "original_removed": "The original file is no longer stored, so the PDF cannot be made again.",
+      "not_a_clone": "This translation cannot be edited here.",
+      "failed": "The text cannot be edited right now."
+    },
+    "errors": {
+      "document_changed": "The original file no longer reads as it did, so the PDF was not changed.",
+      "original_removed": "The original file is no longer stored, so the PDF cannot be made again.",
+      "too_old": "This translation was made before text editing was available.",
+      "too_long": "A correction is much longer than its original. Shorten it and try again.",
+      "unknown_piece": "The text has changed since you opened it. Reload the page and try again.",
+      "too_many_attempts": "Too many attempts. Wait a few minutes and try again.",
+      "unavailable": "PDF editing is not available right now. Try again later.",
+      "unsupported_script": "A correction uses letters the PDF fonts do not have.",
+      "failed": "The PDF could not be made again. Your changes are kept, so try again."
+    }
   }
 }
