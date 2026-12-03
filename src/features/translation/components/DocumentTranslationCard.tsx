@@ -30,6 +30,10 @@ import { EmailPromptModal } from "@/shared/components/EmailPromptModal";
 import { startTranslationProject } from "../utils/startTranslationProject";
 import { DocumentTranslateError } from "../services/translationService";
 import { canClone, CLONE_FORMAT, CloneError } from "../services/cloneService";
+import ScannedPdfDialog from "./ScannedPdfDialog";
+
+/** The "formatted document" deliverable (see DELIVERABLES in JobPanel). */
+const FORMATTED_DOCUMENT_FORMAT = 6;
 import { suggestNameTranslations } from "../services/nameTranslationService";
 import { useNameSearch } from "../hooks/useNameSearch";
 import NameReviewModal from "./NameReviewModal";
@@ -168,6 +172,11 @@ const DocumentTranslationCard = () => {
   const [isOcrOnly, setIsOcrOnly] = useState(false);
   // Output format for document (non-SRT) translations. Defaults to the standard HTML output.
   const [outputFormat, setOutputFormat] = useState<number>(DEFAULT_DOCUMENT_OUTPUT_FORMAT);
+  // "Same design" was refused because the PDF has no text layer (a scan).
+  const [showScannedDialog, setShowScannedDialog] = useState(false);
+  // Set when the user takes the formatted document from that dialog: the submit
+  // waits for the format change to render, so it goes out with the new format.
+  const [resubmitAsFormatted, setResubmitAsFormatted] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [isDetectingNames, setIsDetectingNames] = useState(false);
   /**
@@ -899,6 +908,9 @@ const DocumentTranslationCard = () => {
         // is void — drop it and make the user pick the file again.
         setError(t("translateError.fileChanged"));
         setPrepared(null);
+      } else if (err instanceof CloneError && err.reason === "noTextLayer") {
+        // A scan, not a failure: offer the format that works instead of an error.
+        setShowScannedDialog(true);
       } else if (err instanceof CloneError && err.reason !== "unknown") {
         // Found before anything was charged, so each says what to do instead.
         setError(t(`translateError.${err.reason}`));
@@ -1030,8 +1042,26 @@ const DocumentTranslationCard = () => {
     }
   };
 
+  // Runs the submit the scanned-PDF dialog asked for, once the formatted
+  // format has rendered and so is what onSubmit sends.
+  useEffect(() => {
+    if (!resubmitAsFormatted || chosenFormat !== FORMATTED_DOCUMENT_FORMAT) return;
+    setResubmitAsFormatted(false);
+    if (lastFormData) void onSubmit(lastFormData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resubmitAsFormatted, chosenFormat]);
+
   return (
     <>
+      <ScannedPdfDialog
+        open={showScannedDialog}
+        onOpenChange={setShowScannedDialog}
+        onContinue={() => {
+          setShowScannedDialog(false);
+          setOutputFormat(FORMATTED_DOCUMENT_FORMAT);
+          setResubmitAsFormatted(true);
+        }}
+      />
       {error && (
         <ErrorAlert
           message={error}

@@ -600,6 +600,11 @@
       "uploadingNoPercent": "Uploading your document…",
       "starting": "Starting the translation…"
     },
+    "scannedPdf": {
+      "title": "Scanned PDF",
+      "body": "For a scanned file, \"Formatted document\" works best. Nothing was charged.",
+      "continue": "Continue as formatted"
+    },
     "translateError": {
       "insufficientBalance": "Not enough pages left for this document. Top up to continue.",
       "fileChanged": "This file changed since we measured it. Please upload it again.",
