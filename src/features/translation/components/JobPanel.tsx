@@ -26,10 +26,46 @@ import { CLONE_FORMAT } from "../services/cloneService";
  * (Markdown) is a developer-testing output and is deliberately not offered.
  */
 export const DELIVERABLES = [
-  { format: 6, titleKey: "richTitle", descKey: "richDesc" },
-  { format: 5, titleKey: "plainTitle", descKey: "plainDesc" },
-  { format: CLONE_FORMAT, titleKey: "cloneTitle", descKey: "cloneDesc" },
+  { format: 6, titleKey: "richTitle", shortKey: "richShort", descKey: "richDesc" },
+  { format: 5, titleKey: "plainTitle", shortKey: "plainShort", descKey: "plainDesc" },
+  { format: CLONE_FORMAT, titleKey: "cloneTitle", shortKey: "cloneShort", descKey: "cloneDesc" },
 ] as const;
+
+const line = "h-0.5 rounded-full bg-gray-500";
+
+/** A small page showing what each deliverable looks like. Decorative: the label names it. */
+function DeliverablePreview({ format }: { format: number }) {
+  return (
+    <div
+      aria-hidden
+      className="mx-auto mb-2.5 flex h-[50px] w-10 flex-col gap-[3px] rounded-[4px] bg-gray-200 px-[5px] py-1.5"
+    >
+      {format === 6 && (
+        <>
+          <span className="h-1 w-[70%] rounded-[1px] bg-blue-600" />
+          <span className={line} />
+          <span className="h-2 border border-gray-400" />
+          <span className={line} />
+        </>
+      )}
+      {format === 5 && (
+        <>
+          <span className={line} />
+          <span className={line} />
+          <span className={line} />
+          <span className={cn(line, "w-[60%]")} />
+        </>
+      )}
+      {format === CLONE_FORMAT && (
+        <>
+          <span className="h-3.5 rounded-[1px] bg-amber-500" />
+          <span className={line} />
+          <span className={cn(line, "w-[70%]")} />
+        </>
+      )}
+    </div>
+  );
+}
 
 function PanelCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -66,8 +102,8 @@ export function DeliverableSelect({ value, onChange, cloneAvailable }: Deliverab
   return (
     <PanelCard className="p-4">
       <MicroLabel>{t("label")}</MicroLabel>
-      <div role="radiogroup" aria-label={t("label")} className="flex flex-col gap-1 rounded-xl bg-muted p-1">
-        {DELIVERABLES.map(({ format, titleKey }) => {
+      <div role="radiogroup" aria-label={t("label")} className="grid grid-cols-3 gap-2">
+        {DELIVERABLES.map(({ format, titleKey, shortKey }) => {
           const selected = value === format;
           const disabled = format === CLONE_FORMAT && !cloneAvailable;
           return (
@@ -76,24 +112,34 @@ export function DeliverableSelect({ value, onChange, cloneAvailable }: Deliverab
               type="button"
               role="radio"
               aria-checked={selected}
+              aria-label={t(titleKey)}
               disabled={disabled}
               onClick={() => onChange(format)}
               className={cn(
-                "rounded-lg px-3 py-2 text-left text-sm font-medium transition-[background-color,box-shadow,color] duration-150",
-                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-suliko-default-color/50",
-                "disabled:cursor-not-allowed disabled:hover:text-muted-foreground",
+                "min-w-0 rounded-[10px] border px-1 py-3 text-center transition-[border-color,background-color] duration-150",
+                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/40",
+                "disabled:cursor-not-allowed disabled:opacity-50",
                 selected
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-border"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border-green-600 bg-green-600/[0.06] ring-1 ring-green-600"
+                  : "border-border hover:border-muted-foreground/50"
               )}
             >
-              {t(titleKey)}
-              {disabled && <span className="ml-1.5 font-normal">({t("clonePdfOnly")})</span>}
+              <DeliverablePreview format={format} />
+              <span
+                className={cn(
+                  // 11px keeps the longest Georgian label ("ფორმატირებული") on one line in a ~113px tile.
+                  "block text-[11px] leading-snug",
+                  selected ? "font-medium text-foreground" : "text-foreground/85"
+                )}
+              >
+                {t(shortKey)}
+              </span>
+              {disabled && <span className="mt-0.5 block text-[11px] text-muted-foreground">{t("clonePdfOnly")}</span>}
             </button>
           );
         })}
       </div>
-      <p className="mt-2.5 text-[13px] leading-snug text-muted-foreground" aria-live="polite">
+      <p className="mt-3 text-[13px] leading-snug text-muted-foreground" aria-live="polite">
         {t(current.descKey)}
       </p>
     </PanelCard>
