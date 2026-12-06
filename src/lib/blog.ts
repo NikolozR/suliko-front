@@ -28,6 +28,9 @@ function rowToPost(row: BlogPostRow, locale: string): BlogPost {
     readingTime: estimateReadingTime(translation?.content ?? ''),
     status: row.status,
     locale,
+    contentLocale: translation?.locale ?? locale,
+    translations: row.blog_post_translations.map((t) => ({ locale: t.locale, slug: t.slug })),
+    updatedAt: row.updated_at ?? row.published_at ?? row.created_at,
   };
 }
 

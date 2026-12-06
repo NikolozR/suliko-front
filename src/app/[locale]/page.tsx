@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { HOME_PRODUCT, hasLandingPage } from "@/shared/constants/products";
-import { canonicalFor } from "@/shared/utils/legalPageMeta";
+import { canonicalFor, languagesFor } from "@/shared/utils/legalPageMeta";
 import MerchantHeader from "@/shared/components/merchant/MerchantHeader";
 import MerchantHero from "@/shared/components/merchant/MerchantHero";
 import MerchantHowItWorks from "@/shared/components/merchant/MerchantHowItWorks";
@@ -21,8 +21,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  // Armenian keeps the layout's title and description.
-  if (locale !== "ka" && locale !== "en") return {};
+  // Polish has no landing page (its bare address redirects).
+  if (!hasLandingPage(locale)) return {};
 
   const t = await getTranslations({ locale, namespace: "Merchant.meta" });
   const title = t("title");
@@ -35,12 +35,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical,
-      languages: {
-        ka: canonicalFor("ka", ""),
-        en: canonicalFor("en", ""),
-        hy: `${canonicalFor("ka", "")}/hy`,
-        "x-default": canonicalFor("ka", ""),
-      },
+      languages: languagesFor("", ["ka", "en", "hy"]),
     },
     openGraph: {
       type: "website",

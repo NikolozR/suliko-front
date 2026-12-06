@@ -4,6 +4,29 @@ import { getPostBySlug } from '@/lib/blog';
 import { BlogPost } from '@/components/blog';
 import LandingHeader from '@/shared/components/LandingHeader';
 import LandingFooter from '@/shared/components/LandingFooter';
+import { canonicalFor, SITE_LOCALES } from '@/shared/utils/legalPageMeta';
+import type { BlogPost as BlogPostData } from '@/lib/blog';
+
+/**
+ * A post's own address is the one in the language it is shown in, with that
+ * language's slug: /ka/blog/<georgian slug>. Every language it is written in is
+ * an hreflang alternate. A locale with no translation shows the English text,
+ * so it points its canonical at the English post.
+ */
+function postUrl(post: BlogPostData): string {
+  return canonicalFor(post.contentLocale, `/blog/${post.slug}`);
+}
+
+function postLanguages(post: BlogPostData): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const t of post.translations) {
+    if ((SITE_LOCALES as readonly string[]).includes(t.locale)) {
+      languages[t.locale] = canonicalFor(t.locale, `/blog/${t.slug}`);
+    }
+  }
+  languages['x-default'] = languages.en ?? languages.ka ?? postUrl(post);
+  return languages;
+}
 
 export const revalidate = 3600;
 
@@ -27,14 +50,11 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       };
     }
     return {
-      title: `${post.title} | Suliko Blog`,
+      title: { absolute: `${post.title} | Suliko Blog` },
       description: post.excerpt,
       alternates: {
-        canonical: `https://suliko.ai/blog/${slug}`,
-        languages: {
-          en: `https://suliko.ai/blog/${slug}`,
-          "x-default": `https://suliko.ai/blog/${slug}`,
-        },
+        canonical: postUrl(post),
+        languages: postLanguages(post),
       },
       openGraph: {
         title: post.title,
@@ -90,9 +110,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     publisher: {
       "@type": "Organization",
       name: "Suliko",
-      logo: { "@type": "ImageObject", url: "https://suliko.ai/Suliko_logo_black.svg" },
+      logo: { "@type": "ImageObject", url: "https://www.suliko.ge/Suliko_logo_black.svg" },
     },
-    mainEntityOfPage: { "@type": "WebPage", "@id": `https://suliko.ai/blog/${post.slug}` },
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl(post) },
   };
 
   return (

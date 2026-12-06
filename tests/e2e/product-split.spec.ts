@@ -59,7 +59,7 @@ test.describe('Suliko Office / Suliko Translate split', () => {
     await page.goto('/en/translate', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveTitle(/^Suliko Translate:/);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(new URL(canonical!).pathname).toBe('/translate');
+    expect(canonical).toBe('https://www.suliko.ai/en/translate');
   });
 
   test('Office links across to Translate in the header and near the end of the page', async ({ page }) => {
@@ -77,8 +77,8 @@ test.describe('Suliko Office / Suliko Translate split', () => {
   test('the landing pages are all in the sitemap', async ({ request }) => {
     const res = await request.get('/sitemap.xml');
     const xml = await res.text();
-    expect(xml).toContain('https://suliko.ge/office');
-    expect(xml).toContain('https://suliko.ge/translate');
-    expect(xml).toContain('<loc>https://suliko.ge</loc>');
+    expect(xml).toContain('<loc>https://www.suliko.ge/ka/office</loc>');
+    expect(xml).toContain('<loc>https://www.suliko.ge/ka/translate</loc>');
+    expect(xml).toContain('<loc>https://www.suliko.ge/ka</loc>');
   });
 });

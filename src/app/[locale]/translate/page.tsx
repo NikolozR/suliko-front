@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { getTranslations } from "next-intl/server";
-import { canonicalFor } from "@/shared/utils/legalPageMeta";
+import { canonicalFor, languagesFor } from "@/shared/utils/legalPageMeta";
 import { FAQ_KEYS } from "@/shared/constants/faqKeys";
 import LandingHeader from "@/shared/components/LandingHeader";
 import HeroSection from "@/shared/components/HeroSection";
@@ -36,12 +36,7 @@ export async function generateMetadata({
     description: t("description"),
     alternates: {
       canonical,
-      languages: {
-        ka: canonicalFor("ka", PATH),
-        en: canonicalFor("en", PATH),
-        pl: canonicalFor("pl", PATH),
-        "x-default": canonicalFor("ka", PATH),
-      },
+      languages: languagesFor(PATH),
     },
     openGraph: {
       type: "website",

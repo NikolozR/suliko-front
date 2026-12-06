@@ -21,7 +21,7 @@ export async function generateMetadata({
   const t = await getTranslations("Terms");
 
   return {
-    title: t("pageTitle"),
+    title: { absolute: t("pageTitle") },
     description: t("pageDescription"),
     alternates: { canonical: canonicalFor(locale, "/terms") },
     openGraph: {
