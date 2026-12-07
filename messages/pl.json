@@ -1117,19 +1117,18 @@
     "needCustomSolution": "Potrzebujesz niestandardowego rozwiązania? Skontaktuj się z nami"
   },
   "WelcomeModal": {
-    "title": "Cześć!",
-    "thankYou": "Dziękujemy za korzystanie z Suliko.",
-    "freePages": "🎉 Witamy! Otrzymujesz 10 stron do bezpłatnego tłumaczenia jako nowy użytkownik.",
+    "title": "Witamy w Suliko",
+    "freePages": "Pierwsze 10 stron jest bezpłatne.",
+    "howItWorks": "Prześlij dokument. Suliko go przetłumaczy i zachowa układ.",
+    "animLabel": "Animacja: suwak tłumaczy stronę umowy z angielskiego na gruziński i zachowuje jej układ",
+    "animOriginal": "Oryginał · EN",
     "officeIntro": "Pracujesz z klientami? Suliko Office prowadzi Twoje zlecenia, klientów i faktury, z tym samym logowaniem.",
     "openOffice": "Otwórz Suliko Office",
-    "betaNotice": "Proszę pamiętać, że strona internetowa działa w trybie beta, więc mogą wystąpić pewne problemy.",
-    "workingOnIssues": "Codziennie pracujemy nad naprawianiem tych problemów, a Twoja opinia jest bardzo ważna!",
-    "reportIssues": "Proszę, jeśli odkryjesz jakikolwiek rodzaj problemu (czy to w tłumaczeniu, czy techniczny), napisz do nas tutaj:",
-    "email": "Info@suliko.ge",
+    "reportIssues": "Masz problem lub pomysł? Napisz do nas:",
+    "email": "info@suliko.ai",
     "copyEmail": "Kopiuj e-mail",
     "emailCopied": "E-mail skopiowany!",
-    "thankYouEnd": "Dziękujemy.",
-    "close": "Zamknij"
+    "close": "Rozumiem"
   },
   "Landing": {
     "title": "Tłumacz dokumenty w minuty, nie w godziny.",

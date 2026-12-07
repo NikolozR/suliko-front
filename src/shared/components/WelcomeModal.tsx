@@ -7,6 +7,7 @@ import { Copy, CheckCircle, Briefcase } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useHasOffice } from '@/features/onboarding/components/FirstRunCard';
 import { OFFICE_URL, officeLocale } from '@/features/sulikoOffice/lib/officeLinks';
+import WelcomeAnimation from './WelcomeAnimation';
 
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -33,15 +34,17 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-6">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-center text-accent-text mb-4">
+          <DialogTitle className="text-xl font-semibold text-center text-accent-text mb-2">
             {t('title')}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4 text-foreground leading-relaxed">
-          <p>{t('thankYou')}</p>
-          
-          <p className="font-semibold text-green-600 dark:text-green-400">{t('freePages')}</p>
+          <WelcomeAnimation />
+
+          <p className="text-center text-sm text-muted-foreground">{t('howItWorks')}</p>
+
+          <p className="text-center font-semibold text-green-700 dark:text-green-400">{t('freePages')}</p>
 
           {!hasOffice && (
             <div className="border-border rounded-lg border p-3">
@@ -55,12 +58,8 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
             </div>
           )}
           
-          <p>{t('betaNotice')}</p>
-          
-          <p>{t('workingOnIssues')}</p>
-          
           <div>
-            <p className="mb-2">{t('reportIssues')}</p>
+            <p className="mb-2 text-sm">{t('reportIssues')}</p>
             <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border">
               <span className="flex-1 font-mono text-sm">{t('email')}</span>
               <Button
@@ -85,8 +84,6 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
               </Button>
             </div>
           </div>
-          
-          <p className="text-center font-medium">{t('thankYouEnd')}</p>
         </div>
         
         <div className="flex justify-center mt-6">
