@@ -22,6 +22,16 @@ const intlMiddleware = createMiddleware({
 });
 
 export default function middleware(request: NextRequest) {
+  // Polish and Armenian are switched off everywhere, Office included: their
+  // addresses (/hy/clients, /app/hy/orders) go to English. This runs before
+  // Office's own handling, which no longer knows them.
+  const retired = /^(\/app)?\/(pl|hy)(\/.*)?$/.exec(request.nextUrl.pathname);
+  if (retired) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${retired[1] ?? ''}/en${retired[3] ?? ''}`;
+    return NextResponse.redirect(url, 307);
+  }
+
   // Suliko Office: /app/..., and the clean addresses of its moved modules.
   if (isOfficeRequest(request.nextUrl.pathname)) {
     return officeZone(request) ?? NextResponse.next();
@@ -33,14 +43,6 @@ export default function middleware(request: NextRequest) {
   if (assignments && request.cookies.has('suliko_session')) {
     const lang = assignments[1] === 'pl' ? 'en' : assignments[1];
     return NextResponse.redirect(new URL(`/${lang}/orders?view=bureaus`, request.url), 307);
-  }
-
-  // Polish and Armenian are switched off: their old addresses go to English.
-  const retired = /^\/(pl|hy)(\/.*)?$/.exec(request.nextUrl.pathname);
-  if (retired) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/en${retired[2] ?? ''}`;
-    return NextResponse.redirect(url, 307);
   }
 
   const hostname = request.headers.get('host') || '';

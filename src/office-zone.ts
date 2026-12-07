@@ -10,7 +10,9 @@ import { CLEAN_NAMES, enabledLocalModules, moduleOfClean, MOVED_MODULES, PUBLIC_
  * Nothing is passed on to the former Office deployment any more.
  */
 
-const OFFICE_LOCALES = ["ka", "en", "hy"];
+// "hy" switched off: Office is Georgian and English only (see middleware.ts).
+// const OFFICE_LOCALES = ["ka", "en", "hy"];
+const OFFICE_LOCALES = ["ka", "en"];
 const SESSION_COOKIE = "suliko_session";
 
 function enabledModules(): Set<string> {
