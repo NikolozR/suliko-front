@@ -288,6 +288,8 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
                   <ShortcutHint href="/projects" />
                 </>
               )}
+            </Link>
+          )}
 
           {token && (
             <div className="relative space-y-1">
@@ -321,8 +323,6 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
               </div>
               <HistoryDropdown isCollapsed={effectiveIsCollapsed} isOpen={isProjectsOpen} />
             </div>
-          )}
-            </Link>
           )}
 
           {/* The Office half: the same items, order, icons and colours as
