@@ -11,6 +11,7 @@ import { enabledLocalModules } from "@office/i18n/office-path";
 import { getLocale } from "next-intl/server";
 import ShortcutsDialog from "@/shared/components/ShortcutsDialog";
 import { ShortcutsProvider } from "@/shared/shortcuts/ShortcutsProvider";
+import NpsPrompt from "@/features/nps/components/NpsPrompt";
 
 const SIDEBAR_WIDTH_SCRIPT = "(function(){try{var c=false;try{c=JSON.parse(localStorage.getItem('sidebar-storage')||'{}').state.isCollapsed===true}catch(e){}var v=innerWidth<768?['0','0','0']:c?['4rem','4rem','4rem']:['14rem','14rem','16rem'];var s=document.documentElement.style;s.setProperty('--sidebar-width',v[0]);s.setProperty('--sidebar-width-md',v[1]);s.setProperty('--sidebar-width-lg',v[2])}catch(e){}})()";
 
@@ -67,6 +68,7 @@ export default async function MainLayout({
       </div>
       </OfficePresenceProvider>
       <ShortcutsDialog />
+      <NpsPrompt />
     </ShortcutsProvider>
   );
 } 

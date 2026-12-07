@@ -1,7 +1,6 @@
 /** Translate's own pages the search offers, by the key their label has in the Search texts. */
 export const SEARCH_PAGES = [
   { key: "text", href: "/text" },
-  { key: "passport", href: "/passport" },
   { key: "projects", href: "/projects" },
   { key: "history", href: "/history" },
   { key: "orders", href: "/assignments" },

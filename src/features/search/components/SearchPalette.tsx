@@ -33,7 +33,6 @@ interface Item {
 
 const ICONS = {
   text: Plus,
-  passport: FileText,
   projects: FolderOpen,
   history: History,
   orders: ClipboardList,

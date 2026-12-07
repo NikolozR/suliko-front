@@ -1,8 +1,30 @@
 {
+  "HistoryPage": {
+    "title": "History",
+    "description": "Every translation you have made, newest first.",
+    "empty": "No translations yet. Upload a document and click Translate to get started.",
+    "showMore": "Show more"
+  },
+  "Nps": {
+    "title": "Quick question",
+    "question": "How likely are you to recommend Suliko to a friend or colleague?",
+    "low": "Not likely",
+    "high": "Very likely",
+    "reason": "What is the main reason for your score? (optional)",
+    "placeholder": "Tell us in a few words",
+    "send": "Send",
+    "sending": "Sending...",
+    "later": "Not now",
+    "close": "Close",
+    "thanks": "Thank you! Your answer helps us make Suliko better.",
+    "error": "Could not send. Please try again.",
+    "scoreLabel": "Score {n} out of 10"
+  },
   "PageTitles": {
     "document": "Document Translation",
     "text": "Text Translation",
     "projects": "Projects",
+    "history": "History",
     "passport": "Passport",
     "profile": "Profile",
     "pricing": "Pricing",
@@ -165,7 +187,7 @@
     "items": {
       "goText": "New text translation",
       "goDocument": "New document translation",
-      "goPassport": "Passport",
+      "goHistory": "History",
       "goProjects": "Projects",
       "goProfile": "Profile",
       "goOrders": "Orders",
@@ -773,6 +795,8 @@
     "noTranslations": "No translations yet. Upload a document and click Translate to get started.",
     "loading": "Loading projects...",
     "viewAll": "View all projects",
+    "viewAllHistory": "View all history",
+    "emptyProjects": "No projects yet. Create a project to keep related translations together.",
     "folders": "Folders",
     "unfiled": "Unfiled",
     "newProject": "New Project",
