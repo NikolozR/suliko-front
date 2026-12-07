@@ -47,8 +47,8 @@ const KA = {
 
 function Layer({ text, className = "", accent = false }: { text: typeof EN; className?: string; accent?: boolean }) {
   return (
-    <div className={`absolute inset-0 px-5 py-4 text-xs leading-4 text-foreground ${
-        accent ? "bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-emerald-950/60 dark:to-sky-950/50" : "bg-amber-50 dark:bg-amber-950/30"
+    <div className={`absolute inset-0 px-5 py-4 text-xs leading-4 ${accent ? "text-emerald-950 dark:text-emerald-50" : "text-amber-950 dark:text-amber-50"} ${
+        accent ? "bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-emerald-950 dark:to-sky-950" : "bg-amber-50 dark:bg-amber-950"
       } ${className}`}>
       <div className="mb-3.5 flex h-[22px] items-center gap-2.5">
         <div
@@ -68,7 +68,7 @@ function Layer({ text, className = "", accent = false }: { text: typeof EN; clas
             key={i}
             className={`box-border flex h-8 items-center px-2 ${
               i % 2 === 0
-                ? "border-r border-inherit text-muted-foreground"
+                ? accent ? "border-r border-inherit text-emerald-700/80 dark:text-emerald-300/80" : "border-r border-inherit text-amber-700/80 dark:text-amber-300/80"
                 : accent
                   ? "font-medium text-emerald-700 dark:text-emerald-300"
                   : "font-medium text-amber-800 dark:text-amber-200"
@@ -78,10 +78,10 @@ function Layer({ text, className = "", accent = false }: { text: typeof EN; clas
           </div>
         ))}
       </div>
-      <div className="flex items-end justify-between text-muted-foreground">
+      <div className={`flex items-end justify-between ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
         <span className="w-24">{text.signed}</span>
         <div className={`flex size-8 -rotate-12 items-center justify-center rounded-full border-[1.5px] border-current ${
-            accent ? "text-emerald-600 opacity-70" : "text-rose-500 opacity-60"
+            accent ? "text-emerald-600 opacity-70" : "text-amber-600 opacity-70"
           }`}>
           <Stamp className="size-4" />
         </div>
