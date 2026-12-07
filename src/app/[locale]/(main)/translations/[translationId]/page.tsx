@@ -26,6 +26,7 @@ import { useChatSuggestionsStore } from "@/features/chatHistory/store/chatSugges
 import { useDocumentTranslationStore } from "@/features/translation/store/documentTranslationStore";
 import { AssignToProjectBanner } from "@/features/projects/components/AssignToProjectBanner";
 import ChatTranslationResultView from "@/features/chatHistory/components/ChatTranslationResultView";
+import CloneResultView from "@/features/chatHistory/components/CloneResultView";
 import AutoFixesPanel from "@/features/chatHistory/components/AutoFixesPanel";
 import ProgressBar from "@/shared/components/ProgressBar";
 import { PROGRESS_MESSAGE_KEYS } from "@/features/translation/hooks/useDocumentLoadingProgress";
@@ -244,6 +245,12 @@ export default function TranslationDetailPage() {
     await fetchUserProfileWithRetry(3, 1000);
     try {
       const resultBlob = (await getResult(jobId)) as Blob;
+      // Made in the document's own design: the result is a PDF, and what is shown comes with the chat.
+      if (resultBlob.type === "application/pdf") {
+        const { data } = await getChatById(chatId);
+        setChat({ ...data, status: "Completed" });
+        return;
+      }
       const text = await resultBlob.text();
       setTranslatedMarkdownWithoutZoomReset(text);
       setJobId(jobId);
@@ -408,7 +415,8 @@ export default function TranslationDetailPage() {
     })();
 
     (async () => {
-      if (!chat.jobId) return;
+      // The review works on editable text; a cloned PDF has none.
+      if (!chat.jobId || chat.translationResult?.hasClonedPdf) return;
       try {
         setIsSuggestionsLoading(true);
         const fetchResult = await settingUpChatSuggestions(chat.jobId);
@@ -634,6 +642,33 @@ export default function TranslationDetailPage() {
           <ArrowLeft className="h-6 w-6" />
         </Button>
         <div className="text-muted-foreground">{t("notFound")}</div>
+      </div>
+    );
+  }
+
+  // Made in the document's own design: two PDFs side by side, nothing to edit.
+  if (chat.chatId === translationId && hydrated && chat.translationResult?.hasClonedPdf) {
+    return (
+      <div className="container mx-auto p-3 sm:p-6 max-w-[1600px]">
+        <div className="flex items-center gap-4 mb-6">
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label={tA("back")} className="rounded-full">
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+          <h1 className="min-w-0 break-words text-2xl font-semibold">{chat.originalFileName}</h1>
+        </div>
+        <BackupModelNote jobId={chat.jobId} />
+        <AssignToProjectBanner
+          chatId={chat.chatId}
+          projectId={chat.projectId}
+          onAssigned={(id) => setChat((prev) => (prev ? { ...prev, projectId: id } : prev))}
+        />
+        <CloneResultView
+          chatId={chat.chatId}
+          original={reconstructedFile}
+          fileName={chat.translationResult.fileName}
+          report={chat.translationResult.cloneReport}
+          canEdit={!!chat.translationResult.canEditClone}
+        />
       </div>
     );
   }

@@ -41,17 +41,15 @@ const ENDPOINT = `${API_BASE_URL}/Document/prepare-upload`;
  * matters here now that the whole file crosses the wire before the quote can
  * be shown.
  */
-function send(
-  file: File,
+export function sendForm(
+  endpoint: string,
+  form: FormData,
   bearer: string,
   options?: PrepareUploadOptions,
 ): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
-    const form = new FormData();
-    form.append("File", file);
-
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", ENDPOINT, true);
+    xhr.open("POST", endpoint, true);
     xhr.setRequestHeader("Authorization", `Bearer ${bearer}`);
 
     const onAbort = () => xhr.abort();
@@ -104,7 +102,9 @@ export async function prepareDocumentUpload(
   const { token, refreshToken } = useAuthStore.getState();
   if (!token) throw new Error("No token found");
 
-  let result = await send(file, token, options);
+  const form = new FormData();
+  form.append("File", file);
+  let result = await sendForm(ENDPOINT, form, token, options);
 
   if (result.status === 401 && refreshToken) {
     try {
@@ -117,7 +117,7 @@ export async function prepareDocumentUpload(
       setRefreshToken(next.refreshToken);
       // Re-send the whole request, body included. The old countPages retry
       // reissued a bodyless GET here and silently failed.
-      result = await send(file, next.token, options);
+      result = await sendForm(ENDPOINT, form, next.token, options);
     } catch {
       useAuthStore.getState().reset();
       throw new Error("Token refresh failed");

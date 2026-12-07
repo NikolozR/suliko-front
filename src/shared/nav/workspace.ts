@@ -1,4 +1,4 @@
-import { ClipboardList, FileText, FolderOpen, Plus, type LucideIcon } from "lucide-react";
+import { ClipboardList, FolderOpen, History, Plus, type LucideIcon } from "lucide-react";
 
 import { officePath } from "@office/i18n/office-path";
 
@@ -37,7 +37,6 @@ export const TRANSLATE_NAV: readonly TranslateNavItem[] = [
     icon: Plus,
     primary: true,
   },
-  { href: "/passport", label: { ka: "პასპორტი", en: "Passport", pl: "Paszport", hy: "Անձնագիր" }, icon: FileText },
   {
     // What bureaus have assigned to this person as a translator. Signed in to
     // Office it is Orders' "From bureaus" view, and the sidebars leave this out.
@@ -45,8 +44,9 @@ export const TRANSLATE_NAV: readonly TranslateNavItem[] = [
     label: { ka: "ბიუროების შეკვეთები", en: "Bureau assignments", pl: "Zlecenia od biur", hy: "Բյուրոների պատվերներ" },
     icon: ClipboardList,
   },
-  // Last, as on Translate's own sidebar, where it opens the list of projects.
+  // Last two, as on Translate's own sidebar: the projects, then History (which carries its recent list).
   { href: "/projects", label: { ka: "პროექტები", en: "Projects", pl: "Projekty", hy: "Նախագծեր" }, icon: FolderOpen },
+  { href: "/history", label: { ka: "ისტორია", en: "History", pl: "Historia", hy: "Պատմություն" }, icon: History },
 ];
 
 export const WORKSPACE_SECTIONS: Record<"translate" | "office", Labels> = {

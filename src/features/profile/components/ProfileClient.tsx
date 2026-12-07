@@ -185,7 +185,7 @@ export default function ProfileClient({ hasOffice = false, officeSection = null 
   const validationErrors = form.formState.errors;
 
   return (
-    <div className="w-full max-w-4xl px-4 py-6 md:px-6">
+    <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-6">
       {updateError && (
         <ErrorAlert
           message={updateError}

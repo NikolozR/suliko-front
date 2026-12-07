@@ -9,6 +9,7 @@ import { embeddedPageOf } from '@/features/translation/utils/wordPage';
 import Image from 'next/image';
 import { PdfPages } from '@/shared/components/pdf/PdfPages';
 import { sanitizeRichHtml } from '@/lib/sanitizeHtml';
+import { PdfPages, type PdfHighlight } from '@/shared/components/pdf/PdfPages';
 
 interface DocumentPreviewProps {
   file: File | null;
@@ -18,6 +19,10 @@ interface DocumentPreviewProps {
    * is of some other file (an order's), whose count is not that screen's.
    */
   trackPageCount?: boolean;
+  /** For a PDF: text to mark on its page and bring into view. */
+  highlight?: PdfHighlight | null;
+  /** For a PDF: told where on which page it was clicked, as shares of the page from its top left. */
+  onPageClick?: (page: number, x: number, y: number) => void;
 }
 
 /** How wide a PDF's page is drawn at 100%, where there is room for it. */
@@ -406,7 +411,12 @@ const WordPreview: React.FC<{ file: File }> = ({ file }) => {
 };
 
 // PDF Preview Component (existing functionality)
-const PdfPreview: React.FC<{ file: File; trackPageCount: boolean }> = ({ file, trackPageCount }) => {
+const PdfPreview: React.FC<{
+  file: File;
+  trackPageCount: boolean;
+  highlight?: PdfHighlight | null;
+  onPageClick?: (page: number, x: number, y: number) => void;
+}> = ({ file, trackPageCount, highlight = null, onPageClick }) => {
   const t = useTranslations("DocumentTranslationCard.documentPreview");
   const tA = useTranslations("A11y");
   // The PDF's bytes, drawn by the app's one page renderer (PdfPages, pdf.js).
@@ -576,6 +586,8 @@ const PdfPreview: React.FC<{ file: File; trackPageCount: boolean }> = ({ file, t
             onLoaded={onDocumentLoadSuccess}
             onFailed={onDocumentLoadError}
             loadingLabel={t('loadingPdf')}
+            highlight={highlight}
+            onPageClick={onPageClick}
           />
         ) : (
           <PreviewLoadingState stage={stage} />
@@ -777,7 +789,7 @@ const ImagePreview: React.FC<{ file: File }> = ({ file }) => {
   );
 };
 
-const DocumentPreview: React.FC<DocumentPreviewProps> = ({ file, trackPageCount = true }) => {
+const DocumentPreview: React.FC<DocumentPreviewProps> = ({ file, trackPageCount = true, highlight = null, onPageClick }) => {
   const t = useTranslations("DocumentTranslationCard.documentPreview");
   if (!file) {
     return (
@@ -792,7 +804,7 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({ file, trackPageCount 
   // Render appropriate preview based on file type
   switch (fileType) {
     case 'pdf':
-      return <PdfPreview file={file} trackPageCount={trackPageCount} />;
+      return <PdfPreview file={file} trackPageCount={trackPageCount} highlight={highlight} onPageClick={onPageClick} />;
     case 'image':
       return <ImagePreview file={file} />;
     case 'txt':

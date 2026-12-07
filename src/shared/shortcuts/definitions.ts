@@ -26,7 +26,7 @@ export interface GoTarget {
 export const GO_TARGETS: readonly GoTarget[] = [
   { digit: "1", href: "/text", labelKey: "goText", startsNew: true },
   { digit: "2", href: "/document", labelKey: "goDocument", startsNew: true },
-  { digit: "3", href: "/passport", labelKey: "goPassport", requiresAuth: true },
+  { digit: "3", href: "/history", labelKey: "goHistory", requiresAuth: true },
   { digit: "4", href: "/projects", labelKey: "goProjects", requiresAuth: true },
   { digit: "5", href: "/profile", labelKey: "goProfile", requiresAuth: true },
   { digit: "6", href: "/assignments", labelKey: "goOrders", requiresAuth: true },
