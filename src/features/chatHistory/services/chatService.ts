@@ -164,6 +164,8 @@ import { API_BASE_URL } from "@/shared/constants/api";
 import {
   ChatHistoryPaginationParams,
   ChatHistoryResponse,
+  CloneReport,
+  CloneText,
   SingleChatHistoryResponse,
 } from "../types/types.Chat";
 
@@ -349,6 +351,61 @@ export const getChatDocument = async (chatId: string): Promise<Blob | null> => {
   const response = await fetchWithAuth(`/document-translation/chat/${chatId}/document`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("Failed to load the saved document");
+  return response.blob();
+};
+
+/** The translated PDF of a translation made in the document's own design. */
+export const getClonedPdf = async (chatId: string): Promise<Blob> => {
+  const response = await fetchWithAuth(`/document-translation/chat/${chatId}/clone`);
+  if (!response.ok) throw new Error("Failed to load the translated PDF");
+  return response.blob();
+};
+
+/** A clone's text, piece by piece, for its owner to correct. */
+export const getCloneText = async (chatId: string): Promise<CloneText> => {
+  const response = await fetchWithAuth(`/Document/clone/${chatId}/units`);
+  if (!response.ok) throw new Error("Failed to load the text");
+  return (await response.json()) as CloneText;
+};
+
+/** Why a rebuild was refused; `code` is the API's, lower case, or "unknown". */
+export class CloneRebuildError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+  ) {
+    super(message);
+    this.name = "CloneRebuildError";
+  }
+}
+
+/**
+ * Makes the clone's PDF again with the corrected pieces, in the same design. Free. The new PDF
+ * replaces the old one: fetch it again with getClonedPdf.
+ */
+export const rebuildClone = async (chatId: string, translations: Record<string, string>): Promise<CloneReport> => {
+  const response = await fetchWithAuth(`/Document/clone/${chatId}/rebuild`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ translations }),
+  });
+  const body = await response.text();
+  let parsed: { code?: string; error?: string; message?: string; report?: CloneReport } | null = null;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    // Not JSON: a proxy's page, or an API without this endpoint.
+  }
+  if (response.ok && parsed?.report) return parsed.report;
+  if (response.status === 429) throw new CloneRebuildError(parsed?.message ?? "", "too_many_attempts");
+  if (response.status === 404 && !parsed?.code) throw new CloneRebuildError("", "unavailable");
+  throw new CloneRebuildError(parsed?.message ?? body, (parsed?.code ?? "unknown").toLowerCase());
+};
+
+/** The layout engine's source: its licence (AGPL) says the people using it are offered it. */
+export const getLayoutEngineSource = async (): Promise<Blob> => {
+  const response = await fetchWithAuth("/Document/clone/source");
+  if (!response.ok) throw new Error("Failed to load the source");
   return response.blob();
 };
 

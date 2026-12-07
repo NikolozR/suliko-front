@@ -2,6 +2,7 @@ import { TRANSLATION_MODEL } from "@/shared/constants/translationModel";
 import { translateDocumentUserContent, translateDocumentWithUri } from "../services/translationService";
 import { DocumentBrief, DocumentTranslateUserContentParams, NameTranslationItem, DEFAULT_DOCUMENT_OUTPUT_FORMAT } from "../types/types.Translation";
 import { DocumentFormData } from "../components/DocumentTranslationCard";
+import { CLONE_FORMAT, cloneDocument } from "../services/cloneService";
 import { prepareDocumentUpload } from "../services/prepareUploadService";
 import type { PrepareUploadResponse } from "../types/types.Translation";
 import { uiOutputLanguageId } from "./outputLanguage";
@@ -29,6 +30,8 @@ export interface StartTranslationHooks {
   brief?: DocumentBrief;
   /** The translation template the analysis matched, if any. */
   templateId?: string;
+  /** Same design only: read a scan even where the OCR is unsure ("Try anyway"). */
+  lenient?: boolean;
 }
 
 export async function startTranslationProject(
@@ -52,6 +55,21 @@ export async function startTranslationProject(
       model,
     };
     result = await translateDocumentUserContent(params, true);
+  } else if (outputFormat === CLONE_FORMAT) {
+    result = await cloneDocument({
+      file: data.currentFile[0],
+      targetLanguageId: data.currentTargetLanguageId,
+      sourceLanguageId: data.currentSourceLanguageId > 0 ? data.currentSourceLanguageId : undefined,
+      model,
+      instructions: hooks.instructions?.trim() || undefined,
+      nameTranslations: confirmedNames,
+      lenient: hooks.lenient,
+      onUploadProgress: (fraction) => {
+        hooks.onUploadProgress?.(fraction);
+        // The file is up; the server is reading its layout before it answers.
+        if (fraction >= 1) hooks.onStarting?.();
+      },
+    });
   } else {
     const prepared =
       hooks.prepared ??

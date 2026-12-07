@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { Plus, FolderOpen, HelpCircle, User, ClipboardList, Briefcase } from "lucide-react";
+import { Plus, FolderOpen, History, HelpCircle, User, ClipboardList, Briefcase } from "lucide-react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLocale, useTranslations } from "next-intl";
 import { OFFICE_URL, officeLocale } from "@/features/sulikoOffice/lib/officeLinks";
@@ -39,6 +39,7 @@ export default function MobileBottomNav({ office = null }: { office?: OfficeCont
     ...(token
       ? [
           { label: t("projects"), href: "/projects" as const, icon: FolderOpen },
+          { label: t("history"), href: "/history" as const, icon: History },
           { label: t("orders"), href: "/assignments" as const, icon: ClipboardList },
           { label: t("profile"), href: "/profile" as const, icon: User },
         ]

@@ -13,6 +13,7 @@ import {
   login,
   sendCode,
   verifyCode,
+  checkUserExists,
   loginWithGoogle,
 } from "@/features/auth/services/authorizationService";
 import GoogleButton from "./GoogleButton";
@@ -44,6 +45,13 @@ import {
 } from "@/features/auth/types/types.Auth";
 
 type RegistrationStep = 1 | 2 | 3;
+
+// What the API enforces (VerificationCodeService): a code works for 10 minutes and
+// stops working after 5 wrong tries. The API only answers valid or not, so the page
+// counts both itself to tell the person which of the two happened.
+const CODE_LIFETIME_MS = 10 * 60 * 1000;
+const MAX_CODE_ATTEMPTS = 5;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface SulikoFormProps {
   /**
@@ -96,6 +104,12 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
   const [codeTarget, setCodeTarget] = useState<string>("");
   const [isCodeVerified, setIsCodeVerified] = useState(false);
   const [isCodeInvalid, setIsCodeInvalid] = useState(false);
+  // Set once the current code can no longer be used; cleared when a new one is sent.
+  const [deadCode, setDeadCode] = useState<"expired" | "attempts" | null>(null);
+  const [codeSentAt, setCodeSentAt] = useState<number | null>(null);
+  const failedAttempts = useRef(0);
+  // The address, if any, the account check found already registered.
+  const [emailTaken, setEmailTaken] = useState<string | null>(null);
   const [showPasswordRecovery, setShowPasswordRecovery] = useState(false);
   const [verificationMethod, setVerificationMethod] = useState<"phone" | "email" | null>(null);
   const [switchedToLoginNote, setSwitchedToLoginNote] = useState(false);
@@ -137,19 +151,29 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
   const [showReferral, setShowReferral] = useState(Boolean(refFromUrl));
 
   const verificationCode = form.watch("verificationCode");
+  const emailValue = ((form.watch("email") as string | undefined) ?? "").trim();
+  const emailIsTaken = emailTaken !== null && emailTaken === emailValue;
 
   // Once all six digits are in, ask the API whether the code is right.
   useEffect(() => {
     setIsCodeVerified(false);
     setIsCodeInvalid(false);
-    if (isLoginMode || !codeTarget || !verificationCode || verificationCode.length < 6) return;
+    if (isLoginMode || !codeTarget || deadCode || !verificationCode || verificationCode.length < 6) return;
 
     let cancelled = false;
     verifyCode(codeTarget, verificationCode)
       .then((valid) => {
         if (cancelled) return;
         setIsCodeVerified(valid);
-        setIsCodeInvalid(!valid);
+        if (valid) return;
+        failedAttempts.current += 1;
+        if (codeSentAt !== null && Date.now() - codeSentAt >= CODE_LIFETIME_MS) {
+          setDeadCode("expired");
+        } else if (failedAttempts.current >= MAX_CODE_ATTEMPTS) {
+          setDeadCode("attempts");
+        } else {
+          setIsCodeInvalid(true);
+        }
       })
       .catch(() => {
         if (!cancelled) setIsCodeInvalid(true);
@@ -157,7 +181,43 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
     return () => {
       cancelled = true;
     };
-  }, [verificationCode, codeTarget, isLoginMode]);
+  }, [verificationCode, codeTarget, isLoginMode, deadCode, codeSentAt]);
+
+  // The code runs out while the person is still on the page, even on a later step.
+  // Say so and go back to where a new one is sent.
+  useEffect(() => {
+    if (codeSentAt === null) return;
+    const id = setTimeout(() => {
+      setDeadCode((current) => current ?? "expired");
+      setIsCodeVerified(false);
+      setRegistrationStep(1);
+    }, Math.max(0, codeSentAt + CODE_LIFETIME_MS - Date.now()));
+    return () => clearTimeout(id);
+  }, [codeSentAt]);
+
+  // Does the typed address already have an account? Asked as soon as it looks like an
+  // email, where it is typed: the verification box, or the details step for phone sign-ups.
+  const emailBoxShown =
+    !isLoginMode &&
+    ((registrationStep === 1 && verificationMethod === "email" && !isCodeSent) ||
+      (registrationStep === 2 && verificationMethod !== "email"));
+  useEffect(() => {
+    if (!emailBoxShown || !EMAIL_PATTERN.test(emailValue)) return;
+    let cancelled = false;
+    const id = setTimeout(() => {
+      checkUserExists(emailValue)
+        .then((exists) => {
+          if (!cancelled) setEmailTaken(exists ? emailValue : null);
+        })
+        .catch(() => {
+          // Not worth an error: sending the code and registering both refuse a taken address too.
+        });
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [emailBoxShown, emailValue]);
 
   useEffect(() => {
     if (refFromUrl && !isLoginMode) {
@@ -192,6 +252,19 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
     setResendTimer(0);
     setCodeTarget("");
     setIsCodeVerified(false);
+    setDeadCode(null);
+    setCodeSentAt(null);
+    failedAttempts.current = 0;
+    setEmailTaken(null);
+  }
+
+  // A code was just sent (the first one or a new one): start counting afresh.
+  function markCodeSent() {
+    setCodeSentAt(Date.now());
+    failedAttempts.current = 0;
+    setDeadCode(null);
+    setIsCodeInvalid(false);
+    form.setValue("verificationCode", "");
   }
 
   function switchToLogin(identifier: string) {
@@ -244,6 +317,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
       await sendCode(mobile.trim(), undefined);
       setCodeTarget(mobile.trim());
       setIsCodeSent(true);
+      markCodeSent();
 
       setResendTimer(30);
       const timer = setInterval(() => {
@@ -277,6 +351,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
       setAuthError(t("emailRequiredError"));
       return;
     }
+    if (emailIsTaken) return;
 
     setIsSendingCode(true);
     setAuthError(null);
@@ -286,6 +361,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
       await sendCode(undefined, email.trim());
       setCodeTarget(email.trim());
       setIsCodeSent(true);
+      markCodeSent();
 
       setResendTimer(30);
       const timer = setInterval(() => {
@@ -334,6 +410,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
     if (verificationMethod !== "email") fields.push("email");
     const valid = await form.trigger(fields);
     if (!valid) return;
+    if (verificationMethod !== "email" && emailIsTaken) return;
     setRegistrationStep(3);
   }
 
@@ -461,6 +538,9 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
     setSwitchedToLoginNote(false);
     if (isCodeSent && verificationMethod === "phone") {
       setIsCodeSent(false);
+      setCodeSentAt(null);
+      setDeadCode(null);
+      failedAttempts.current = 0;
       setIsCodeVerified(false);
       setCodeTarget("");
       setResendTimer(0);
@@ -476,6 +556,9 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
     setSwitchedToLoginNote(false);
     if (isCodeSent && verificationMethod === "email") {
       setIsCodeSent(false);
+      setCodeSentAt(null);
+      setDeadCode(null);
+      failedAttempts.current = 0;
       setIsCodeVerified(false);
       setCodeTarget("");
       setResendTimer(0);
@@ -762,6 +845,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
                         onResendCode={handleResendCode}
                         isCodeVerified={isCodeVerified}
                         isCodeInvalid={isCodeInvalid}
+                        deadCode={deadCode}
                       />
                       {!isCodeSent && !getRequiredVerificationMethod() && (
                         <button
@@ -790,6 +874,9 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
                         onResendCode={handleResendCode}
                         isCodeVerified={isCodeVerified}
                         isCodeInvalid={isCodeInvalid}
+                        deadCode={deadCode}
+                        emailTaken={emailIsTaken}
+                        onSignIn={() => switchToLogin(emailValue)}
                       />
                       {!isCodeSent && !getRequiredVerificationMethod() && (
                         <button
@@ -820,7 +907,12 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
               {/* REGISTRATION step 2 — personal info */}
               {!isLoginMode && registrationStep === 2 && (
                 <>
-                  <NameSection form={form} hideEmail={verificationMethod === "email"} />
+                  <NameSection
+                    form={form}
+                    hideEmail={verificationMethod === "email"}
+                    emailTaken={emailIsTaken}
+                    onSignIn={() => switchToLogin(emailValue)}
+                  />
                   {verificationMethod === "email" && (
                     <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                       <span className="text-blue-600 dark:text-blue-400">ℹ️</span>

@@ -6,6 +6,8 @@ import VerificationCodeInput from "./VerificationCodeInput";
 import { CheckCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LoginFormData, RegisterFormData } from "@/features/auth/types/types.Auth";
+import VerificationCodeProblem from "./VerificationCodeProblem";
+import EmailTakenNotice from "./EmailTakenNotice";
 
 interface EmailVerificationSectionProps {
   form: UseFormReturn<LoginFormData | RegisterFormData>;
@@ -15,6 +17,11 @@ interface EmailVerificationSectionProps {
   isCodeVerified: boolean;
   /** The API rejected the full code that was typed. */
   isCodeInvalid: boolean;
+  /** The code can no longer be used: it ran out of time or of tries. */
+  deadCode: "expired" | "attempts" | null;
+  /** An account with the typed address already exists. */
+  emailTaken: boolean;
+  onSignIn: () => void;
   resendTimer: number;
   onSendCode: () => void;
   onResendCode: () => void;
@@ -29,6 +36,9 @@ const EmailVerificationSection = ({
   isCodeVerified,
   resendTimer,
   isCodeInvalid,
+  deadCode,
+  emailTaken,
+  onSignIn,
   onSendCode,
   onResendCode,
   onEmailChange
@@ -61,13 +71,14 @@ const EmailVerificationSection = ({
                   type="button"
                   className="h-[42px] min-w-[120px] whitespace-nowrap"
                   onClick={onSendCode}
-                  disabled={isSendingCode || isCodeSent}
+                  disabled={isSendingCode || isCodeSent || emailTaken}
                 >
                   {isCodeSent ? t('codeSent') : isSendingCode ? t('sending') : t('sendCode')}
                 </Button>
               )}
             </div>
             <FormMessage />
+            {!isLoginMode && emailTaken && <EmailTakenNotice onSignIn={onSignIn} />}
           </FormItem>
         )}
       />
@@ -85,16 +96,24 @@ const EmailVerificationSection = ({
                     value={field.value || ''}
                     onChange={(value) => field.onChange(value)}
                     isValid={isCodeVerified}
-                    isInvalid={isCodeInvalid}
-                    disabled={isCodeVerified}
+                    isInvalid={isCodeInvalid || deadCode !== null}
+                    disabled={isCodeVerified || deadCode !== null}
                   />
+                  {(deadCode || isCodeInvalid) && !isCodeVerified && (
+                    <VerificationCodeProblem
+                      problem={deadCode ?? "wrong"}
+                      resendTimer={resendTimer}
+                      isSending={isSendingCode}
+                      onResend={onResendCode}
+                    />
+                  )}
                   {isCodeVerified && (
                     <p className="text-sm text-green-600 dark:text-green-400 mt-1 flex items-center gap-2">
                       <CheckCircle size={16} />
                       {t('codeVerified')}
                     </p>
                   )}
-                  {!isCodeVerified && (
+                  {!isCodeVerified && !deadCode && (
                     <div className="flex justify-between items-center w-full mt-2">
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         {t('codeNotReceived')}

@@ -109,10 +109,10 @@ export function HistoryDropdown({ isCollapsed, isOpen }: HistoryDropdownProps) {
         })}
       </ul>
       <Link
-        href="/projects"
+        href="/history"
         className="block rounded-md py-1 pl-8 pr-2 text-[13px] font-medium text-primary hover:underline"
       >
-        {t("viewAll")}
+        {t("viewAllHistory")}
       </Link>
     </div>
   );

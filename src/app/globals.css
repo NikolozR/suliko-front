@@ -1356,3 +1356,23 @@ html.dark .sidebar-main {
     background: color-mix(in srgb, var(--accent-text) 35%, transparent);
   }
 }
+/* A piece of text marked on a PDF page (shared/components/pdf/PdfPages): fades in with a soft pulse. */
+@keyframes pdf-highlight-in {
+  0%   { opacity: 0; transform: scale(1.06); }
+  60%  { opacity: 1; transform: scale(1); box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pdf-highlight {
+  animation: pdf-highlight-in 0.45s ease-out both;
+}
+/* A piece of the PDF text editor just made into the PDF: a short green glow. */
+@keyframes pdf-piece-updated {
+  0%   { background-color: rgba(16, 185, 129, 0.16); }
+  100% { background-color: transparent; }
+}
+.pdf-piece-updated {
+  animation: pdf-piece-updated 2.4s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdf-highlight, .pdf-piece-updated { animation: none; }
+}

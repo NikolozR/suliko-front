@@ -1,10 +1,11 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/features/ui/components/ui/form";
 import { Input } from "@/features/ui/components/ui/input";
-import { Eye, EyeOff, CheckCircle, XCircle, Lock } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { LoginFormData, RegisterFormData } from "@/features/auth/types/types.Auth";
 import { useState } from "react";
+import PasswordRequirements, { type PasswordRule } from "./PasswordRequirements";
 
 interface PasswordSectionProps {
   form: UseFormReturn<LoginFormData | RegisterFormData>;
@@ -20,11 +21,8 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
 
   const passwordValue = useWatch({ control: form.control, name: "password" }) as string ?? "";
 
-  const checks = [
-    { label: t("passwordHintLength"), met: passwordValue.length >= 8 },
-    { label: t("passwordHintDigit"), met: /\d/.test(passwordValue) },
-    { label: t("passwordHintSpecial"), met: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(passwordValue) },
-  ];
+  // Same three rules as createRegisterFormSchema.
+  const rules: PasswordRule[] = ["length", "digit", "special"];
 
   return (
     <>
@@ -48,6 +46,8 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                 </button>
               )}
             </div>
+            {/* The rules come before the box, so they are known before anyone types. */}
+            {!isLoginMode && <PasswordRequirements value={passwordValue} rules={rules} />}
             {/* FormControl must wrap the input itself: it carries the id the label points at. */}
             <div className="relative w-full">
                 <Lock
@@ -74,22 +74,6 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                 </button>
               </div>
             <FormMessage />
-            {!isLoginMode && (
-              <ul className="mt-2 flex flex-col gap-1">
-                {checks.map((check) => (
-                  <li key={check.label} className="flex items-center gap-1.5 text-xs">
-                    {check.met ? (
-                      <CheckCircle size={13} className="text-green-500 shrink-0" />
-                    ) : (
-                      <XCircle size={13} className="text-muted-foreground shrink-0" />
-                    )}
-                    <span className={check.met ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}>
-                      {check.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </FormItem>
         )}
       />
