@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findText, squeeze } from "./findText.ts";
+import { findAll, findText, squeeze } from "./findText.ts";
 
 /** A run as pdf.js gives it: upright, starting at (x, y), 10 points high. */
 const run = (str, x, y, width) => ({ str, transform: [10, 0, 0, 10, x, y], width, height: 10 });
@@ -43,4 +43,10 @@ test("the occurrence picks among repeats, and missing text is null", () => {
 test("letters outside the basic plane are counted once", () => {
   const [box] = findText([run("a𝐁c", 0, 0, 30)], "c");
   assert.equal(Math.round(box.x), 20);
+});
+
+test("every copy of the text is found, in page order", () => {
+  const runs = [run("Total", 0, 700, 50), run("Other", 0, 500, 50), run("Total", 0, 300, 50)];
+  assert.deepEqual(findAll(runs, "Total").map((boxes) => boxes[0].y), [700 - 2.2, 300 - 2.2]);
+  assert.deepEqual(findAll(runs, "Missing"), []);
 });
