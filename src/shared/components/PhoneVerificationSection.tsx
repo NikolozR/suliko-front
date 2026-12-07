@@ -6,6 +6,7 @@ import VerificationCodeInput from "./VerificationCodeInput";
 import { CheckCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LoginFormData, RegisterFormData } from "@/features/auth/types/types.Auth";
+import VerificationCodeProblem from "./VerificationCodeProblem";
 
 interface PhoneVerificationSectionProps {
   form: UseFormReturn<LoginFormData | RegisterFormData>;
@@ -15,6 +16,8 @@ interface PhoneVerificationSectionProps {
   isCodeVerified: boolean;
   /** The API rejected the full code that was typed. */
   isCodeInvalid: boolean;
+  /** The code can no longer be used: it ran out of time or of tries. */
+  deadCode: "expired" | "attempts" | null;
   resendTimer: number;
   onSendCode: () => void;
   onResendCode: () => void;
@@ -29,6 +32,7 @@ const PhoneVerificationSection = ({
   isCodeVerified,
   resendTimer,
   isCodeInvalid,
+  deadCode,
   onSendCode,
   onResendCode,
   onPhoneChange
@@ -85,16 +89,24 @@ const PhoneVerificationSection = ({
                     value={field.value || ''}
                     onChange={(value) => field.onChange(value)}
                     isValid={isCodeVerified}
-                    isInvalid={isCodeInvalid}
-                    disabled={isCodeVerified}
+                    isInvalid={isCodeInvalid || deadCode !== null}
+                    disabled={isCodeVerified || deadCode !== null}
                   />
+                  {(deadCode || isCodeInvalid) && !isCodeVerified && (
+                    <VerificationCodeProblem
+                      problem={deadCode ?? "wrong"}
+                      resendTimer={resendTimer}
+                      isSending={isSendingCode}
+                      onResend={onResendCode}
+                    />
+                  )}
                   {isCodeVerified && (
                     <p className="text-sm text-green-600 dark:text-green-400 mt-1 flex items-center gap-2">
                       <CheckCircle size={16} />
                       {t('codeVerified')}
                     </p>
                   )}
-                  {!isCodeVerified && (
+                  {!isCodeVerified && !deadCode && (
                     <div className="flex justify-between items-center w-full mt-2">
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         {t('codeNotReceived')}

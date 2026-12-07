@@ -3,13 +3,17 @@ import { Input } from "@/features/ui/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { LoginFormData, RegisterFormData } from "@/features/auth/types/types.Auth";
+import EmailTakenNotice from "./EmailTakenNotice";
 
 interface NameSectionProps {
   form: UseFormReturn<LoginFormData | RegisterFormData>;
   hideEmail?: boolean;
+  /** An account with the typed address already exists. */
+  emailTaken?: boolean;
+  onSignIn?: () => void;
 }
 
-const NameSection = ({ form, hideEmail = false }: NameSectionProps) => {
+const NameSection = ({ form, hideEmail = false, emailTaken = false, onSignIn }: NameSectionProps) => {
   const t = useTranslations('Authorization');
 
   return (
@@ -66,6 +70,7 @@ const NameSection = ({ form, hideEmail = false }: NameSectionProps) => {
                 />
               </FormControl>
               <FormMessage />
+              {emailTaken && onSignIn && <EmailTakenNotice onSignIn={onSignIn} />}
             </FormItem>
           )}
         />
