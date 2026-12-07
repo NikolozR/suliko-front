@@ -13,6 +13,7 @@ import RegisterServiceWorker from "@/shared/components/RegisterServiceWorker";
 
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import TopRightControls from "@/shared/components/TopRightControls";
 import SkipLink from "@/shared/components/SkipLink";
@@ -57,43 +58,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const DOMAIN_KA = "https://suliko.ge";
-const DOMAIN_EN = "https://suliko.ai";
-const DOMAIN_PL = "https://suliko.ge/pl";
-const DOMAIN_HY = "https://suliko.ge/hy";
-
-function getCanonical(locale: string): string {
-  if (locale === "ka") return DOMAIN_KA;
-  if (locale === "en") return DOMAIN_EN;
-  if (locale === "hy") return DOMAIN_HY;
-  return DOMAIN_PL;
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  // A page without a description of its own gets this one, in its own language.
+  const t = await getTranslations({ locale, namespace: "TranslateMeta" });
 
   return {
     title: {
       absolute: "Suliko Translate",
       template: "%s | Suliko",
     },
-    description:
-      "Translate documents with precision. Suliko delivers fast, accurate, and secure translations for legal, technical, and business documents in 50+ languages.",
+    description: t("description"),
     keywords: ["document translation", "legal translation", "business translation", "Suliko"],
-    alternates: {
-      canonical: getCanonical(locale),
-      languages: {
-        ka: DOMAIN_KA,
-        en: DOMAIN_EN,
-        pl: DOMAIN_PL,
-        hy: DOMAIN_HY,
-        "x-default": DOMAIN_KA,
-      },
-    },
+    // No canonical or hreflang here: a layout cannot know which page it wraps,
+    // and the one it used to set (the locale's home page) told search engines
+    // that every page without its own (prices, help, notary...) was a copy of
+    // the home page. Each page sets its own; one without is its own canonical.
     openGraph: {
       type: "website",
       siteName: "Suliko",

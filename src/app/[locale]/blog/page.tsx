@@ -8,6 +8,7 @@ import AuroraBackground from '@/shared/components/AuroraBackground';
 import LandingFooter from '@/shared/components/LandingFooter';
 import { Link } from '@/i18n/navigation';
 import { ChevronLeft } from 'lucide-react';
+import { canonicalFor } from '@/shared/utils/legalPageMeta';
 
 export const revalidate = 3600;
 
@@ -17,13 +18,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const domain = locale === 'ka' ? 'https://suliko.ge' : locale === 'en' ? 'https://suliko.ai' : locale === 'hy' ? 'https://suliko.ge/hy' : 'https://suliko.ge/pl';
 
   return {
-    title: 'Blog | Suliko',
+    title: { absolute: 'Blog | Suliko' },
     description: 'Read the latest insights, tips, and updates from the Suliko team.',
     alternates: {
-      canonical: `${domain}/blog`,
+      canonical: canonicalFor(locale, '/blog'),
     },
     openGraph: {
       title: 'Blog | Suliko',

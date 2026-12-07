@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { canonicalFor, languagesFor } from "@/shared/utils/legalPageMeta";
 import { PricingGrid } from "@/features/pricing";
 import CompanyLegalInfo from "@/shared/components/CompanyLegalInfo";
 import { CouponRedeemCard } from "@/features/promoCodes";
@@ -13,7 +14,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "PageTitles" });
-  return { title: t("pricing") };
+  return {
+    title: t("pricing"),
+    alternates: { canonical: canonicalFor(locale, "/price"), languages: languagesFor("/price") },
+  };
 }
 
 export default function PricePackages() {

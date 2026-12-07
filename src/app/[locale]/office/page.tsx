@@ -3,17 +3,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import SulikoOfficePage from "@/features/sulikoOffice/components/SulikoOfficePage";
 import OfficeMetaPixel from "@/features/sulikoOffice/components/OfficeMetaPixel";
 import { FAQ_KEYS } from "@/features/sulikoOffice/components/OfficeFaq";
-import { canonicalFor } from "@/shared/utils/legalPageMeta";
+import { canonicalFor, languagesFor } from "@/shared/utils/legalPageMeta";
 
 const PATH = "/office";
 
 /**
- * The page is written in Georgian and English only. Polish visitors get the
- * English copy, so /pl/office points its canonical at the English page rather
- * than competing with it as a duplicate.
+ * The page is written in Georgian, English and Armenian. Polish visitors get
+ * the English copy, so /pl/office points its canonical at the English page
+ * rather than competing with it as a duplicate.
  */
-function canonicalLocale(locale: string): "ka" | "en" {
-  return locale === "ka" ? "ka" : "en";
+function canonicalLocale(locale: string): "ka" | "en" | "hy" {
+  return locale === "ka" || locale === "hy" ? locale : "en";
 }
 
 export async function generateMetadata({
@@ -30,11 +30,7 @@ export async function generateMetadata({
     description: t("description"),
     alternates: {
       canonical,
-      languages: {
-        ka: canonicalFor("ka", PATH),
-        en: canonicalFor("en", PATH),
-        "x-default": canonicalFor("ka", PATH),
-      },
+      languages: languagesFor(PATH, ["ka", "en", "hy"]),
     },
     openGraph: {
       type: "website",
@@ -72,7 +68,7 @@ export default async function OfficeLandingPage({
       operatingSystem: "Web",
       url: canonicalFor(canonicalLocale(locale), PATH),
       description: t("meta.description"),
-      publisher: { "@type": "Organization", name: "Suliko", url: "https://suliko.ge" },
+      publisher: { "@type": "Organization", name: "Suliko", url: canonicalFor("ka", "") },
     },
     {
       "@context": "https://schema.org",

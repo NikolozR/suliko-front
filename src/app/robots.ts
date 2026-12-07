@@ -23,9 +23,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin/"],
       },
     ],
-    sitemap: [
-      "https://suliko.ge/sitemap.xml",
-      "https://suliko.ai/sitemap.xml",
-    ],
+    // One sitemap lists both domains' pages; robots.txt on each domain naming
+    // it is what lets it carry the other domain's addresses.
+    sitemap: "https://www.suliko.ge/sitemap.xml",
   };
 }
