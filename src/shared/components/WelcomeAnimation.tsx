@@ -20,11 +20,12 @@ const CSS = `
 @property --p{syntax:'<percentage>';inherits:true;initial-value:0%}
 .wm-doc{--p:0%;animation:wm-p ${LOOP_S}s infinite cubic-bezier(.65,0,.35,1)}
 .wm-ka{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) - 7%),transparent var(--p));mask-image:linear-gradient(90deg,#000 calc(var(--p) - 7%),transparent var(--p))}
-.wm-slider{left:min(var(--p),100%)}
+.wm-slider{left:min(var(--p),100%);animation:wm-sl ${LOOP_S}s infinite}
 .wm-tag{opacity:0;animation:wm-tag ${LOOP_S}s infinite}
 @keyframes wm-p{0%,8%{--p:0%}50%,58%{--p:107%}100%{--p:0%}}
+@keyframes wm-sl{0%,8%{opacity:0}16%,50%{opacity:1}58%,100%{opacity:0}}
 @keyframes wm-tag{0%,12%{opacity:1}22%,86%{opacity:0}96%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.wm-doc{animation:none;--p:50%}.wm-tag{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.wm-doc{animation:none;--p:50%}.wm-tag{animation:none;opacity:1}.wm-slider{animation:none}}
 `;
 
 const EN = {
@@ -46,26 +47,32 @@ const KA = {
 
 function Layer({ text, className = "", accent = false }: { text: typeof EN; className?: string; accent?: boolean }) {
   return (
-    <div className={`absolute inset-0 bg-card px-5 py-4 text-xs leading-4 text-foreground ${className}`}>
+    <div className={`absolute inset-0 px-5 py-4 text-xs leading-4 text-foreground ${
+        accent ? "bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-emerald-950/60 dark:to-sky-950/50" : "bg-amber-50 dark:bg-amber-950/30"
+      } ${className}`}>
       <div className="mb-3.5 flex h-[22px] items-center gap-2.5">
         <div
           className={`flex size-[22px] shrink-0 items-center justify-center rounded-md ${
-            accent ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+            accent ? "bg-emerald-500 text-white" : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
           }`}
         >
           <Building2 className="size-3.5" />
         </div>
-        <h4 className={`text-[13px] font-medium tracking-wide ${accent ? "text-primary" : ""}`}>{text.title}</h4>
+        <h4 className={`text-[13px] font-medium tracking-wide ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-amber-900 dark:text-amber-100"}`}>{text.title}</h4>
       </div>
       <p className="mb-3 h-12">{text.p1}</p>
       <p className="mb-3 h-12">{text.p2}</p>
-      <div className="mb-4 grid grid-cols-2 rounded-md border border-border">
+      <div className={`mb-4 grid grid-cols-2 rounded-md border ${accent ? "border-emerald-300/60 bg-white/60 dark:border-emerald-800 dark:bg-white/5" : "border-amber-300/70 bg-white/50 dark:border-amber-800 dark:bg-white/5"}`}>
         {text.cells.map((cell, i) => (
           <div
             key={i}
-            className={`box-border flex h-8 items-center px-2 ${i % 2 === 0 ? "border-r border-border text-muted-foreground" : ""} ${
-              i >= 2 ? "border-t border-border" : ""
-            }`}
+            className={`box-border flex h-8 items-center px-2 ${
+              i % 2 === 0
+                ? "border-r border-inherit text-muted-foreground"
+                : accent
+                  ? "font-medium text-emerald-700 dark:text-emerald-300"
+                  : "font-medium text-amber-800 dark:text-amber-200"
+            } ${i >= 2 ? "border-t border-inherit" : ""}`}
           >
             {cell}
           </div>
@@ -73,7 +80,9 @@ function Layer({ text, className = "", accent = false }: { text: typeof EN; clas
       </div>
       <div className="flex items-end justify-between text-muted-foreground">
         <span className="w-24">{text.signed}</span>
-        <div className="flex size-8 -rotate-12 items-center justify-center rounded-full border-[1.5px] border-current opacity-45">
+        <div className={`flex size-8 -rotate-12 items-center justify-center rounded-full border-[1.5px] border-current ${
+            accent ? "text-emerald-600 opacity-70" : "text-rose-500 opacity-60"
+          }`}>
           <Stamp className="size-4" />
         </div>
         <span className="w-24 text-right">{text.date}</span>
@@ -97,19 +106,19 @@ export default function WelcomeAnimation() {
 
       <div
         aria-hidden="true"
-        className="wm-doc relative h-[300px] overflow-hidden rounded-[10px] border border-border bg-card"
+        className="wm-doc relative h-[300px] overflow-hidden rounded-[10px] border border-border shadow-sm"
       >
         <Layer text={EN} />
         <Layer text={KA} accent className="wm-ka" />
 
-        <div className="wm-slider absolute inset-y-0 -ml-px w-0.5 bg-primary">
-          <div className="absolute inset-y-0 right-0.5 w-[70px] bg-gradient-to-r from-transparent to-primary/15" />
-          <div className="absolute left-1/2 top-1/2 flex size-[30px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_0_5px] shadow-primary/20">
+        <div className="wm-slider absolute inset-y-0 -ml-px w-0.5 bg-emerald-500">
+          <div className="absolute inset-y-0 right-0.5 w-[70px] bg-gradient-to-r from-transparent to-emerald-500/25" />
+          <div className="absolute left-1/2 top-1/2 flex size-[30px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_0_0_5px] shadow-emerald-500/25">
             <ArrowLeftRight className="size-4" />
           </div>
         </div>
 
-        <span className="wm-tag absolute right-2 top-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+        <span className="wm-tag absolute right-2 top-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-200">
           {t("animOriginal")}
         </span>
       </div>
