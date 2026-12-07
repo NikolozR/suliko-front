@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/ui/components/ui/dialog';
 import { Button } from '@/features/ui/components/ui/button';
-import { Copy, CheckCircle } from 'lucide-react';
+import { Copy, CheckCircle, Upload, Type } from 'lucide-react';
+import Image from 'next/image';
+import { Link } from '@/i18n/navigation';
 import WelcomeAnimation from './WelcomeAnimation';
 
 interface WelcomeModalProps {
@@ -28,6 +30,10 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-6">
+        <div className="flex justify-center">
+          <Image src="/Suliko_logo_black.svg" alt="Suliko" width={148} height={38} priority className="h-9 w-auto dark:hidden" />
+          <Image src="/Suliko_logo_white.svg" alt="Suliko" width={148} height={38} priority className="hidden h-9 w-auto dark:block" />
+        </div>
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-center text-accent-text mb-2">
             {t('title')}
@@ -70,13 +76,18 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
           </div>
         </div>
         
-        <div className="flex justify-center mt-6">
-          <Button
-            type="button"
-            onClick={onClose}
-            className="px-8"
-          >
-            {t('close')}
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button asChild onClick={onClose} className="sm:px-6">
+            <Link href="/document">
+              <Upload className="h-4 w-4" />
+              {t('ctaDocument')}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" onClick={onClose} className="sm:px-6">
+            <Link href="/text">
+              <Type className="h-4 w-4" />
+              {t('ctaText')}
+            </Link>
           </Button>
         </div>
       </DialogContent>

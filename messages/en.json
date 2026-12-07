@@ -1119,14 +1119,15 @@
   "WelcomeModal": {
     "title": "Welcome to Suliko",
     "freePages": "Your first 10 pages are free.",
-    "howItWorks": "Upload a document. Suliko translates it and keeps the layout.",
+    "howItWorks": "Get a top-quality translation with the formatting kept",
     "animLabel": "Animation: a slider translates a contract page from English to Georgian and keeps its layout",
     "animOriginal": "Original · EN",
     "reportIssues": "Found a problem or have an idea? Write to us:",
     "email": "info@suliko.ai",
     "copyEmail": "Copy email",
     "emailCopied": "Email copied!",
-    "close": "Got it"
+    "ctaDocument": "Upload a document",
+    "ctaText": "Translate text"
   },
   "Landing": {
     "title": "Translate documents in minutes, not hours.",
