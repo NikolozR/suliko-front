@@ -16,6 +16,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/features/ui/components/ui/form";
 import { sendVerificationCode, recoverPassword, checkUserExists, verifyCode } from "@/features/auth/services/authorizationService";
 import ErrorAlert from "@/shared/components/ErrorAlert";
+import PasswordRequirements from "@/shared/components/PasswordRequirements";
 import { Eye, EyeOff, CheckCircle, Shield, Key } from "lucide-react";
 
 interface PasswordRecoveryModalProps {
@@ -24,6 +25,10 @@ interface PasswordRecoveryModalProps {
 }
 
 type RecoveryStep = 'phone' | 'verification' | 'password' | 'success';
+
+// What the API enforces for a code: 10 minutes, 5 wrong tries.
+const CODE_LIFETIME_MS = 10 * 60 * 1000;
+const MAX_CODE_ATTEMPTS = 5;
 
 const createIdentifierSchema = (t: (key: string) => string, locale?: string) => z.object({
   identifier: z.string()
@@ -49,10 +54,10 @@ const createVerificationSchema = (t: (key: string) => string) => z.object({
 const createPasswordSchema = (t: (key: string) => string) => z.object({
   newPassword: z.string()
     .min(8, t("passwordMinLengthError"))
-    .regex(/(?=.*[a-z])/, "Password must contain at least one lowercase letter")
-    .regex(/(?=.*[A-Z])/, "Password must contain at least one uppercase letter")
-    .regex(/(?=.*\d)/, "Password must contain at least one number")
-    .regex(/(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])/, "Password must contain at least one special character"),
+    .regex(/(?=.*[a-z])/, t("passwordRulesError"))
+    .regex(/(?=.*[A-Z])/, t("passwordRulesError"))
+    .regex(/(?=.*\d)/, t("passwordRulesError"))
+    .regex(/(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])/, t("passwordRulesError")),
   confirmPassword: z.string()
     .min(1, t("confirmPasswordRequired")),
 }).refine((data) => data.newPassword === data.confirmPassword, {
@@ -139,6 +144,10 @@ const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({ isOpen, o
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
+  // When the current code was sent and how many wrong ones were tried, to say whether
+  // a rejected code ran out of time or of tries (the API only answers valid or not).
+  const codeSentAt = useRef<number | null>(null);
+  const failedAttempts = useRef(0);
 
   // Identifier form (phone or email)
   const identifierSchema = createIdentifierSchema(t, locale);
@@ -186,6 +195,9 @@ const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({ isOpen, o
       isEmail(trimmed) ? trimmed : undefined
     );
     setVerifiedCode("");
+    codeSentAt.current = Date.now();
+    failedAttempts.current = 0;
+    verificationForm.reset();
     startResendTimer();
   };
 
@@ -248,7 +260,14 @@ const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({ isOpen, o
         setVerifiedCode(data.verificationCode);
         setCurrentStep('password');
       } else {
-        setError(t("incorrectVerificationCode"));
+        failedAttempts.current += 1;
+        if (codeSentAt.current !== null && Date.now() - codeSentAt.current >= CODE_LIFETIME_MS) {
+          setError(t("verificationCodeExpired"));
+        } else if (failedAttempts.current >= MAX_CODE_ATTEMPTS) {
+          setError(t("codeAttemptsExceeded"));
+        } else {
+          setError(t("incorrectVerificationCode"));
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : t("incorrectVerificationCode");
@@ -486,6 +505,10 @@ const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({ isOpen, o
                 render={({ field }) => (
                    <FormItem>
                     <FormLabel className="sr-only">{t("newPassword")}</FormLabel>
+                    <PasswordRequirements
+                      value={field.value}
+                      rules={["length", "lower", "upper", "digit", "special"]}
+                    />
                     <div className="relative w-full">
                       <FormControl>
                         <Input
