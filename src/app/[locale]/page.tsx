@@ -5,6 +5,7 @@ import { HOME_PRODUCT, hasLandingPage } from "@/shared/constants/products";
 import { canonicalFor } from "@/shared/utils/legalPageMeta";
 import MerchantHeader from "@/shared/components/merchant/MerchantHeader";
 import MerchantHero from "@/shared/components/merchant/MerchantHero";
+import MerchantSameDesign from "@/shared/components/merchant/MerchantSameDesign";
 import MerchantHowItWorks from "@/shared/components/merchant/MerchantHowItWorks";
 import MerchantFeatures from "@/shared/components/merchant/MerchantFeatures";
 // import MerchantOfficeSection from "@/shared/components/merchant/MerchantOfficeSection"; // Office is not shown on the landing page
@@ -88,6 +89,7 @@ export default async function LocaleRoot({ params }: { params: Promise<{ locale:
       <MerchantHeader />
       <main id="main-content">
         <MerchantHero />
+        <MerchantSameDesign />
         <MerchantHowItWorks />
         <MerchantFeatures />
         {/* <MerchantOfficeSection /> */}

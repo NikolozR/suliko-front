@@ -2655,6 +2655,21 @@
         "accuracy": "Accuracy rate"
       }
     },
+    "sameDesign": {
+      "eyebrow": "Same design",
+      "titleLead": "The language changes.",
+      "titleAccent": "The design doesn't.",
+      "body": "Upload a designed PDF (a brochure, a menu, a price list) and get it back in another language with the images, colours and layout exactly where you left them. Only the words change.",
+      "points": {
+        "keep": "Images, colours and layout stay exactly as designed",
+        "compare": "Compare with the original, side by side",
+        "fix": "Not happy with a phrase? Fix it right there"
+      },
+      "langFrom": "Georgian",
+      "langTo": "English",
+      "chipSame": "Same design",
+      "alt": "A Georgian tour brochure being translated into English while its layout, photos and colours stay exactly the same"
+    },
     "how": {
       "eyebrow": "How it works",
       "title": "From upload to finished file in three steps",
