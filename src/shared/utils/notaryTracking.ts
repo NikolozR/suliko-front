@@ -2,8 +2,8 @@
  * Conversion tracking — handoff §11.
  *
  * One event shape. Every CTA pushes a single `cta_click` to `dataLayer`;
- * what counts as a conversion is decided downstream (GTM, or the Metrika goal
- * map below), not in component code. Add a channel here, not a new event.
+ * what counts as a conversion is decided downstream (GTM), not in component code.
+ * Add a channel here, not a new event.
  *
  * Firing discipline is the part that matters:
  *  - `order_start`  fires when the order tab is opened — intent, not a lead.
@@ -46,9 +46,6 @@ export type CtaPlacement =
 
 type Extra = Record<string, string | number | boolean | null>;
 
-/** Yandex Metrika counters already initialised in the locale layout. */
-const YM_COUNTERS = [104728476, 105466504];
-
 declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
@@ -90,18 +87,6 @@ function dataLayer(): Record<string, unknown>[] {
   return window.dataLayer;
 }
 
-/** Metrika goal names, one per channel. */
-const YM_GOALS: Record<CtaChannel, string> = {
-  whatsapp: 'notary_whatsapp',
-  phone: 'notary_phone',
-  telegram: 'notary_telegram',
-  email: 'notary_email',
-  callback: 'notary_callback',
-  order_start: 'notary_order_start',
-  order_submit: 'notary_order_submit',
-  calculator: 'notary_calculator',
-};
-
 export function trackCta(
   channel: CtaChannel,
   placement: CtaPlacement,
@@ -124,12 +109,6 @@ export function trackCta(
     dataLayer().push(payload);
   } catch {
     /* analytics must never break a CTA */
-  }
-
-  try {
-    YM_COUNTERS.forEach((counter) => window.ym?.(counter, 'reachGoal', YM_GOALS[channel], extra));
-  } catch {
-    /* same */
   }
 }
 
