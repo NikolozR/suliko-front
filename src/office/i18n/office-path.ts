@@ -6,7 +6,9 @@ declare global {
   }
 }
 
-const LOCALES = ["ka", "en", "hy"];
+// "hy" switched off: Office is Georgian and English only.
+// const LOCALES = ["ka", "en", "hy"];
+const LOCALES = ["ka", "en"];
 
 /**
  * Office modules whose code has moved into this app (pages in
