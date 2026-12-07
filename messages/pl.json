@@ -2600,6 +2600,7 @@
     "updated": "Zaktualizowano",
     "keysRebuild": "aby zastosować",
     "keysMove": "aby przejść między fragmentami",
+    "clickHint": "kliknij tekst w PDF, aby go poprawić",
     "undo": "Cofnij tę zmianę",
     "translationOf": "Tłumaczenie: {text}",
     "part": "Część {number}: {text}",

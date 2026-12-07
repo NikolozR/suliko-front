@@ -5,6 +5,7 @@
 import { Loader2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/shared/lib/utils";
 import { findText, type TextRun } from "./findText";
 
 /**
@@ -16,6 +17,11 @@ export interface PdfHighlight {
   page: number;
   texts: string[];
   occurrence?: number;
+  /**
+   * Where the text is, when known: left, top, right, bottom as shares of the page's width and height
+   * from its top left. Marked as it is, without looking for the text.
+   */
+  box?: number[] | null;
 }
 
 /** A highlight's boxes, in CSS pixels from the page's top left. */
@@ -64,6 +70,7 @@ export function PdfPages({
   onLoaded,
   loadingLabel,
   highlight = null,
+  onPageClick,
 }: {
   data: ArrayBuffer;
   /** 1 fits the page to the box; more is larger, and scrolls sideways. */
@@ -78,6 +85,8 @@ export function PdfPages({
   loadingLabel: ReactNode;
   /** Text to mark on its page and bring into view. */
   highlight?: PdfHighlight | null;
+  /** Told where on which page it was clicked, as shares of the page from its top left. */
+  onPageClick?: (page: number, x: number, y: number) => void;
 }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const pages = useRef(new Map<number, HTMLDivElement>());
@@ -173,6 +182,7 @@ export function PdfPages({
               root={box}
               highlight={highlight?.page === index + 1 ? highlight : null}
               onFound={reveal}
+              onClick={onPageClick}
               holderRef={(element) => {
                 if (element) pages.current.set(index + 1, element);
                 else pages.current.delete(index + 1);
@@ -197,6 +207,7 @@ function PdfPage({
   root,
   highlight,
   onFound,
+  onClick,
   holderRef,
 }: {
   pdf: PDFDocumentProxy;
@@ -208,6 +219,7 @@ function PdfPage({
   highlight: PdfHighlight | null;
   /** Told where on the page the highlight was found, to scroll to it. */
   onFound: (page: number, top: number) => void;
+  onClick?: (page: number, x: number, y: number) => void;
   holderRef: (element: HTMLDivElement | null) => void;
 }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -237,6 +249,21 @@ function PdfPage({
       return;
     }
     let cancelled = false;
+    // Its place is known: no need to look for the words.
+    const known = highlight.box;
+    if (known && known.length === 4) {
+      const height = (width * size.height) / size.width;
+      const pad = 3;
+      const spot = {
+        left: known[0] * width - pad,
+        top: known[1] * height - pad,
+        width: (known[2] - known[0]) * width + pad * 2,
+        height: (known[3] - known[1]) * height + pad * 2,
+      };
+      setSpots([spot]);
+      onFoundRef.current(number, spot.top);
+      return;
+    }
     (async () => {
       const page = await pdf.getPage(number);
       // Read again for a new PDF (made again after a correction).
@@ -317,8 +344,16 @@ function PdfPage({
   return (
     <div
       ref={attach}
-      className="relative shrink-0 bg-white shadow-sm ring-1 ring-black/10"
+      className={cn("relative shrink-0 bg-white shadow-sm ring-1 ring-black/10", onClick && "cursor-text")}
       style={{ width, height }}
+      onClick={
+        onClick
+          ? (event) => {
+              const area = event.currentTarget.getBoundingClientRect();
+              onClick(number, (event.clientX - area.left) / area.width, (event.clientY - area.top) / area.height);
+            }
+          : undefined
+      }
     >
       <canvas ref={canvas} className="block size-full" aria-label={String(number)} />
       {spots.map((spot, index) => (

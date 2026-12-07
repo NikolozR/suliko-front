@@ -2753,6 +2753,7 @@
     "updated": "Updated",
     "keysRebuild": "to apply",
     "keysMove": "to move between pieces",
+    "clickHint": "click the text in the PDF to edit it",
     "undo": "Undo this change",
     "translationOf": "Translation of: {text}",
     "part": "Part {number} of: {text}",
