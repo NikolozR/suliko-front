@@ -6,8 +6,11 @@ import { sendForm } from "./prepareUploadService";
 /** API `DocumentFormat.PdfClone`: the customer's own PDF with the text in the other language. */
 export const CLONE_FORMAT = 7;
 
-/** Only a PDF has a design to keep. Word files have the formatted document for that. */
-export const canClone = (file: File | null | undefined): boolean => !!file && /\.pdf$/i.test(file.name);
+/**
+ * A PDF has a design to keep, and so has a scan or a photo of a page: the server makes a picture a
+ * PDF and reads its text with OCR. Word files have the formatted document for that.
+ */
+export const canClone = (file: File | null | undefined): boolean => !!file && /\.(pdf|jpe?g|png|tiff?|webp)$/i.test(file.name);
 
 /** Refusals the document screen has its own words for. Nothing was charged for any of them. */
 const REASONS = {
@@ -39,6 +42,8 @@ export interface CloneParams {
   model: number;
   instructions?: string;
   nameTranslations?: NameTranslationItem[];
+  /** "Try anyway" after a scan could not be read: words the OCR is unsure of are kept. */
+  lenient?: boolean;
   onUploadProgress?: (fraction: number) => void;
 }
 
@@ -77,6 +82,7 @@ export async function cloneDocument(params: CloneParams): Promise<DocumentTransl
   if (params.sourceLanguageId) form.append("SourceLanguageId", String(params.sourceLanguageId));
   if (params.instructions) form.append("Instructions", params.instructions);
   if (params.nameTranslations?.length) form.append("NameTranslations", JSON.stringify(params.nameTranslations));
+  if (params.lenient) form.append("Lenient", "true");
 
   const endpoint = `${API_BASE_URL}/Document/clone`;
   const options = { onProgress: params.onUploadProgress };

@@ -79,7 +79,9 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
     setFailed(false);
     getClonedPdf(chatId)
       .then((blob) => {
-        if (!cancelled) setPdf(new File([blob], fileName, { type: "application/pdf" }));
+        // Always a PDF, also for a photo sent in: the viewer picks by the name's extension.
+        const name = /\.pdf$/i.test(fileName) ? fileName : `${fileName.replace(/\.[^.]+$/, "")}.pdf`;
+        if (!cancelled) setPdf(new File([blob], name, { type: "application/pdf" }));
       })
       .catch(() => {
         if (!cancelled) setFailed(true);

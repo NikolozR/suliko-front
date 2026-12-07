@@ -30,6 +30,8 @@ export interface StartTranslationHooks {
   brief?: DocumentBrief;
   /** The translation template the analysis matched, if any. */
   templateId?: string;
+  /** Same design only: read a scan even where the OCR is unsure ("Try anyway"). */
+  lenient?: boolean;
 }
 
 export async function startTranslationProject(
@@ -61,6 +63,7 @@ export async function startTranslationProject(
       model,
       instructions: hooks.instructions?.trim() || undefined,
       nameTranslations: confirmedNames,
+      lenient: hooks.lenient,
       onUploadProgress: (fraction) => {
         hooks.onUploadProgress?.(fraction);
         // The file is up; the server is reading its layout before it answers.
