@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { findText, type TextRun } from "./findText";
+import { findAll, findText, type PdfBox, type TextRun } from "./findText";
 
 /**
  * A piece of text to show on the page: drawn round and scrolled to. The first of `texts` found on
@@ -249,20 +249,23 @@ function PdfPage({
       return;
     }
     let cancelled = false;
-    // Its place is known: no need to look for the words.
-    const known = highlight.box;
-    if (known && known.length === 4) {
-      const height = (width * size.height) / size.width;
-      const pad = 3;
-      const spot = {
-        left: known[0] * width - pad,
-        top: known[1] * height - pad,
-        width: (known[2] - known[0]) * width + pad * 2,
-        height: (known[3] - known[1]) * height + pad * 2,
-      };
-      setSpots([spot]);
-      onFoundRef.current(number, spot.top);
-      return;
+    const height = (width * size.height) / size.width;
+    const pad = 3;
+    // Where the piece's original words were, when known. The translation is set in the same place
+    // but runs longer or shorter, so the words themselves are looked for and this only says which
+    // of them it is; marked as it is until they are found, and when they are not.
+    const known = highlight.box && highlight.box.length === 4 ? highlight.box : null;
+    const place = known
+      ? {
+          left: known[0] * width - pad,
+          top: known[1] * height - pad,
+          width: (known[2] - known[0]) * width + pad * 2,
+          height: (known[3] - known[1]) * height + pad * 2,
+        }
+      : null;
+    if (place) {
+      setSpots([place]);
+      onFoundRef.current(number, place.top);
     }
     (async () => {
       const page = await pdf.getPage(number);
@@ -275,23 +278,53 @@ function PdfPage({
         };
       }
       const items = await read.items;
-      let boxes = null;
-      for (const text of highlight.texts) {
-        boxes = findText(items, text, highlight.occurrence ?? 0) ?? findText(items, text);
-        if (boxes) break;
-      }
       if (cancelled) return;
       const view = page.getViewport({ scale: width / size.width });
-      const found = (boxes ?? []).map((b) => {
-        const [x1, y1, x2, y2] = view.convertToViewportRectangle([b.x, b.y, b.x + b.width, b.y + b.height]);
-        const pad = 3;
-        return {
-          left: Math.min(x1, x2) - pad,
-          top: Math.min(y1, y2) - pad,
-          width: Math.abs(x2 - x1) + pad * 2,
-          height: Math.abs(y2 - y1) + pad * 2,
+      const toSpots = (boxes: PdfBox[]) =>
+        boxes.map((b) => {
+          const [x1, y1, x2, y2] = view.convertToViewportRectangle([b.x, b.y, b.x + b.width, b.y + b.height]);
+          return {
+            left: Math.min(x1, x2) - pad,
+            top: Math.min(y1, y2) - pad,
+            width: Math.abs(x2 - x1) + pad * 2,
+            height: Math.abs(y2 - y1) + pad * 2,
+          };
+        });
+      let found: Spot[] = [];
+      if (place) {
+        // The copy of the words that overlaps where the piece is; the nearest when several do.
+        const near = (spots: Spot[]) => {
+          const margin = height * 0.02;
+          const overlaps = spots.some(
+            (s) =>
+              s.left < place.left + place.width + margin &&
+              s.left + s.width > place.left - margin &&
+              s.top < place.top + place.height + margin &&
+              s.top + s.height > place.top - margin,
+          );
+          if (!overlaps) return Infinity;
+          const top = Math.min(...spots.map((s) => s.top));
+          const left = Math.min(...spots.map((s) => s.left));
+          return Math.hypot(top - place.top, left - place.left);
         };
-      });
+        let best = Infinity;
+        for (const boxes of findAll(items, highlight.texts[0] ?? "")) {
+          const spots = toSpots(boxes);
+          const distance = near(spots);
+          if (distance < best) {
+            best = distance;
+            found = spots;
+          }
+        }
+        if (found.length === 0) return;
+      } else {
+        let boxes = null;
+        for (const text of highlight.texts) {
+          boxes = findText(items, text, highlight.occurrence ?? 0) ?? findText(items, text);
+          if (boxes) break;
+        }
+        found = toSpots(boxes ?? []);
+      }
       setSpots(found);
       if (found.length > 0) onFoundRef.current(number, Math.min(...found.map((s) => s.top)));
     })().catch(() => {

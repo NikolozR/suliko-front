@@ -97,6 +97,17 @@ export function findText(runs: TextRun[], text: string, occurrence = 0): PdfBox[
   return mergeLines(boxes);
 }
 
+/** Every place `text` is on the page, in the order the page has them (at most `limit`). */
+export function findAll(runs: TextRun[], text: string, limit = 50): PdfBox[][] {
+  const all: PdfBox[][] = [];
+  for (let n = 0; n < limit; n += 1) {
+    const boxes = findText(runs, text, n);
+    if (!boxes) break;
+    all.push(boxes);
+  }
+  return all;
+}
+
 /** Boxes on the same line become one. */
 function mergeLines(boxes: PdfBox[]): PdfBox[] {
   const lines: PdfBox[] = [];
