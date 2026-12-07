@@ -131,7 +131,7 @@ export default function NpsPrompt() {
     <div
       role="dialog"
       aria-label={t("title")}
-      className="fixed z-50 bottom-20 right-3 md:bottom-4 md:right-4 w-[min(94vw,24rem)] rounded-xl border border-border bg-background p-4 shadow-float-3"
+      className="fixed z-50 bottom-20 right-3 md:bottom-24 md:right-4 w-[min(94vw,24rem)] rounded-xl border border-border bg-background p-4 shadow-float-3"
     >
       <button
         type="button"
