@@ -1,25 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import { getChatHistory, deleteChat, moveChatToProject } from "@/features/chatHistory";
-import type { Chat } from "@/features/chatHistory";
 import { getProjects, createProject, renameProject, deleteProject } from "@/features/projects";
 import type { Project } from "@/features/projects";
 import { Card } from "@/features/ui/components/ui/card";
 import { Skeleton } from "@/features/ui/components/ui/skeleton";
 import { Button } from "@/features/ui/components/ui/button";
 import { useTranslations } from "next-intl";
-import { Plus, ArrowRight, FolderPlus, FolderOpen } from "lucide-react";
+import { FolderPlus, FolderOpen } from "lucide-react";
 import { PageHeader } from "@office/shared/components/page-header";
-import { Link } from "@/i18n/navigation";
-import { TranslationCard } from "@/features/projects/components/TranslationCard";
 import { ProjectFolderCard } from "@/features/projects/components/ProjectFolderCard";
 import { CreateProjectDialog } from "@/features/projects/components/CreateProjectDialog";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
@@ -27,7 +16,6 @@ import { LoadError } from "@/shared/components/LoadError";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [chats, setChats] = useState<Chat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [showCreateProject, setShowCreateProject] = useState(false);
@@ -37,12 +25,8 @@ export default function ProjectsPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const [projectsRes, chatsRes] = await Promise.all([
-        getProjects(),
-        getChatHistory({ pageSize: 50, pageNumber: 1, unfiledOnly: true }),
-      ]);
+      const projectsRes = await getProjects();
       setProjects(projectsRes.data);
-      setChats(chatsRes.data.chats);
       setError(null);
     } catch (err) {
       console.error("[projects] load failed", err);
@@ -82,31 +66,6 @@ export default function ProjectsPage() {
     setProjects((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const handleDeleteChat = async (chatId: string) => {
-    await deleteChat(chatId);
-    setChats((prev) => prev.filter((c) => c.chatId !== chatId));
-  };
-
-  const handleMoveChat = async (chatId: string, projectId: string | null) => {
-    await moveChatToProject(chatId, projectId);
-    if (projectId) {
-      setChats((prev) => prev.filter((c) => c.chatId !== chatId));
-      setProjects((prev) =>
-        prev.map((p) => (p.id === projectId ? { ...p, translationCount: p.translationCount + 1 } : p))
-      );
-    }
-  };
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
-  );
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over) return;
-    handleMoveChat(String(active.id), String(over.id));
-  };
-
   if (loading) {
     return (
       <div className="max-w-3xl px-4 py-6 md:px-6">
@@ -143,8 +102,6 @@ export default function ProjectsPage() {
     );
   }
 
-  const isEmpty = projects.length === 0 && chats.length === 0;
-
   return (
     <div className="max-w-3xl px-4 py-6 md:px-6">
       <PageHeader
@@ -159,58 +116,28 @@ export default function ProjectsPage() {
         }
       />
 
-      {isEmpty ? (
+      {projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="p-4 rounded-2xl bg-muted/50 mb-6">
-            <Plus className="h-10 w-10 text-muted-foreground" />
+            <FolderPlus className="h-10 w-10 text-muted-foreground" />
           </div>
-          <p className="text-muted-foreground mb-4 max-w-sm">{t("noTranslations")}</p>
-          <Link
-            href="/document"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            {t("title")} <ArrowRight className="h-4 w-4" />
-          </Link>
+          <p className="text-muted-foreground mb-4 max-w-sm">{t("emptyProjects")}</p>
+          <Button onClick={() => setShowCreateProject(true)} className="gap-2">
+            <FolderPlus className="h-4 w-4" />
+            {t("newProject")}
+          </Button>
         </div>
       ) : (
-        <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-          <div className="space-y-8">
-            {projects.length > 0 && (
-              <section>
-                <h2 className="text-sm font-medium text-muted-foreground mb-3">{t("folders")}</h2>
-                <div className="space-y-3">
-                  {projects.map((project) => (
-                    <ProjectFolderCard
-                      key={project.id}
-                      project={project}
-                      onRename={handleRenameProject}
-                      onDelete={handleDeleteProject}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {chats.length > 0 && (
-              <section>
-                {projects.length > 0 && (
-                  <h2 className="text-sm font-medium text-muted-foreground mb-3">{t("unfiled")}</h2>
-                )}
-                <div className="space-y-3">
-                  {chats.map((chat) => (
-                    <TranslationCard
-                      key={chat.chatId}
-                      chat={chat}
-                      projects={projects}
-                      onDelete={handleDeleteChat}
-                      onMove={handleMoveChat}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        </DndContext>
+        <div className="space-y-3">
+          {projects.map((project) => (
+            <ProjectFolderCard
+              key={project.id}
+              project={project}
+              onRename={handleRenameProject}
+              onDelete={handleDeleteProject}
+            />
+          ))}
+        </div>
       )}
 
       <CreateProjectDialog

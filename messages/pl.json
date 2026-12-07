@@ -1,8 +1,30 @@
 {
+  "HistoryPage": {
+    "title": "Historia",
+    "description": "Wszystkie Twoje tłumaczenia, od najnowszych.",
+    "empty": "Nie masz jeszcze tłumaczeń. Prześlij dokument i kliknij Tłumacz.",
+    "showMore": "Pokaż więcej"
+  },
+  "Nps": {
+    "title": "Szybkie pytanie",
+    "question": "Jak bardzo prawdopodobne jest, że polecisz Suliko znajomemu lub współpracownikowi?",
+    "low": "Mało prawdopodobne",
+    "high": "Bardzo prawdopodobne",
+    "reason": "Jaki jest główny powód Twojej oceny? (opcjonalnie)",
+    "placeholder": "Napisz kilka słów",
+    "send": "Wyślij",
+    "sending": "Wysyłanie...",
+    "later": "Nie teraz",
+    "close": "Zamknij",
+    "thanks": "Dziękujemy! Twoja odpowiedź pomaga nam ulepszać Suliko.",
+    "error": "Nie udało się wysłać. Spróbuj ponownie.",
+    "scoreLabel": "Ocena {n} na 10"
+  },
   "PageTitles": {
     "document": "Tłumaczenie dokumentu",
     "text": "Tłumaczenie tekstu",
     "projects": "Projekty",
+    "history": "Historia",
     "passport": "Paszport",
     "profile": "Profil",
     "pricing": "Cennik",
@@ -165,7 +187,7 @@
     "items": {
       "goText": "Nowe tłumaczenie tekstu",
       "goDocument": "Nowe tłumaczenie dokumentu",
-      "goPassport": "Paszport",
+      "goHistory": "Historia",
       "goProjects": "Projekty",
       "goProfile": "Profil",
       "goOrders": "Zlecenia",
@@ -773,6 +795,8 @@
     "noTranslations": "Brak tłumaczeń. Prześlij dokument i kliknij Tłumacz, aby rozpocząć.",
     "loading": "Ładowanie projektów...",
     "viewAll": "Zobacz wszystkie projekty",
+    "viewAllHistory": "Zobacz całą historię",
+    "emptyProjects": "Nie masz jeszcze projektów. Utwórz projekt, aby trzymać powiązane tłumaczenia razem.",
     "folders": "Foldery",
     "unfiled": "Bez folderu",
     "newProject": "Nowy projekt",

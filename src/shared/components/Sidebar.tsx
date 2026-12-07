@@ -15,7 +15,7 @@ import {
   MessageSquare,
   ChevronDown,
   ChevronUp,
-  FileText,
+  History,
   Briefcase,
   ClipboardList,
 } from "lucide-react";
@@ -36,12 +36,6 @@ const NAV_ITEMS = [
     label: "newTranslation",
     href: "/text",
     icon: Plus,
-  },
-  {
-    label: "passport",
-    href: "/passport",
-    icon: FileText,
-    requiresAuth: true,
   },
   {
     // What bureaus have assigned to this person. Always there for someone
@@ -281,19 +275,19 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
             <div className="relative space-y-1">
               <div className="flex items-center">
                 <Link
-                  href="/projects"
-                  className={`sidebar-item group flex-1 min-w-0 text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/projects" || pathname?.startsWith("/projects/") || pathname?.startsWith("/translations/")
+                  href="/history"
+                  className={`sidebar-item group flex-1 min-w-0 text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/history" || pathname?.startsWith("/translations/")
                     ? "sidebar-item-active font-medium"
                     : ""
                     } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-                  aria-current={pathname === "/projects" || pathname?.startsWith("/projects/") || pathname?.startsWith("/translations/") ? "page" : undefined}
-                  title={effectiveIsCollapsed ? t("projects") : undefined}
+                  aria-current={pathname === "/history" || pathname?.startsWith("/translations/") ? "page" : undefined}
+                  title={effectiveIsCollapsed ? hintTitle(t("history"), "/history") : undefined}
                 >
-                  <FolderOpen className="size-4 shrink-0" />
+                  <History className="size-4 shrink-0" />
                   {!effectiveIsCollapsed && (
                     <>
-                      <span className="whitespace-nowrap truncate">{t("projects")}</span>
-                      <ShortcutHint href="/projects" />
+                      <span className="whitespace-nowrap truncate">{t("history")}</span>
+                      <ShortcutHint href="/history" />
                     </>
                   )}
                 </Link>
@@ -301,7 +295,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
                   <button
                     onClick={() => setIsProjectsOpen(!isProjectsOpen)}
                     className="sidebar-item p-2 rounded-md transition-colors shrink-0"
-                    aria-label={isProjectsOpen ? "Collapse projects list" : "Expand projects list"}
+                    aria-label={isProjectsOpen ? "Collapse history list" : "Expand history list"}
                   >
                     {isProjectsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </button>
@@ -309,6 +303,26 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
               </div>
               <HistoryDropdown isCollapsed={effectiveIsCollapsed} isOpen={isProjectsOpen} />
             </div>
+          )}
+
+          {token && (
+            <Link
+              href="/projects"
+              className={`sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/projects" || pathname?.startsWith("/projects/")
+                ? "sidebar-item-active font-medium"
+                : ""
+                } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
+              aria-current={pathname === "/projects" || pathname?.startsWith("/projects/") ? "page" : undefined}
+              title={effectiveIsCollapsed ? hintTitle(t("projects"), "/projects") : undefined}
+            >
+              <FolderOpen className="size-4 shrink-0" />
+              {!effectiveIsCollapsed && (
+                <>
+                  <span className="whitespace-nowrap truncate">{t("projects")}</span>
+                  <ShortcutHint href="/projects" />
+                </>
+              )}
+            </Link>
           )}
 
           {/* The Office half: the same items, order, icons and colours as
