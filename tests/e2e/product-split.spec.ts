@@ -14,8 +14,8 @@ test.describe('Suliko Office / Suliko Translate split', () => {
     expect(new URL(res.headers()['location'], 'http://x').pathname).toMatch(/^\/(ka|en)$/);
   });
 
-  test('the Georgian, English and Armenian roots are the landing page', async ({ page }) => {
-    for (const locale of ['ka', 'en', 'hy']) {
+  test('the Georgian and English roots are the landing page', async ({ page }) => {
+    for (const locale of ['ka', 'en']) {
       const response = await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), locale).toBe(200);
       await expect(page, locale).toHaveURL(new RegExp(`/${locale}$`));
@@ -23,19 +23,19 @@ test.describe('Suliko Office / Suliko Translate split', () => {
       await expect(page.locator('#pricing'), locale).toBeAttached();
     }
     await page.goto('/ka', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('h1').first()).toHaveText('თარგმანი ლოდინის გარეშე.');
+    await expect(page.locator('h1').first()).toHaveText('აქ მთარგმნელები საქმეს აკეთებენ.');
   });
 
-  test('the Polish root redirects to the Office page, temporarily', async ({ request }) => {
+  test('the retired Polish root redirects to English, temporarily', async ({ request }) => {
     const res = await request.get('/pl', { maxRedirects: 0 });
     expect(res.status()).toBe(307);
-    expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/pl/office');
+    expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/en');
   });
 
   test('the redirect keeps UTM tags and ad click ids', async ({ request }) => {
     const res = await request.get('/pl?utm_source=meta&utm_campaign=spring&fbclid=abc123', { maxRedirects: 0 });
     const location = new URL(res.headers()['location'], 'http://x');
-    expect(location.pathname).toBe('/pl/office');
+    expect(location.pathname).toBe('/en');
     expect(location.searchParams.get('utm_source')).toBe('meta');
     expect(location.searchParams.get('utm_campaign')).toBe('spring');
     expect(location.searchParams.get('fbclid')).toBe('abc123');

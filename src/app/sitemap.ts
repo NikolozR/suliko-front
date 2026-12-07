@@ -12,7 +12,7 @@ const DOMAIN_PL = "https://suliko.ge"; // pl uses path prefix: /pl/
 // each have a landing page of their own too.
 const staticPages = [
   "",
-  "/office",
+  // "/office", // not advertised while Office is off the landing page
   "/translate",
   "/blog",
   "/about",
@@ -50,8 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ka: `${DOMAIN_KA}${path}`,
         en: `${DOMAIN_EN}${path}`,
         // The Polish bare address is a redirect, not a version of the landing page.
-        ...(path && { pl: `${DOMAIN_PL}/pl${path}` }),
-        hy: `${DOMAIN_PL}/hy${path}`,
+        // pl and hy are switched off.
+        // ...(path && { pl: `${DOMAIN_PL}/pl${path}` }),
+        // hy: `${DOMAIN_PL}/hy${path}`,
         "x-default": `${DOMAIN_KA}${path}`,
       },
     },

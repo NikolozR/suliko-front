@@ -2553,8 +2553,15 @@
     "platformBilling": "Platform billing"
   },
   "Merchant": {
+    "_legacyOfficeCopy": {
+      "metaTitle": "Suliko Translate",
+      "heroTitle": "Translation, without the wait.",
+      "heroSubtitle": "AI document translation that keeps your layout, and Suliko Office to run the business behind it.",
+      "footerTagline": "AI document translation, and the system to run a translation business on.",
+      "footerInOnePlace": "Translate and Suliko Office, in one place."
+    },
     "meta": {
-      "title": "Suliko Translate",
+      "title": "Suliko: Here, translators get the work done",
       "description": "Translate documents with precision. Suliko delivers fast, accurate, and secure translations for legal, technical, and business documents in 50+ languages."
     },
     "nav": {
@@ -2569,8 +2576,8 @@
       "closeMenu": "Close menu"
     },
     "hero": {
-      "title": "Translation, without the wait.",
-      "subtitle": "AI document translation that keeps your layout, and Suliko Office to run the business behind it.",
+      "title": "Here, translators get the work done.",
+      "subtitle": "AI document translation that keeps your layout, built to help translators work faster.",
       "cta": "Start free: 10 pages on us",
       "watch": "Watch the full video",
       "close": "Close",
@@ -2685,7 +2692,7 @@
       "demo": "Book a demo"
     },
     "footer": {
-      "tagline": "AI document translation, and the system to run a translation business on.",
+      "tagline": "AI document translation, where translators get the work done.",
       "product": "Product",
       "translate": "Translate",
       "office": "Suliko Office",

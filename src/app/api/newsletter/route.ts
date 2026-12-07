@@ -1,12 +1,16 @@
 import { Resend } from 'resend';
 import { NextRequest, NextResponse } from 'next/server';
+import { EMAIL_PATTERN, clientIp, escapeHtml, isRateLimited } from '@/lib/emailSafe';
 
 export async function POST(request: NextRequest) {
+  if (isRateLimited(clientIp(request))) {
+    return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  }
   try {
     const body = await request.json();
     const { email } = body;
 
-    if (!email || typeof email !== 'string' || !email.includes('@')) {
+    if (!email || typeof email !== 'string' || !EMAIL_PATTERN.test(email.trim()) || email.length > 200) {
       return NextResponse.json(
         { error: 'A valid email address is required.' },
         { status: 400 }
@@ -30,7 +34,7 @@ export async function POST(request: NextRequest) {
       from: fromEmail,
       to: [toEmail],
       subject: 'New Newsletter Subscriber',
-      html: `<p>New subscriber: <strong>${email}</strong></p>`,
+      html: `<p>New subscriber: <strong>${escapeHtml(email.trim())}</strong></p>`,
       text: `New newsletter subscriber: ${email}`,
     });
 

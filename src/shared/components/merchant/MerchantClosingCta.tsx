@@ -24,12 +24,14 @@ export default function MerchantClosingCta() {
           >
             {t("cta")} <ArrowRight className="h-4 w-4" />
           </Link>
+          {/* Office demo booking: hidden with the Office mentions on the landing page.
           <Link
             href="/office#demo"
             className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition hover:border-white/50"
           >
             {t("demo")}
           </Link>
+          */}
         </div>
       </MerchantReveal>
     </section>

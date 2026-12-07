@@ -89,8 +89,9 @@ export async function generateMetadata({
       languages: {
         ka: DOMAIN_KA,
         en: DOMAIN_EN,
-        pl: DOMAIN_PL,
-        hy: DOMAIN_HY,
+        // pl and hy are switched off.
+        // pl: DOMAIN_PL,
+        // hy: DOMAIN_HY,
         "x-default": DOMAIN_KA,
       },
     },

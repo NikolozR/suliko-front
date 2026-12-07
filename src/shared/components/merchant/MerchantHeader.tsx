@@ -10,7 +10,8 @@ import { LanguageSwitcher } from "@/shared/components/LanguageSwitcher";
 const NAV = [
   { href: "#product", key: "product" },
   { href: "#how-it-works", key: "howItWorks" },
-  { href: "#office", key: "office" },
+  // Office is no longer named on the landing page.
+  // { href: "#office", key: "office" },
   { href: "#developers", key: "developers" },
   { href: "#pricing", key: "pricing" },
 ] as const;

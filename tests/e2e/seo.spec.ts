@@ -82,6 +82,6 @@ test.describe('Page metadata', () => {
     const langs = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((els) =>
       els.map((e) => e.getAttribute('hreflang')),
     );
-    for (const lang of ['en', 'ka', 'pl']) expect(langs, lang).toContain(lang);
+    for (const lang of ['en', 'ka']) expect(langs, lang).toContain(lang);
   });
 });
