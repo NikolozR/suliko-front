@@ -69,6 +69,10 @@ export interface CloneUnitText {
     text: string;
     /** What it says now. */
     translation: string;
+    /** Its place on its page in reading order. Missing for a translation not read again since this was added. */
+    order?: number | null;
+    /** Where it is: left, top, right, bottom as shares of the page's width and height from its top left. */
+    box?: number[] | null;
 }
 
 /** Why a clone's text cannot be corrected: made before it was kept, or its original was cleared. */

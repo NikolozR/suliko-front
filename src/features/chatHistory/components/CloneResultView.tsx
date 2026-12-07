@@ -6,7 +6,7 @@ import { Download, Loader2, PencilLine } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { ConfirmDialog } from "@/features/ui/components/ui/confirm-dialog";
-import CloneTextEditor, { type ActivePiece } from "./CloneTextEditor";
+import CloneTextEditor, { type ActivePiece, type PagePick } from "./CloneTextEditor";
 import type { PdfHighlight } from "@/shared/components/pdf/PdfPages";
 import DocumentPreview, { PreviewScrollerContext } from "@/features/translation/components/DocumentPreview";
 import { useScrollTogether } from "@/features/orders/scrollTogether";
@@ -49,10 +49,23 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
   const [confirmClose, setConfirmClose] = useState(false);
   // The piece being corrected, marked on the translated PDF. A new PDF marks it again.
   const [activePiece, setActivePiece] = useState<ActivePiece | null>(null);
+  // Where the translated PDF was last clicked while correcting: the editor opens the piece there.
+  const [pick, setPick] = useState<PagePick | null>(null);
+  const pickAt = useCallback((page: number, x: number, y: number) => {
+    setPick((last) => ({ key: (last?.key ?? 0) + 1, page, x, y }));
+    // On a phone the editor is the other tab.
+    setShown("original");
+  }, []);
   const highlight = useMemo<PdfHighlight | null>(
     () =>
       editing && activePiece
-        ? { key: `${activePiece.id}:${attempt}`, page: activePiece.page, texts: activePiece.texts, occurrence: activePiece.occurrence }
+        ? {
+            key: `${activePiece.id}:${attempt}`,
+            page: activePiece.page,
+            texts: activePiece.texts,
+            occurrence: activePiece.occurrence,
+            box: activePiece.box,
+          }
         : null,
     [editing, activePiece, attempt],
   );
@@ -189,6 +202,7 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
                 onRebuilt={rebuilt}
                 onDirtyChange={setDirty}
                 onActiveChange={setActivePiece}
+                pick={pick}
                 onClose={closeEditor}
               />
             ) : original ? (
@@ -207,7 +221,12 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
           <div className="min-h-0 flex-1">
             {pdf ? (
               <PreviewScrollerContext.Provider value={scroll.reportSecond}>
-                <DocumentPreview file={pdf} trackPageCount={false} highlight={highlight} />
+                <DocumentPreview
+                  file={pdf}
+                  trackPageCount={false}
+                  highlight={highlight}
+                  onPageClick={editing ? pickAt : undefined}
+                />
               </PreviewScrollerContext.Provider>
             ) : failed ? (
               <div role="alert" className="rounded-lg border border-border p-4 text-sm">

@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { CloneRebuildError, getCloneText, rebuildClone } from "../services/chatService";
 import type { CloneReport, CloneUnitText } from "../types/types.Chat";
 import { joinMarks, plainText, splitMarks } from "../utils/cloneMarks";
+import { pieceAt, readingOrder } from "../utils/cloneOrder";
 
 /** The piece being worked on, for the PDF beside the editor to show. */
 export interface ActivePiece {
@@ -18,6 +19,17 @@ export interface ActivePiece {
   texts: string[];
   /** Which of the same text on that page it is: 0 for the first. */
   occurrence: number;
+  /** Where it is on the page, when the engine said: marked there without looking for the words. */
+  box?: number[] | null;
+}
+
+/** A click on the translated PDF: the piece there is opened. A new `key` for each click. */
+export interface PagePick {
+  key: number;
+  page: number;
+  /** Shares of the page's width and height from its top left. */
+  x: number;
+  y: number;
 }
 
 interface Props {
@@ -29,6 +41,8 @@ interface Props {
   onDirtyChange: (dirty: boolean) => void;
   /** The piece being worked on changed (null: none). */
   onActiveChange?: (piece: ActivePiece | null) => void;
+  /** Where the translated PDF was last clicked. */
+  pick?: PagePick | null;
   onClose: () => void;
 }
 
@@ -52,9 +66,11 @@ const UPDATED_MS = 2600;
  * made again in the same design when they ask, free of charge. The piece being worked on is marked
  * on the PDF. The styles inside a piece (a bold word) are separate parts, so they cannot be lost.
  *
+ * The pieces are listed as they are read, and a click on the text of the PDF opens its piece.
+ *
  * Keys: Ctrl/⌘+Enter makes the PDF, Alt+↑/↓ moves between pieces, Esc leaves the piece.
  */
-export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChange, onActiveChange, onClose }: Props) {
+export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChange, onActiveChange, pick = null, onClose }: Props) {
   const t = useTranslations("CloneEdit");
   const [units, setUnits] = useState<CloneUnitText[] | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -73,7 +89,7 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
       .then((text) => {
         if (cancelled) return;
         if (!text.editable) setBlocked(text.reason ?? "failed");
-        else setUnits(text.units);
+        else setUnits(readingOrder(text.units));
       })
       .catch(() => {
         if (!cancelled) setLoadFailed(true);
@@ -112,7 +128,7 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     const occurrence = units.filter(
       (u) => u.page === unit.page && units.indexOf(u) < units.indexOf(unit) && plainText(u.translation) === now,
     ).length;
-    onActiveRef.current?.({ id: unit.id, page: unit.page, texts: [now, plainText(unit.text)], occurrence });
+    onActiveRef.current?.({ id: unit.id, page: unit.page, texts: [now, plainText(unit.text)], occurrence, box: unit.box });
   }, [active, units]);
   useEffect(() => () => onActiveRef.current?.(null), []);
 
@@ -121,6 +137,18 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     row?.querySelector("textarea")?.focus();
     row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, []);
+
+  // A click on the PDF opens the piece there. Only for a new click: not again when the text changes.
+  const pickKey = pick?.key;
+  useEffect(() => {
+    if (!pick || !units) return;
+    const unit = pieceAt(units, pick.page, pick.x, pick.y);
+    if (unit) {
+      setActive(unit.id);
+      focusPiece(unit.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickKey]);
 
   const rebuild = useCallback(async () => {
     if (changed.length === 0 || busy) return;
@@ -199,6 +227,8 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
     );
   }
 
+  // Pieces the engine gave a place to can be found by clicking the PDF.
+  const placed = units.some((u) => u.box);
   let lastPage = 0;
   return (
     <Panel onClose={onClose} title={t("title")} closeLabel={t("close")} count={changed.length > 0 ? t("changes", { count: changed.length }) : null}>
@@ -252,6 +282,7 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
         <div className="flex items-center justify-between gap-2">
           <p className="hidden min-w-0 truncate text-[11px] text-muted-foreground lg:block">
             <Kbd>Ctrl</Kbd> <Kbd>↵</Kbd> {t("keysRebuild")} · <Kbd>Alt</Kbd> <Kbd>↑↓</Kbd> {t("keysMove")}
+            {placed && <> · {t("clickHint")}</>}
           </p>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {changed.length > 0 && !busy && (
