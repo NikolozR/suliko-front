@@ -189,20 +189,6 @@ export default async function LocaleLayout({
           </noscript>
         )}
 
-        {/* Yandex.Metrika (noscript) */}
-        <noscript>
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://mc.yandex.ru/watch/104728476" style={{ position: 'absolute', left: '-9999px' }} alt="" />
-          </div>
-        </noscript>
-        {/* Yandex.Metrika 2 (noscript) */}
-        <noscript>
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://mc.yandex.ru/watch/105466504" style={{ position: 'absolute', left: '-9999px' }} alt="" />
-          </div>
-        </noscript>
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
             <RouteTransitionProgress />

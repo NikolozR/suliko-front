@@ -79,13 +79,14 @@ window.CRISP_READY_TRIGGER=function(){
   d.getElementsByTagName("head")[0].appendChild(s);
 })();`;
 
-const yandex = (id: number) => `(function(m,e,t,r,i,k,a){
-  m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-  m[i].l=1*new Date();
-  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${id}', 'ym');
-ym(${id}, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});`;
+const clarity = (id: string) => `(function(){
+  ${hostGuard}
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", ${JSON.stringify(id)});
+})();`;
 
 const brevoInit = `window.Brevo = window.Brevo || [];
 Brevo.push(["init", { client_key: "k9gjme1efnz6rcx1wtl5w9oy" }]);`;
@@ -96,8 +97,7 @@ export function getDeferredTrackers(metaPixelId: string | undefined): DeferredSc
     ...(metaPixelId ? [{ id: "meta-pixel", code: metaPixel(metaPixelId) }] : []),
     { id: "hotjar", code: hotjar },
     { id: "crisp-chat", code: crisp },
-    { id: "yandex-metrika", code: yandex(104728476) },
-    { id: "yandex-metrika-2", code: yandex(105466504) },
+    { id: "ms-clarity", code: clarity("r88xxt3o8p") },
     { id: "brevo", src: "https://cdn.brevo.com/js/sdk-loader.js", code: brevoInit },
   ];
 }
