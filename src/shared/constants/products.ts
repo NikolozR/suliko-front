@@ -13,7 +13,9 @@ export const PRODUCTS = ["office", "translate"] as const;
 export type Product = (typeof PRODUCTS)[number];
 
 /** Locales whose bare address (`suliko.ge`, `suliko.ai`, `suliko.ge/hy`) is the landing page. */
-const LANDING_LOCALES: readonly string[] = ["ka", "en", "hy"];
+// "hy" switched off: only Georgian and English are served.
+// const LANDING_LOCALES: readonly string[] = ["ka", "en", "hy"];
+const LANDING_LOCALES: readonly string[] = ["ka", "en"];
 
 export function hasLandingPage(locale: string): boolean {
   return LANDING_LOCALES.includes(locale);

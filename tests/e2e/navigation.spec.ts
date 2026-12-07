@@ -52,10 +52,11 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(/\/ka\/blog$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ka');
 
-    await page.getByRole('combobox').click();
-    await page.getByRole('option', { name: 'Polski' }).click();
-    await expect(page).toHaveURL(/\/pl\/blog$/);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+    // Polish is switched off: only Georgian and English are served.
+    // await page.getByRole('combobox').click();
+    // await page.getByRole('option', { name: 'Polski' }).click();
+    // await expect(page).toHaveURL(/\/pl\/blog$/);
+    // await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
   });
 
 });

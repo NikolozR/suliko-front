@@ -7,7 +7,7 @@ import MerchantHeader from "@/shared/components/merchant/MerchantHeader";
 import MerchantHero from "@/shared/components/merchant/MerchantHero";
 import MerchantHowItWorks from "@/shared/components/merchant/MerchantHowItWorks";
 import MerchantFeatures from "@/shared/components/merchant/MerchantFeatures";
-import MerchantOfficeSection from "@/shared/components/merchant/MerchantOfficeSection";
+// import MerchantOfficeSection from "@/shared/components/merchant/MerchantOfficeSection"; // Office is not shown on the landing page
 import MerchantDevelopers from "@/shared/components/merchant/MerchantDevelopers";
 import MerchantClosingCta from "@/shared/components/merchant/MerchantClosingCta";
 import MerchantFooter from "@/shared/components/merchant/MerchantFooter";
@@ -38,7 +38,7 @@ export async function generateMetadata({
       languages: {
         ka: canonicalFor("ka", ""),
         en: canonicalFor("en", ""),
-        hy: `${canonicalFor("ka", "")}/hy`,
+        // hy: `${canonicalFor("ka", "")}/hy`, // switched off
         "x-default": canonicalFor("ka", ""),
       },
     },
@@ -90,7 +90,7 @@ export default async function LocaleRoot({ params }: { params: Promise<{ locale:
         <MerchantHero />
         <MerchantHowItWorks />
         <MerchantFeatures />
-        <MerchantOfficeSection />
+        {/* <MerchantOfficeSection /> */}
         <MerchantDevelopers />
         <PricingSection />
         <MerchantClosingCta />

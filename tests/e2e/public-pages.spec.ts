@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 // own <h1>. (The error boundary renders no <h1>, so this also catches a page that
 // crashed on the client.)
 const PAGES = ['', '/price', '/about', '/privacy', '/refund-policy', '/terms', '/developers', '/notary', '/office', '/blog', '/help'];
-const LOCALES = ['en', 'ka', 'pl'];
+// pl switched off.
+const LOCALES = ['en', 'ka'];
 
 test.describe('Public pages render in every locale', () => {
   for (const locale of LOCALES) {

@@ -7,6 +7,8 @@ import { useDocumentTranslationStore } from '@/features/translation/store/docume
 import { Skeleton } from '@/features/ui/components/ui/skeleton';
 import { embeddedPageOf } from '@/features/translation/utils/wordPage';
 import Image from 'next/image';
+import { PdfPages } from '@/shared/components/pdf/PdfPages';
+import { sanitizeRichHtml } from '@/lib/sanitizeHtml';
 import { PdfPages, type PdfHighlight } from '@/shared/components/pdf/PdfPages';
 
 interface DocumentPreviewProps {
@@ -307,7 +309,7 @@ const WordPreview: React.FC<{ file: File }> = ({ file }) => {
         const blank = !result.value.replace(/<[^>]*>/g, '').trim();
         const embedded = blank ? await embeddedPageOf(arrayBuffer).catch(() => null) : null;
         setEmbeddedPage(embedded);
-        setContent(result.value);
+        setContent(sanitizeRichHtml(result.value));
       } catch (err) {
         setError(t('loadErrorWord'));
         console.error('Word document load error:', err);

@@ -9,7 +9,8 @@ const COLUMNS = [
     key: "product",
     links: [
       { key: "translate", href: "/document" },
-      { key: "office", href: "/office" },
+      // Office is no longer named on the landing page.
+      // { key: "office", href: "/office" },
       { key: "developers", href: "/developers" },
       { key: "pricing", href: "/price" },
     ],
@@ -70,7 +71,7 @@ export default function MerchantFooter() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>{t("copyright")}</span>
-          <span className="text-muted-foreground/70">{t("inOnePlace")}</span>
+          {/* <span className="text-muted-foreground/70">{t("inOnePlace")}</span> (named Office) */}
         </div>
 
         {/* suliko.ge's front page keeps the registered company and address on it: card processors

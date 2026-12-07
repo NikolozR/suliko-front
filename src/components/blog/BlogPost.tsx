@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { BlogPost } from '@/lib/blog';
 import { formatDate } from '@/lib/blog';
 import BlogErrorBoundary from './BlogErrorBoundary';
+import { sanitizeRichHtml } from '@/lib/sanitizeHtml';
 
 interface BlogPostProps {
   post: BlogPost;
@@ -62,7 +63,7 @@ export default function BlogPost({ post }: BlogPostProps) {
           }
         >
           {post.content ? (
-            <div dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.content) }} />
           ) : (
             <div className="text-center py-8">
               <p className="text-muted-foreground">No content available for this post.</p>

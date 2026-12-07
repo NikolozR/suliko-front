@@ -35,6 +35,14 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${lang}/orders?view=bureaus`, request.url), 307);
   }
 
+  // Polish and Armenian are switched off: their old addresses go to English.
+  const retired = /^\/(pl|hy)(\/.*)?$/.exec(request.nextUrl.pathname);
+  if (retired) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/en${retired[2] ?? ''}`;
+    return NextResponse.redirect(url, 307);
+  }
+
   const hostname = request.headers.get('host') || '';
   
   // Determine default locale based on domain
