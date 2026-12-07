@@ -172,8 +172,11 @@ const DocumentTranslationCard = () => {
   const [isOcrOnly, setIsOcrOnly] = useState(false);
   // Output format for document (non-SRT) translations. Defaults to the standard HTML output.
   const [outputFormat, setOutputFormat] = useState<number>(DEFAULT_DOCUMENT_OUTPUT_FORMAT);
-  // "Same design" was refused because the PDF has no text layer (a scan).
+  // "Same design" was refused because no text could be read in the file (a blank or poor scan).
   const [showScannedDialog, setShowScannedDialog] = useState(false);
+  // The next submit is that dialog's "Try anyway": the scan is read leniently. If that fails too,
+  // it is said plainly instead of showing the same dialog again.
+  const tryAnywayRef = useRef(false);
   // Set when the user takes the formatted document from that dialog: the submit
   // waits for the format change to render, so it goes out with the new format.
   const [resubmitAsFormatted, setResubmitAsFormatted] = useState(false);
@@ -846,6 +849,7 @@ const DocumentTranslationCard = () => {
           // something went wrong and we have nothing prepared.
           prepared,
           instructions,
+          lenient: tryAnywayRef.current,
           onUploadProgress: (fraction) => setUploadPercent(Math.round(fraction * 100)),
           onStarting: () => setSubmitStage("starting"),
         }
@@ -908,8 +912,8 @@ const DocumentTranslationCard = () => {
         // is void — drop it and make the user pick the file again.
         setError(t("translateError.fileChanged"));
         setPrepared(null);
-      } else if (err instanceof CloneError && err.reason === "noTextLayer") {
-        // A scan, not a failure: offer the format that works instead of an error.
+      } else if (err instanceof CloneError && err.reason === "noTextLayer" && !tryAnywayRef.current) {
+        // Not a failure the user caused: offer the format that works, or another try.
         setShowScannedDialog(true);
       } else if (err instanceof CloneError && err.reason !== "unknown") {
         // Found before anything was charged, so each says what to do instead.
@@ -922,6 +926,7 @@ const DocumentTranslationCard = () => {
         setError(detail ? `${t("progress.unexpectedError")} ${detail}` : t("progress.unexpectedError"));
       }
     } finally {
+      tryAnywayRef.current = false;
       setIsLoading(false);
       setSubmitStage(null);
       setUploadPercent(0);
@@ -1037,6 +1042,7 @@ const DocumentTranslationCard = () => {
     if (isLoading) return;
     setShowNameModal(open);
     if (!open) {
+      tryAnywayRef.current = false;
       setPendingTranslationData(null);
       setPendingSavedNames([]);
     }
@@ -1060,6 +1066,12 @@ const DocumentTranslationCard = () => {
           setShowScannedDialog(false);
           setOutputFormat(FORMATTED_DOCUMENT_FORMAT);
           setResubmitAsFormatted(true);
+        }}
+        onTryAnyway={() => {
+          setShowScannedDialog(false);
+          if (!lastFormData) return;
+          tryAnywayRef.current = true;
+          void onSubmit(lastFormData);
         }}
       />
       {error && (

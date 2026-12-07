@@ -557,8 +557,8 @@
       "plainTitle": "Zwykły tekst",
       "plainDesc": "Sam przetłumaczony tekst, bez kolorów i układu. Szybciej.",
       "cloneTitle": "Ten sam wygląd (PDF)",
-      "cloneDesc": "Twój własny PDF w innym języku: obrazy, kolory i układ zostają na miejscu. Tylko do pobrania, bez edycji tutaj.",
-      "clonePdfOnly": "tylko PDF"
+      "cloneDesc": "Twój własny PDF, skan lub zdjęcie w innym języku: obrazy, kolory i układ zostają na miejscu. Tylko do pobrania, bez edycji tutaj.",
+      "clonePdfOnly": "tylko PDF lub obraz"
     },
     "names": {
       "title": "Potwierdź nazwy",
@@ -624,15 +624,16 @@
       "starting": "Rozpoczynam tłumaczenie…"
     },
     "scannedPdf": {
-      "title": "Zeskanowany PDF",
-      "body": "Dla zeskanowanego pliku najlepszy jest format „Dokument z formatowaniem”",
-      "continue": "Kontynuuj"
+      "title": "Zeskanowany plik",
+      "body": "Nie udało się odczytać tekstu w tym skanie na tyle wyraźnie, by zachować jego wygląd. Najlepiej sprawdzi się format „Dokument z formatowaniem”.",
+      "continue": "Użyj formatu „Dokument z formatowaniem”",
+      "tryAnyway": "Spróbuj mimo to"
     },
     "translateError": {
       "insufficientBalance": "Za mało stron na ten dokument. Doładuj, aby kontynuować.",
       "fileChanged": "Plik zmienił się od pomiaru. Prześlij go ponownie.",
       "sameLanguage": "Ten dokument jest już w wybranym języku docelowym. Wybierz inny język docelowy.",
-      "noTextLayer": "Ten PDF to skan albo nie da się odczytać jego tekstu, więc nie można zachować wyglądu. Wybierz „Dokument z formatowaniem”. Nic nie pobrano.",
+      "noTextLayer": "Nie udało się odczytać tekstu w tym pliku, więc nie można zachować wyglądu. Wybierz „Dokument z formatowaniem”. Nic nie pobrano.",
       "password": "Ten PDF jest chroniony hasłem. Usuń hasło i prześlij plik ponownie. Nic nie pobrano.",
       "unreadable": "Nie udało się otworzyć tego pliku PDF. Może być uszkodzony. Nic nie pobrano.",
       "unsupportedScript": "Ten sam wygląd nie jest jeszcze dostępny w tym języku. Wybierz „Dokument z formatowaniem”. Nic nie pobrano.",

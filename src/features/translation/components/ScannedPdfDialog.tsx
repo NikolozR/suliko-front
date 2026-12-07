@@ -10,6 +10,8 @@ interface ScannedPdfDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onContinue: () => void;
+  /** Sends the same file in the same design again, read more leniently. */
+  onTryAnyway: () => void;
 }
 
 /** A page with its text drawn as lines: blurred and faint for a scan, crisp for a text PDF. */
@@ -34,10 +36,11 @@ function Page({ scanned }: { scanned?: boolean }) {
 }
 
 /**
- * Shown when "same design" was chosen for a PDF without a text layer. It is not a
- * failure the user caused, so it is a calm dialog with the one fix, not a red alert.
+ * Shown when "same design" could not read any text in the file (a blank or poor scan). It is not
+ * a failure the user caused, so it is a calm dialog with the fix that works, and a second try with
+ * the user's own choice kept.
  */
-export default function ScannedPdfDialog({ open, onOpenChange, onContinue }: ScannedPdfDialogProps) {
+export default function ScannedPdfDialog({ open, onOpenChange, onContinue, onTryAnyway }: ScannedPdfDialogProps) {
   const t = useTranslations("DocumentTranslationCard.scannedPdf");
   const tA = useTranslations("A11y");
 
@@ -72,6 +75,14 @@ export default function ScannedPdfDialog({ open, onOpenChange, onContinue }: Sca
             className="mt-6 h-auto w-full rounded-lg bg-green-600 py-3 text-base font-medium text-white hover:bg-green-700"
           >
             {t("continue")}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onTryAnyway}
+            className="mt-2 h-auto w-full rounded-lg py-3 text-base font-medium text-muted-foreground hover:text-foreground"
+          >
+            {t("tryAnyway")}
           </Button>
         </DialogPrimitive.Content>
       </DialogPortal>
