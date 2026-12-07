@@ -96,7 +96,7 @@ export default function ProjectsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl px-4 py-6 md:px-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 md:px-6">
         <Skeleton className="h-8 w-56 mb-8" />
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
@@ -118,7 +118,7 @@ export default function ProjectsPage() {
 
   if (error) {
     return (
-      <div className="max-w-4xl px-4 py-6 md:px-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 md:px-6">
         <LoadError
           error={error}
           onRetry={() => {
@@ -131,7 +131,7 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="max-w-4xl px-4 py-6 md:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-6 md:px-6">
       <PageHeader
         icon={FolderOpen}
         hue="blue"

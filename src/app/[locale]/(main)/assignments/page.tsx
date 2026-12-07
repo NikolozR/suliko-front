@@ -17,7 +17,7 @@ export default function OrdersPage() {
   useDocumentTitle(tTitles("orders"));
 
   return (
-    <div className="max-w-3xl px-4 py-6 md:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 md:px-6">
       <PageHeader icon={ClipboardList} hue="blue" title={t("title")} description={t("subtitle")} />
       <AssignmentsList />
     </div>
