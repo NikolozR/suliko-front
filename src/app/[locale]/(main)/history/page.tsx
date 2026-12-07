@@ -98,7 +98,7 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl px-4 py-6 md:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-6 md:px-6">
         <Skeleton className="h-8 w-56 mb-8" />
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
@@ -120,7 +120,7 @@ export default function HistoryPage() {
 
   if (error && chats.length === 0) {
     return (
-      <div className="max-w-3xl px-4 py-6 md:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-6 md:px-6">
         <LoadError
           error={error}
           onRetry={() => {
@@ -133,7 +133,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="max-w-3xl px-4 py-6 md:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 md:px-6">
       <PageHeader icon={HistoryIcon} hue="blue" title={t("title")} description={chats.length > 0 ? t("description") : undefined} />
 
       {chats.length === 0 ? (

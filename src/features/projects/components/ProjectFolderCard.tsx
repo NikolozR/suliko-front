@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Folder, Pencil, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/features/ui/components/ui/card";
@@ -21,7 +21,6 @@ interface ProjectFolderCardProps {
 
 export function ProjectFolderCard({ project, maxCount, onRename, onDelete }: ProjectFolderCardProps) {
   const t = useTranslations("Projects");
-  const locale = useLocale();
   const tone = projectTone(project.id);
   const share = maxCount > 0 ? Math.max(6, Math.round((project.translationCount / maxCount) * 100)) : 0;
   const [showRename, setShowRename] = useState(false);
@@ -73,7 +72,7 @@ export function ProjectFolderCard({ project, maxCount, onRename, onDelete }: Pro
             {project.name}
           </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {t("updatedWhen", { when: relativeDay(project.updatedAt, locale) })}
+            {t("updatedWhen", { when: relativeDay(project.updatedAt, t) })}
           </p>
         </div>
         <div className="relative pointer-events-none mt-3 flex items-center justify-between border-t border-border/60 pt-3">

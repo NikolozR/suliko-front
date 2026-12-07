@@ -25,12 +25,16 @@ export function projectTone(id: string): ProjectTone {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "today", "3 days ago", "2 weeks ago", "5 months ago", in the page's language. */
-export function relativeDay(iso: string, locale: string, now = Date.now()): string {
+type Translate = (key: string, values?: { count: number }) => string;
+
+/** "today", "3 days ago", "2 weeks ago", "5 months ago": the words come from the
+ *  page's messages, not the browser, which may lack the language's data. */
+export function relativeDay(iso: string, t: Translate, now = Date.now()): string {
   const days = Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY_MS));
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  if (days < 7) return rtf.format(-days, "day");
-  if (days < 30) return rtf.format(-Math.round(days / 7), "week");
-  if (days < 365) return rtf.format(-Math.round(days / 30), "month");
-  return rtf.format(-Math.round(days / 365), "year");
+  if (days < 1) return t("agoToday");
+  if (days < 2) return t("agoYesterday");
+  if (days < 7) return t("agoDays", { count: days });
+  if (days < 30) return t("agoWeeks", { count: Math.round(days / 7) });
+  if (days < 365) return t("agoMonths", { count: Math.round(days / 30) });
+  return t("agoYears", { count: Math.round(days / 365) });
 }
