@@ -47,41 +47,41 @@ const KA = {
 
 function Layer({ text, className = "", accent = false }: { text: typeof EN; className?: string; accent?: boolean }) {
   return (
-    <div className={`absolute inset-0 px-5 py-4 text-xs leading-4 ${accent ? "text-emerald-950 dark:text-emerald-50" : "text-amber-950 dark:text-amber-50"} ${
-        accent ? "bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-emerald-950 dark:to-sky-950" : "bg-amber-50 dark:bg-amber-950"
+    <div className={`absolute inset-0 px-5 py-4 text-xs leading-4 ${accent ? "text-emerald-950 dark:text-emerald-50" : "text-slate-900 dark:text-slate-50"} ${
+        accent ? "bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-emerald-950 dark:to-sky-950" : "bg-slate-50 dark:bg-slate-900"
       } ${className}`}>
       <div className="mb-3.5 flex h-[22px] items-center gap-2.5">
         <div
           className={`flex size-[22px] shrink-0 items-center justify-center rounded-md ${
-            accent ? "bg-emerald-500 text-white" : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
+            accent ? "bg-emerald-500 text-white" : "bg-slate-500/20 text-slate-700 dark:text-slate-300"
           }`}
         >
           <Building2 className="size-3.5" />
         </div>
-        <h4 className={`text-[13px] font-medium tracking-wide ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-amber-900 dark:text-amber-100"}`}>{text.title}</h4>
+        <h4 className={`text-[13px] font-medium tracking-wide ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-slate-900 dark:text-slate-100"}`}>{text.title}</h4>
       </div>
       <p className="mb-3 h-12">{text.p1}</p>
       <p className="mb-3 h-12">{text.p2}</p>
-      <div className={`mb-4 grid grid-cols-2 rounded-md border ${accent ? "border-emerald-300/60 bg-white/60 dark:border-emerald-800 dark:bg-white/5" : "border-amber-300/70 bg-white/50 dark:border-amber-800 dark:bg-white/5"}`}>
+      <div className={`mb-4 grid grid-cols-2 rounded-md border ${accent ? "border-emerald-300/60 bg-white/60 dark:border-emerald-800 dark:bg-white/5" : "border-slate-300/70 bg-white/50 dark:border-slate-800 dark:bg-white/5"}`}>
         {text.cells.map((cell, i) => (
           <div
             key={i}
             className={`box-border flex h-8 items-center px-2 ${
               i % 2 === 0
-                ? accent ? "border-r border-inherit text-emerald-700/80 dark:text-emerald-300/80" : "border-r border-inherit text-amber-700/80 dark:text-amber-300/80"
+                ? accent ? "border-r border-inherit text-emerald-700/80 dark:text-emerald-300/80" : "border-r border-inherit text-slate-700/80 dark:text-slate-300/80"
                 : accent
                   ? "font-medium text-emerald-700 dark:text-emerald-300"
-                  : "font-medium text-amber-800 dark:text-amber-200"
+                  : "font-medium text-slate-800 dark:text-slate-200"
             } ${i >= 2 ? "border-t border-inherit" : ""}`}
           >
             {cell}
           </div>
         ))}
       </div>
-      <div className={`flex items-end justify-between ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
+      <div className={`flex items-end justify-between ${accent ? "text-emerald-700 dark:text-emerald-300" : "text-slate-700 dark:text-slate-300"}`}>
         <span className="w-24">{text.signed}</span>
         <div className={`flex size-8 -rotate-12 items-center justify-center rounded-full border-[1.5px] border-current ${
-            accent ? "text-emerald-600 opacity-70" : "text-amber-600 opacity-70"
+            accent ? "text-emerald-600 opacity-70" : "text-slate-600 opacity-70"
           }`}>
           <Stamp className="size-4" />
         </div>
@@ -118,7 +118,7 @@ export default function WelcomeAnimation() {
           </div>
         </div>
 
-        <span className="wm-tag absolute right-2 top-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-200">
+        <span className="wm-tag absolute right-2 top-2 rounded-full bg-slate-500/20 px-2 py-0.5 text-[11px] font-medium text-slate-800 dark:text-slate-200">
           {t("animOriginal")}
         </span>
       </div>
