@@ -38,8 +38,8 @@ export default function MobileBottomNav({ office = null }: { office?: OfficeCont
     // which leaves room for the orders bureaus have assigned.
     ...(token
       ? [
-          { label: t("history"), href: "/history" as const, icon: History },
           { label: t("projects"), href: "/projects" as const, icon: FolderOpen },
+          { label: t("history"), href: "/history" as const, icon: History },
           { label: t("orders"), href: "/assignments" as const, icon: ClipboardList },
           { label: t("profile"), href: "/profile" as const, icon: User },
         ]

@@ -44,9 +44,9 @@ export const TRANSLATE_NAV: readonly TranslateNavItem[] = [
     label: { ka: "ბიუროების შეკვეთები", en: "Bureau assignments", pl: "Zlecenia od biur", hy: "Բյուրոների պատվերներ" },
     icon: ClipboardList,
   },
-  // Last two, as on Translate's own sidebar: every translation, then the projects.
-  { href: "/history", label: { ka: "ისტორია", en: "History", pl: "Historia", hy: "Պատմություն" }, icon: History },
+  // Last two, as on Translate's own sidebar: the projects, then History (which carries its recent list).
   { href: "/projects", label: { ka: "პროექტები", en: "Projects", pl: "Projekty", hy: "Նախագծեր" }, icon: FolderOpen },
+  { href: "/history", label: { ka: "ისტორია", en: "History", pl: "Historia", hy: "Պատմություն" }, icon: History },
 ];
 
 export const WORKSPACE_SECTIONS: Record<"translate" | "office", Labels> = {
