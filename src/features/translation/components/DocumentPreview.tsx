@@ -7,7 +7,6 @@ import { useDocumentTranslationStore } from '@/features/translation/store/docume
 import { Skeleton } from '@/features/ui/components/ui/skeleton';
 import { embeddedPageOf } from '@/features/translation/utils/wordPage';
 import Image from 'next/image';
-import { PdfPages } from '@/shared/components/pdf/PdfPages';
 import { sanitizeRichHtml } from '@/lib/sanitizeHtml';
 import { PdfPages, type PdfHighlight } from '@/shared/components/pdf/PdfPages';
 
