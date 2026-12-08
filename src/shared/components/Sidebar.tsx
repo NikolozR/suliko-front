@@ -1,5 +1,6 @@
 "use client";
 import { Link, usePathname } from "@/i18n/navigation";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
@@ -109,6 +110,8 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
   const { reset: resetTextTranslation } = useTextTranslationStore();
   const { reset: resetDocumentTranslation } = useDocumentTranslationStore();
   const [isProjectsOpen, setIsProjectsOpen] = useState(true);
+  // A locked module the person clicked: explained in place, never opened.
+  const [lockedItem, setLockedItem] = useState<OfficeNavEntry | null>(null);
 
   const storeIsCollapsed = useSidebarStore((state) => state.isCollapsed!);
   const mobileOpen = useSidebarStore((state) => state.mobileOpen);
@@ -327,25 +330,38 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
             <div className="pt-6">
               <div className="mx-2 mb-2 border-t border-sidebar-border" />
               <ul className="space-y-0.5">
-                {office.map(({ href, label, locked }) => {
+                {office.map(({ href, label, locked, requires }) => {
                   const item = OFFICE_ITEMS.get(href);
                   const Icon = item?.icon ?? Briefcase;
                   return (
                     <li key={href}>
+                      {locked ? (
+                        <button
+                          type="button"
+                          onClick={() => setLockedItem({ href, label, locked, requires })}
+                          aria-haspopup="dialog"
+                          aria-label={`${label}: ${t("locked")}`}
+                          title={effectiveIsCollapsed ? label : undefined}
+                          className={`sidebar-item group flex w-full items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-left text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
+                        >
+                          <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
+                          {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
+                          {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
+                          {!effectiveIsCollapsed && (
+                            <Lock className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                          )}
+                        </button>
+                      ) : (
                       <a
-                        // A locked module opens Billing, where the tiers are compared.
-                        href={officeModuleHref(locale, locked ? "billing" : href)}
-                        aria-label={locked ? `${label}: ${t("locked")}` : undefined}
+                        href={officeModuleHref(locale, href)}
                         title={effectiveIsCollapsed ? label : undefined}
                         className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
                       >
                         <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
                         {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
                         {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
-                        {locked && !effectiveIsCollapsed && (
-                          <Lock className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                        )}
                       </a>
+                      )}
                     </li>
                   );
                 })}
@@ -373,6 +389,26 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
           </div>
         )}
       </aside>
+      <Dialog open={lockedItem !== null} onOpenChange={(open) => !open && setLockedItem(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("lockedTitle")}</DialogTitle>
+            <DialogDescription>
+              {lockedItem && t("lockedBody", { feature: lockedItem.label })}
+              {lockedItem?.requires && ` ${t("lockedFrom", { plan: t(`tierNames.${lockedItem.requires}`) })}`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <a
+              href={officeHref}
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium"
+            >
+              {t("lockedAction")}
+            </a>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </>
   );
 } 
