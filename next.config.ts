@@ -53,12 +53,14 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
-  // The Suliko Office landing page was /tms until October 2026. Old links,
-  // bookmarks and search results keep working.
+  // Suliko is one product with one landing page, on suliko.ge and suliko.ai
+  // alike. The old product pages (/office, /translate, and /tms before them)
+  // lead to it, so links, bookmarks and search results keep working. Temporary
+  // (307) so the choice can change.
   async redirects() {
     return [
-      { source: "/tms", destination: "/office", permanent: true },
-      { source: "/:locale(en|ka|pl|hy)/tms", destination: "/:locale/office", permanent: true },
+      { source: "/:locale(en|ka|pl|hy)/:page(office|translate|tms)", destination: "/:locale", permanent: false },
+      { source: "/:page(office|translate|tms)", destination: "/", permanent: false },
     ];
   },
   async headers() {
