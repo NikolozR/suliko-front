@@ -31,7 +31,10 @@ import { BASE_PATH, withBasePath } from "@office/shared/lib/base-path";
  */
 
 export function sulikoSiteUrl(): string {
-  return (process.env.SULIKO_SITE_URL ?? "https://suliko.ge").replace(
+  // On a developer's machine the gateway is this very app: the live site may
+  // not have the page yet, and a sign-in there cannot come back to localhost.
+  const fallback = process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://suliko.ge";
+  return (process.env.SULIKO_SITE_URL ?? fallback).replace(
     /\/$/,
     "",
   );
