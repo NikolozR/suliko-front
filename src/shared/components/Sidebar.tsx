@@ -18,6 +18,7 @@ import {
   History,
   Briefcase,
   ClipboardList,
+  Lock,
 } from "lucide-react";
 import { useSidebarStore } from "@/shared/store/sidebarStore";
 import { SidebarBalanceCard } from "./SidebarBalanceCard";
@@ -329,27 +330,26 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
               Office's own sidebar. Another root layout, so plain links. */}
           {office && office.length > 0 && (
             <div className="pt-6">
-              {!effectiveIsCollapsed ? (
-                <h2 className="px-3 pb-2 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
-                  {WORKSPACE_SECTIONS.office[workspaceLocale(locale)]}
-                </h2>
-              ) : (
-                <div className="mx-2 mb-2 border-t border-sidebar-border" />
-              )}
+              <div className="mx-2 mb-2 border-t border-sidebar-border" />
               <ul className="space-y-0.5">
-                {office.map(({ href, label }) => {
+                {office.map(({ href, label, locked }) => {
                   const item = OFFICE_ITEMS.get(href);
                   const Icon = item?.icon ?? Briefcase;
                   return (
                     <li key={href}>
                       <a
-                        href={officeModuleHref(locale, href)}
+                        // A locked module opens Billing, where the tiers are compared.
+                        href={officeModuleHref(locale, locked ? "billing" : href)}
+                        aria-label={locked ? `${label}: ${t("locked")}` : undefined}
                         title={effectiveIsCollapsed ? label : undefined}
                         className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
                       >
                         <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
                         {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
                         {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
+                        {locked && !effectiveIsCollapsed && (
+                          <Lock className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                        )}
                       </a>
                     </li>
                   );

@@ -6,6 +6,7 @@ import { getUnreadCount } from "@office/features/notifications/api";
 import type { OrgChoice } from "@office/shared/auth/actions";
 import type { Permission } from "@office/shared/auth/permissions";
 import { planAllows, type Plan } from "@office/shared/auth/plans";
+import { can, isGatedFeature, minTierFor, tierFromOfficePlan, type Tier } from "@/shared/entitlements";
 import { getSession } from "@office/shared/auth/session";
 import { NAVIGATION } from "@office/shared/config/navigation";
 
@@ -19,6 +20,13 @@ import { officeLocaleOf } from "./workspace";
 export interface OfficeNavEntry {
   href: string;
   label: string;
+  /**
+   * The person's tier does not include this module. The sidebar still shows
+   * it, with a lock, and a click goes to the upgrade page.
+   */
+  locked?: boolean;
+  /** For a locked entry: the lowest tier that includes it. */
+  requires?: Tier;
 }
 
 /**
@@ -71,13 +79,23 @@ export async function officeContext(locale: string): Promise<OfficeContext | nul
     const nav = (all.nav ?? {}) as Record<string, string>;
 
     const [main] = NAVIGATION;
-    const items = main.items
-      .filter(
-        (item) =>
-          (!item.permission || session.permissions.includes(item.permission)) &&
-          (!item.feature || planAllows(session.plan, item.feature)),
-      )
-      .map((item) => ({ href: item.href, label: nav[item.labelKey] ?? item.href }));
+    const tier = tierFromOfficePlan(session.plan);
+    const items: OfficeNavEntry[] = [];
+    for (const item of main.items) {
+      const permitted = !item.permission || session.permissions.includes(item.permission);
+      const planOk = !item.feature || planAllows(session.plan, item.feature);
+      const label = nav[item.labelKey] ?? item.href;
+      if (permitted && planOk) {
+        items.push({ href: item.href, label });
+        continue;
+      }
+      // Withheld by the plan, not by the person's role: show it locked, so
+      // the person sees what a higher tier would add. A role that simply
+      // lacks the permission still gets nothing.
+      if (isGatedFeature(item.href) && !can(tier, item.href)) {
+        items.push({ href: item.href, label, locked: true, requires: minTierFor(item.href) });
+      }
+    }
 
     let unread = 0;
     if (planAllows(session.plan, "notifications")) {
