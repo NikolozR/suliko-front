@@ -1,12 +1,8 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
-import { AlertTriangle } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@office/i18n/navigation";
-import { Button } from "@office/shared/components/ui/button";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthCard, AuthLinkButton, StatusPage } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { ResetPasswordForm } from "./reset-password-form";
@@ -51,34 +47,23 @@ export default async function ResetPasswordPage({
 
   if (!token) {
     return (
-      <Card className="w-full max-w-md">
-        <CardContent className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-          <AlertTriangle className="text-status-warning size-8" aria-hidden />
-          <p className="font-medium">{t("resetLinkInvalidTitle")}</p>
-          <p className="text-muted-foreground text-sm">
-            {isInvite ? t("inviteLinkInvalidBody") : t("resetLinkInvalidBody")}
-          </p>
-          <Button variant="brand" size="sm" className="w-full" asChild>
-            <Link href="/forgot-password?local=1">{t("requestNewLink")}</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <StatusPage
+        kind="warning"
+        title={t("ui.usedTitle")}
+        body={`${isInvite ? t("inviteLinkInvalidBody") : t("resetLinkInvalidBody")}`}
+      >
+        <AuthLinkButton href="/forgot-password?local=1">{t("ui.newLink")}</AuthLinkButton>
+        <AuthLinkButton variant="gh" href="/login">{t("ui.toSignIn")}</AuthLinkButton>
+      </StatusPage>
     );
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">
-          {isInvite ? t("inviteTitle") : t("resetTitle")}
-        </h1>
-        <p className="text-sm text-white/80">
-          {isInvite ? t("inviteSubtitle") : t("resetSubtitle")}
-        </p>
-      </AuthCardHeader>
-      <CardContent>
-        <ResetPasswordForm token={token} isInvite={isInvite} org={org} />
-      </CardContent>
-    </Card>
+    <AuthCard
+      title={isInvite ? t("inviteTitle") : t("resetTitle")}
+      subtitle={isInvite ? t("inviteSubtitle") : t("resetSubtitle")}
+    >
+      <ResetPasswordForm token={token} isInvite={isInvite} org={org} />
+    </AuthCard>
   );
 }

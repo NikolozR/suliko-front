@@ -6,8 +6,7 @@ import { redirect } from "next/navigation";
 import { redirectTo } from "@office/i18n/navigation";
 import { getSession } from "@office/shared/auth/session";
 import { ssoEnabled, ssoStartPath } from "@office/shared/auth/sso";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthCard } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { SignupForm } from "./signup-form";
@@ -45,14 +44,8 @@ export default async function SignupPage({
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">{t("signupTitle")}</h1>
-        <p className="text-sm text-white/80">{t("signupSubtitle")}</p>
-      </AuthCardHeader>
-      <CardContent>
-        <SignupForm />
-      </CardContent>
-    </Card>
+    <AuthCard title={t("signupTitle")} subtitle={t("signupSubtitle")}>
+      <SignupForm />
+    </AuthCard>
   );
 }

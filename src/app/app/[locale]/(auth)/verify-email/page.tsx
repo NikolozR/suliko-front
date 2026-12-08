@@ -1,12 +1,8 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
-import { AlertTriangle } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@office/i18n/navigation";
-import { Button } from "@office/shared/components/ui/button";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthLinkButton, StatusPage } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { VerifyEmailClient } from "./verify-email-client";
@@ -42,29 +38,11 @@ export default async function VerifyEmailPage({
 
   if (!token) {
     return (
-      <Card className="w-full max-w-md">
-        <CardContent className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-          <AlertTriangle className="text-status-warning size-8" aria-hidden />
-          <p className="font-medium">{t("verifyEmailMissingTitle")}</p>
-          <p className="text-muted-foreground text-sm">
-            {t("verifyEmailMissingBody")}
-          </p>
-          <Button variant="brand" size="sm" className="w-full" asChild>
-            <Link href="/login">{t("backToLogin")}</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <StatusPage kind="warning" title={t("verifyEmailMissingTitle")} body={t("verifyEmailMissingBody")}>
+        <AuthLinkButton href="/login">{t("backToLogin")}</AuthLinkButton>
+      </StatusPage>
     );
   }
 
-  return (
-    <Card className="w-full max-w-sm">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">{t("verifyEmailTitle")}</h1>
-      </AuthCardHeader>
-      <CardContent className="p-0">
-        <VerifyEmailClient token={token} />
-      </CardContent>
-    </Card>
-  );
+  return <VerifyEmailClient token={token} />;
 }

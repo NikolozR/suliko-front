@@ -6,8 +6,7 @@ import { redirect } from "next/navigation";
 import { redirectTo } from "@office/i18n/navigation";
 import { getSession } from "@office/shared/auth/session";
 import { ssoEnabled, ssoStartPath } from "@office/shared/auth/sso";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthCard } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { ForgotPasswordForm } from "./forgot-password-form";
@@ -41,14 +40,8 @@ export default async function ForgotPasswordPage({
   if (session?.mfaSatisfied) redirectTo("/account", locale);
 
   return (
-    <Card className="w-full max-w-md">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">{t("forgotTitle")}</h1>
-        <p className="text-sm text-white/80">{t("forgotSubtitle")}</p>
-      </AuthCardHeader>
-      <CardContent>
-        <ForgotPasswordForm />
-      </CardContent>
-    </Card>
+    <AuthCard title={t("forgotTitle")} subtitle={t("forgotSubtitle")}>
+      <ForgotPasswordForm />
+    </AuthCard>
   );
 }
