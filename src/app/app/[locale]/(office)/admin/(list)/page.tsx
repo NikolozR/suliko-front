@@ -11,8 +11,6 @@ import {
   listTenants,
 } from "@office/features/platform/api";
 import { DeletionRequestsCard } from "@office/features/platform/components/deletion-requests-card";
-import { RevokeSuperuserButton } from "@office/features/platform/components/revoke-superuser-button";
-import { SuperuserGrantForm } from "@office/features/platform/components/superuser-grant-form";
 import { TenantStatusBadge } from "@office/features/platform/components/tenant-status-badge";
 import { Link } from "@office/i18n/navigation";
 import { requireAdmin } from "@office/shared/auth/guards";
@@ -226,7 +224,6 @@ export default async function PlatformPage({
                     <TableHead>{t("superusers.col.person")}</TableHead>
                     <TableHead className="w-44">{t("superusers.col.signIn")}</TableHead>
                     <TableHead className="w-40">{t("superusers.col.lastSeen")}</TableHead>
-                    <TableHead className="w-36" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -256,29 +253,12 @@ export default async function PlatformPage({
                           ? formatDateTime(superuser.last_login_at, session.timezone)
                           : t("superusers.never")}
                       </TableCell>
-                      <TableCell data-full className="text-right">
-                        {/* The API refuses removing yourself; not offering it
-                            is clearer than explaining the refusal. */}
-                        {superuser.id === session.userId ? (
-                          <span className="text-muted-foreground text-xs">
-                            {t("superusers.you")}
-                          </span>
-                        ) : (
-                          <RevokeSuperuserButton
-                            userId={superuser.id}
-                            name={superuser.full_name || superuser.login}
-                          />
-                        )}
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
           )}
-          <div className="border-border border-t p-4">
-            <SuperuserGrantForm />
-          </div>
         </CardContent>
       </Card>
     </>

@@ -61,7 +61,25 @@ export function can(tier: Tier, feature: Feature): boolean {
 }
 
 /**
- * The tier of an account, from what the Office API reports as its plan.
+ * The tier as the API spells it (payg, starter20, starter50, freelancer,
+ * bureau) to this file's: "payg" is the Free rung. Null for a name that is not
+ * a tier, or none at all.
+ */
+export function tierFromApi(value: string | null | undefined): Tier | null {
+  const name = value?.trim().toLowerCase();
+  if (name === "payg") return "free";
+  return TIERS.includes(name as Tier) ? (name as Tier) : null;
+}
+
+/** The API's spelling of a tier (see tierFromApi). */
+export function tierToApi(tier: Tier): string {
+  return tier === "free" ? "payg" : tier;
+}
+
+/**
+ * The tier of an account, from what the Office API reports as its plan. Only a
+ * fallback for when suliko.ge's own record of the tier is not at hand: it
+ * cannot tell Starter 20 or 50 from Free.
  * Translator subscriptions (Starter 20 / 50) will come from the Suliko
  * account's own record; until they exist everyone without an Office plan is
  * "free".
