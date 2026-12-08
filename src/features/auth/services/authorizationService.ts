@@ -101,6 +101,9 @@ export async function login({
       if (response.status === 400 || response.status === 401) {
         // Update error message to be more generic (works for both phone and email)
         throw new Error("არასწორი მონაცემები ან პაროლი");
+      } else if (response.status === 429) {
+        // Five wrong passwords close the account for 15 minutes (API lockout).
+        throw new Error("ძალიან ბევრი მცდელობა. სცადეთ ცოტა ხანში (დაახლოებით 15 წუთში)");
       } else if (response.status === 404) {
         throw new Error("მომხმარებელი ვერ მოიძებნა. გთხოვთ ჯერ გაიაროთ რეგისტრაცია");
       } else if (response.status === 422) {
