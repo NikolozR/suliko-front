@@ -160,7 +160,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
 
   const visibleNavItems = NAV_ITEMS.filter(item => {
     // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-    if (office && item.href === '/assignments') {
+    if (office && office.some((entry) => !entry.locked) && item.href === '/assignments') {
       return false;
     }
     if (item.signedOutOnly) {
@@ -177,7 +177,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
   // On a phone the drawer is drawn full (never folded) while it is open.
   const effectiveIsCollapsed = !isClient ? false : isMobile ? !mobileOpen : storeIsCollapsed;
 
-  const officeHref = `${OFFICE_URL}/${officeLocale(locale)}/dashboard`;
+  const officeHref = officeModuleHref(locale, "billing");
 
 
   // const renderOverlay = () => {
@@ -213,11 +213,6 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
           }`}
       >
         <nav className="custom_scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-0.5">
-          {office && !effectiveIsCollapsed && (
-            <h2 className="px-3 pb-2 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
-              {WORKSPACE_SECTIONS.translate[workspaceLocale(locale)]}
-            </h2>
-          )}
           {visibleNavItems.map(({ label, href, icon: Icon, disabled }) => (
             disabled ? (
               <span
@@ -368,12 +363,12 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
             {userProfile && <SidebarBalanceCard profile={userProfile} collapsed={effectiveIsCollapsed} />}
             {!office && <a
               href={officeHref}
-              title={effectiveIsCollapsed ? t("office") : undefined}
-              aria-label={effectiveIsCollapsed ? t("office") : undefined}
+              title={effectiveIsCollapsed ? t("plans") : undefined}
+              aria-label={effectiveIsCollapsed ? t("plans") : undefined}
               className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
             >
-              <Briefcase className="size-4 shrink-0" aria-hidden />
-              {!effectiveIsCollapsed && <span className="truncate">{t("office")}</span>}
+              <Lock className="size-4 shrink-0" aria-hidden />
+              {!effectiveIsCollapsed && <span className="truncate">{t("plans")}</span>}
             </a>}
           </div>
         )}

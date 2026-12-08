@@ -123,3 +123,29 @@ export async function officeContext(locale: string): Promise<OfficeContext | nul
     return null;
   }
 }
+
+/** The modules a free account is shown locked: a taste of each step up, not the whole list. */
+const TEASERS = ["translations", "clients", "finances", "translators", "reports"] as const;
+
+/**
+ * For a signed-in person with no Office session (a Free account): the
+ * modules above their tier, all locked, so the one sidebar still shows what
+ * the Freelancer and Bureau plans add. Clicking one opens Billing.
+ */
+export async function lockedNav(locale: string): Promise<OfficeNavEntry[]> {
+  try {
+    const all = (await import(`../../office/messages/${officeLocaleOf(locale)}.json`)).default as Record<string, unknown>;
+    const nav = (all.nav ?? {}) as Record<string, string>;
+    const [main] = NAVIGATION;
+    return main.items
+      .filter((item) => (TEASERS as readonly string[]).includes(item.href) && isGatedFeature(item.href))
+      .map((item) => ({
+        href: item.href,
+        label: nav[item.labelKey] ?? item.href,
+        locked: true,
+        requires: isGatedFeature(item.href) ? minTierFor(item.href) : undefined,
+      }));
+  } catch {
+    return [];
+  }
+}
