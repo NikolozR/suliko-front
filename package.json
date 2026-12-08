@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "check:auth-errors": "node scripts/check-auth-errors.mjs",
     "vercel-build": "next build",
     "test:unit": "node --test src/features/editor/*.test.mjs src/features/translation/utils/*.test.mjs src/features/chatHistory/utils/*.test.mjs src/shared/components/pdf/*.test.mjs",
     "test:e2e": "playwright test",
