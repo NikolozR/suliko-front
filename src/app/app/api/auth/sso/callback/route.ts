@@ -20,7 +20,6 @@ import {
   sameState,
   appUrl,
   ssoCallbackUrl,
-  ssoEnabled,
   takeAttempt,
 } from "@office/shared/auth/sso";
 import { api, ApiError } from "@office/shared/lib/api";
@@ -48,7 +47,6 @@ export async function GET(request: Request): Promise<Response> {
     return response;
   };
 
-  if (!ssoEnabled()) return back("failed");
   // No attempt: the cookie expired (a long detour on suliko.ge), or this
   // browser never started one — a link from somewhere else. Either way the
   // code is not this browser's to spend.
