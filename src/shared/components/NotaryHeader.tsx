@@ -144,7 +144,7 @@ export default function NotaryHeader() {
         <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20">
 
           {/* Logo */}
-          <Link href="/translate" className="flex items-center space-x-2 relative z-50">
+          <Link href="/" className="flex items-center space-x-2 relative z-50">
             <Image
               src={
                 resolvedTheme === "dark"
@@ -182,7 +182,7 @@ export default function NotaryHeader() {
             <LanguageSwitcher />
             <ThemeToggle />
             {/* SULIKO back button */}
-            <Link href="/translate">
+            <Link href="/">
               <button
                 type="button"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-semibold border border-suliko-default-color text-accent-text hover:bg-suliko-default-color hover:text-white transition-colors duration-200"
@@ -259,7 +259,7 @@ export default function NotaryHeader() {
                     <ThemeToggle />
                   </div>
                   <Link
-                    href="/translate"
+                    href="/"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="block w-full"
                   >

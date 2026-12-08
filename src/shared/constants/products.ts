@@ -1,13 +1,8 @@
 /**
- * Suliko is two products under one domain:
- *
- *  - Suliko Office (`/office`): the translation management system for bureaus.
- *    The app itself lives at office.suliko.ge; this site hosts its landing page.
- *  - Suliko Translate (`/translate`): document translation for everyone else,
- *    the editor, the notary service and the blog.
- *
- * The bare site address belongs to neither. In the locales with a landing page it
- * shows that page, in front of both; elsewhere it sends visitors on to HOME_PRODUCT.
+ * Suliko is one product. suliko.ge (Georgian) and suliko.ai (English) serve the
+ * same landing page at their bare address; only the default language differs.
+ * /office and /translate are old addresses and redirect to it (next.config.ts).
+ * What a person can use is decided by their tier (src/shared/entitlements.ts).
  */
 export const PRODUCTS = ["office", "translate"] as const;
 export type Product = (typeof PRODUCTS)[number];
@@ -20,6 +15,3 @@ const LANDING_LOCALES: readonly string[] = ["ka", "en"];
 export function hasLandingPage(locale: string): boolean {
   return LANDING_LOCALES.includes(locale);
 }
-
-/** Where the bare address of a locale without a landing page sends a visitor. */
-export const HOME_PRODUCT: Product = "office";
