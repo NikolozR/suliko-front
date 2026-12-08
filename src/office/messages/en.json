@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Suliko",
-    "shortName": "Suliko Office",
+    "shortName": "Suliko",
     "tagline": "Translation Management"
   },
   "nav": {
@@ -76,7 +76,7 @@
       "newClient": "New client"
     },
     "skipToContent": "Skip to content",
-    "home": "Suliko Office, dashboard",
+    "home": "Suliko, dashboard",
     "unread": "{count, plural, one {# unread} other {# unread}}",
     "quickNavigation": "Quick navigation",
     "newOrder": "New order",
@@ -991,7 +991,7 @@
     "invoiceTemplate": {
       "title": "Your own invoice",
       "intro": "Upload one of your real invoices as a Word file (.docx) and write '{{placeholders}}' where the order's details go, for example '{{client}}' and '{{total}}'. Office fills them in and returns Word. Your logo, stamp and layout stay as you drew them; leave them out of the file if you do not use them.",
-      "none": "No file uploaded: invoices use the standard Suliko Office layout.",
+      "none": "No file uploaded: invoices use the standard Suliko layout.",
       "file": "Word file",
       "chooseFile": "Choose a Word file (.docx).",
       "upload": "Upload",
@@ -1938,7 +1938,7 @@
       "errors": {
         "insufficientBalance": "Not enough pages on your suliko.ge balance: this document needs {pages}, you have {balance}.",
         "insufficientBalancePlain": "There are not enough pages on your suliko.ge balance for this document.",
-        "accountRequired": "Suliko Translate uses your suliko.ge account. Sign in to Suliko Office through suliko.ge to use it.",
+        "accountRequired": "Suliko Translate uses your suliko.ge account. Sign in to Suliko through suliko.ge to use it.",
         "languageNotAvailable": "Suliko Translate does not offer this document's target language yet.",
         "unsupportedFile": "Suliko Translate cannot read this kind of file. Try a PDF or an image.",
         "tooLarge": "This file is too large for Suliko Translate (the limit is 20 MB).",
@@ -2742,14 +2742,14 @@
     "free": "Free",
     "usageNote": "Orders are counted from the 1st of the month; cancelled and imported ones are not. When the package is used up, new orders are blocked until you move to a bigger one.",
     "pricingTitle": "Packages",
-    "pricingBody": "Suliko Office is priced by the number of orders you create in a month.",
+    "pricingBody": "Suliko's Freelancer and Bureau plans are priced by the number of orders you create in a month.",
     "upTo": "Up to {count} orders per month",
     "perMonth": "{price} per month",
     "yourPackage": "your package",
     "contactUs": "Contact us",
     "onlySuliko": "You can move up here at any time. To go down, or to a package with no listed price, write to us.",
     "contactButton": "Ask for an offer",
-    "emailSubject": "Suliko Office pricing",
+    "emailSubject": "Suliko pricing",
     "invoicesTitle": "Invoices",
     "invoicesBody": "One for each month: the monthly fee of your package.",
     "noInvoices": "No invoices yet. The first one is sent after the first full month.",
