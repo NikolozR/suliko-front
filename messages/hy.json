@@ -218,7 +218,7 @@
     "link": "Վճարումների պատմություն"
   },
   "Sidebar": {
-    "officeShort": "Գրասենյակ",
+    "officeShort": "Աշխատանքային տարածք",
     "translate": "Թարգմանություն",
     "products": "Suliko-ի արտադրանքները",
     "topUp": "Համալրել",
@@ -239,7 +239,7 @@
     "pages": "Էջեր",
     "completeEmail": "Ավելացրեք ձեր էլ. փոստը",
     "passport": "Անձնագիր",
-    "office": "Suliko",
+    "office": "Աշխատանքային տարածք",
     "plans": "Փաթեթներ",
     "locked": "Ներառված է ավելի բարձր փաթեթում",
     "orders": "Պատվերներ",
@@ -787,10 +787,10 @@
     "deleteAccountFailed": "Հաշիվը ջնջել չհաջողվեց։ Փորձեք կրկին։",
     "profileNotFound": "Պրոֆիլը չի գտնվել",
     "profileNotFoundBody": "Հաշվի տվյալները չեն գտնվել։",
-    "billingPackageTitle": "Office-ի փաթեթ",
+    "billingPackageTitle": "Փաթեթ",
     "billingPagesTitle": "Թարգմանության էջեր",
-    "billingPagesHint": "Ձեր սեփական էջերի մնացորդը Suliko Translate-ի համար՝ համալրումներ, վճարումներ և պահված քարտեր։",
-    "billingOfficeLink": "Office-ի փաթեթ և կազմակերպության վճարումներ. բացել"
+    "billingPagesHint": "Ձեր սեփական էջերի մնացորդը Suliko-ի համար՝ համալրումներ, վճարումներ և պահված քարտեր։",
+    "billingOfficeLink": "Փաթեթ և կազմակերպության վճարումներ. բացել"
   },
   "LanguageSwitcher": {
     "english": "English",
@@ -2215,11 +2215,11 @@
     "previewLoading": "Ֆայլը բացվում է…",
     "previewFailed": "Այս ֆայլը այստեղ բացել չհաջողվեց։ Դեռ կարող եք այն ներբեռնել։",
     "viewLabel": "Որ պատվերները",
-    "viewOffice": "Իմ գրասենյակը",
+    "viewOffice": "Իմ աշխատանքային տարածքը",
     "viewBureaus": "Բյուրոներից"
   },
   "TranslateMeta": {
-    "title": "Suliko Translate. թարգմանեք փաստաթղթերը րոպեների ընթացքում, առաջին 10 էջն անվճար է",
+    "title": "Suliko. թարգմանեք փաստաթղթերը րոպեների ընթացքում, առաջին 10 էջն անվճար է",
     "description": "Թարգմանեք պայմանագրեր, վկայականներ և գործարար փաստաթղթեր 50+ լեզվով րոպեների ընթացքում։ Դասավորությունը մնում է նույնը, և բնօրինակը գտնվում է թարգմանության կողքին։ Ստեղծված է վրացերենի համար։ Ձեր առաջին 10 էջն անվճար է։"
   },
   "A11y": {
@@ -2252,11 +2252,11 @@
     "toggleTheme": "Փոխել թեման"
   },
   "Notifications": {
-    "officeLink": "Office-ի ծանուցումներ",
+    "officeLink": "Ծանուցումներ",
     "officeUnread": "{count} նոր",
     "seeAll": "Բոլորը Translate-ում",
     "sourceLabel": "Որ ծանուցումները",
-    "sourceOffice": "Office",
+    "sourceOffice": "Աշխատանքային տարածք",
     "sourceTranslate": "Translate",
     "justNow": "հենց նոր",
     "minutesAgo": "{count, plural, one {# րոպե առաջ} other {# րոպե առաջ}}",

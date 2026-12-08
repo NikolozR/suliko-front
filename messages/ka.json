@@ -218,7 +218,7 @@
     "link": "გადახდების ისტორია"
   },
   "Sidebar": {
-    "officeShort": "ოფისი",
+    "officeShort": "სამუშაო სივრცე",
     "translate": "თარგმანი",
     "products": "Suliko-ს პროდუქტები",
     "topUp": "შევსება",
@@ -239,7 +239,7 @@
     "pages": "გვერდი",
     "completeEmail": "დაარედაქტირეთ ელფოსტა",
     "passport": "პასპორტი",
-    "office": "Suliko",
+    "office": "სამუშაო სივრცე",
     "plans": "პაკეტები",
     "locked": "შედის უფრო მაღალ პაკეტში",
     "orders": "შეკვეთები",
@@ -787,10 +787,10 @@
     "deleteAccountFailed": "ანგარიშის წაშლა ვერ მოხერხდა",
     "profileNotFound": "პროფილი ვერ მოიძებნა",
     "profileNotFoundBody": "მომხმარებლის ინფორმაცია ვერ მოიძებნა",
-    "billingPackageTitle": "Office-ის პაკეტი",
+    "billingPackageTitle": "პაკეტი",
     "billingPagesTitle": "თარგმნის გვერდები",
-    "billingPagesHint": "თქვენი გვერდების ბალანსი Suliko Translate-ისთვის: შევსება, გადახდები და შენახული ბარათები.",
-    "billingOfficeLink": "Office-ის პაკეტი და ორგანიზაციის ბილინგი: გახსნა"
+    "billingPagesHint": "თქვენი გვერდების ბალანსი Suliko-ისთვის: შევსება, გადახდები და შენახული ბარათები.",
+    "billingOfficeLink": "პაკეტი და ორგანიზაციის ბილინგი: გახსნა"
   },
   "LanguageSwitcher": {
     "english": "English",
@@ -2215,11 +2215,11 @@
     "previewLoading": "ფაილი იხსნება…",
     "previewFailed": "ფაილის აქ გახსნა ვერ მოხერხდა. მისი ჩამოტვირთვა მაინც შეგიძლიათ.",
     "viewLabel": "რომელი შეკვეთები",
-    "viewOffice": "ჩემი ოფისი",
+    "viewOffice": "ჩემი სივრცე",
     "viewBureaus": "ბიუროებიდან"
   },
   "TranslateMeta": {
-    "title": "Suliko Translate: დოკუმენტის თარგმნა წუთებში, პირველი 10 გვერდი უფასოა",
+    "title": "Suliko: დოკუმენტის თარგმნა წუთებში, პირველი 10 გვერდი უფასოა",
     "description": "თარგმნე ხელშეკრულებები, ცნობები და ბიზნეს დოკუმენტები 50+ ენაზე რამდენიმე წუთში. განლაგება უცვლელი რჩება, ორიგინალი კი თარგმანის გვერდითაა. ქართულზე მორგებული. პირველი 10 გვერდი უფასოა."
   },
   "A11y": {
@@ -2252,11 +2252,11 @@
     "toggleTheme": "თემის შეცვლა"
   },
   "Notifications": {
-    "officeLink": "Office-ის შეტყობინებები",
+    "officeLink": "შეტყობინებები",
     "officeUnread": "ახალი: {count}",
     "seeAll": "ყველა თარგმნის შეტყობინება",
     "sourceLabel": "რომელი შეტყობინებები",
-    "sourceOffice": "Office",
+    "sourceOffice": "სამუშაო სივრცე",
     "sourceTranslate": "თარგმნა",
     "justNow": "ახლახან",
     "minutesAgo": "{count} წუთის წინ",

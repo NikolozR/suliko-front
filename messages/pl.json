@@ -218,7 +218,7 @@
     "link": "Historia płatności"
   },
   "Sidebar": {
-    "officeShort": "Office",
+    "officeShort": "Przestrzeń robocza",
     "translate": "Tłumaczenia",
     "products": "Produkty Suliko",
     "topUp": "Doładuj",
@@ -239,7 +239,7 @@
     "pages": "stron",
     "completeEmail": "Uzupełnij e-mail",
     "passport": "Paszport",
-    "office": "Suliko",
+    "office": "Przestrzeń robocza",
     "plans": "Plany",
     "locked": "W wyższym planie",
     "orders": "Zamówienia",
@@ -787,10 +787,10 @@
     "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
     "profileNotFound": "Nie znaleziono profilu",
     "profileNotFoundBody": "Nie znaleziono informacji o koncie.",
-    "billingPackageTitle": "Pakiet Office",
+    "billingPackageTitle": "Plan",
     "billingPagesTitle": "Strony tłumaczeń",
-    "billingPagesHint": "Twoje saldo stron w Suliko Translate: doładowania, płatności i zapisane karty.",
-    "billingOfficeLink": "Pakiet Office i rozliczenia organizacji: otwórz"
+    "billingPagesHint": "Twoje saldo stron w Suliko: doładowania, płatności i zapisane karty.",
+    "billingOfficeLink": "Plan i rozliczenia organizacji: otwórz"
   },
   "LanguageSwitcher": {
     "english": "English",
@@ -2215,11 +2215,11 @@
     "previewLoading": "Otwieranie pliku…",
     "previewFailed": "Nie udało się otworzyć pliku tutaj. Nadal możesz go pobrać.",
     "viewLabel": "Które zamówienia",
-    "viewOffice": "Moje biuro",
+    "viewOffice": "Moja przestrzeń",
     "viewBureaus": "Od biur"
   },
   "TranslateMeta": {
-    "title": "Suliko Translate: tłumaczenie dokumentów w kilka minut, pierwsze 10 stron za darmo",
+    "title": "Suliko: tłumaczenie dokumentów w kilka minut, pierwsze 10 stron za darmo",
     "description": "Tłumacz umowy, zaświadczenia i dokumenty firmowe na ponad 50 języków w kilka minut. Układ dokumentu zostaje bez zmian, a oryginał leży obok tłumaczenia. Dopracowane pod język gruziński. Pierwsze 10 stron jest za darmo."
   },
   "A11y": {
@@ -2252,11 +2252,11 @@
     "toggleTheme": "Zmień motyw"
   },
   "Notifications": {
-    "officeLink": "Powiadomienia Office",
+    "officeLink": "Powiadomienia",
     "officeUnread": "nowe: {count}",
     "seeAll": "Wszystkie z Tłumaczeń",
     "sourceLabel": "Które powiadomienia",
-    "sourceOffice": "Office",
+    "sourceOffice": "Przestrzeń robocza",
     "sourceTranslate": "Tłumaczenia",
     "justNow": "przed chwilą",
     "minutesAgo": "{count, plural, one {# minutę temu} few {# minuty temu} many {# minut temu} other {# minuty temu}}",

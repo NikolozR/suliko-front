@@ -26,7 +26,7 @@
     "mainNavigation": "მთავარი ნავიგაცია",
     "assignedOrders": "ბიუროების შეკვეთები",
     "assignedOrdersHint": "დოკუმენტები, რომლებიც ბიუროებმა თქვენ, როგორც თარჯიმანს, სათარგმნად მოგცეს. იხსნება suliko.ge-ზე.",
-    "translate": "Suliko Translate",
+    "translate": "Suliko",
     "billing": "გადახდები"
   },
   "shell": {
@@ -641,7 +641,7 @@
       "other": "სხვა"
     },
     "source": {
-      "office": "ოფისი",
+      "office": "სამუშაო სივრცე",
       "website": "ვებგვერდი",
       "api": "პარტნიორის API",
       "phone": "ტელეფონი"
@@ -1218,8 +1218,12 @@
           "summary": "კლიენტის გადახდის ბმულები, სტატუსის შემოწმება და თანხის დაბრუნება.",
           "enables": "შეკვეთაზე გადახდის ბმულის შექმნა და შედეგის ჩაწერა.",
           "fields": {
-            "client_id": { "label": "კლიენტის ID" },
-            "client_secret": { "label": "კლიენტის საიდუმლო გასაღები" },
+            "client_id": {
+              "label": "კლიენტის ID"
+            },
+            "client_secret": {
+              "label": "კლიენტის საიდუმლო გასაღები"
+            },
             "callback_url": {
               "label": "Callback მისამართი",
               "help": "მისამართი, რომელზეც ბანკი გადახდის შედეგს აგზავნის. უნდა იყოს საჯარო; ხელმოწერით მოწმდება."
@@ -1231,14 +1235,22 @@
           "summary": "გადარიცხვები თარჯიმნებსა და ნოტარიუსებზე.",
           "enables": "თარჯიმნის ან ნოტარიუსის ანაზღაურება პირდაპირ ანაზღაურების გვერდიდან.",
           "fields": {
-            "client_id": { "label": "კლიენტის ID" },
-            "client_secret": { "label": "კლიენტის საიდუმლო გასაღები" },
+            "client_id": {
+              "label": "კლიენტის ID"
+            },
+            "client_secret": {
+              "label": "კლიენტის საიდუმლო გასაღები"
+            },
             "source_iban": {
               "label": "გადამხდელის IBAN",
               "help": "ანგარიში, საიდანაც ხდება გადახდა."
             },
-            "payer_inn": { "label": "გადამხდელის საიდენტიფიკაციო კოდი" },
-            "payer_name": { "label": "გადამხდელის დასახელება" }
+            "payer_inn": {
+              "label": "გადამხდელის საიდენტიფიკაციო კოდი"
+            },
+            "payer_name": {
+              "label": "გადამხდელის დასახელება"
+            }
           }
         }
       }
@@ -1953,28 +1965,28 @@
       }
     },
     "translate": {
-      "button": "Suliko Translate",
-      "hint": "ამ ფაილის თარგმნა Suliko Translate-ით. გვერდები ჩამოიჭრება თქვენი suliko.ge-ს ბალანსიდან.",
-      "starting": "იგზავნება Suliko Translate-ში…",
+      "button": "Suliko",
+      "hint": "ამ ფაილის თარგმნა Suliko-ით. გვერდები ჩამოიჭრება თქვენი suliko.ge-ს ბალანსიდან.",
+      "starting": "იგზავნება Suliko-ში…",
       "running": "ითარგმნება… {progress}%",
       "started": "თარგმნა დაიწყო: {pages} გვერდი.",
       "startedWithBalance": "თარგმნა დაიწყო: {pages} გვერდი. ბალანსზე დარჩა {balance}.",
       "done": "თარგმანი მზად არის.",
       "failed": "თარგმნა ვერ დასრულდა. გვერდები არ ჩამოჭრილა.",
-      "bySuliko": "Suliko Translate",
+      "bySuliko": "Suliko",
       "byClaude": "Claude-ით თარგმნა",
       "open": "{name}: გახსნა ორიგინალის გვერდით",
       "topUp": "გვერდების შეძენა suliko.ge-ზე",
       "errors": {
         "insufficientBalance": "suliko.ge-ს ბალანსზე გვერდები არ გყოფნით: ამ დოკუმენტს სჭირდება {pages}, თქვენ გაქვთ {balance}.",
         "insufficientBalancePlain": "ამ დოკუმენტისთვის suliko.ge-ს ბალანსზე გვერდები არ გყოფნით.",
-        "accountRequired": "Suliko Translate თქვენს suliko.ge-ს ანგარიშს იყენებს. მის გამოსაყენებლად Suliko-ში შედით suliko.ge-ს გავლით.",
-        "languageNotAvailable": "Suliko Translate ამ დოკუმენტის სამიზნე ენას ჯერ არ უჭერს მხარს.",
-        "unsupportedFile": "Suliko Translate ამ ტიპის ფაილს ვერ კითხულობს. სცადეთ PDF ან სურათი.",
-        "tooLarge": "ეს ფაილი Suliko Translate-ისთვის ზედმეტად დიდია (ლიმიტი 20 MB).",
+        "accountRequired": "Suliko თქვენს suliko.ge-ს ანგარიშს იყენებს. მის გამოსაყენებლად Suliko-ში შედით suliko.ge-ს გავლით.",
+        "languageNotAvailable": "Suliko ამ დოკუმენტის სამიზნე ენას ჯერ არ უჭერს მხარს.",
+        "unsupportedFile": "Suliko ამ ტიპის ფაილს ვერ კითხულობს. სცადეთ PDF ან სურათი.",
+        "tooLarge": "ეს ფაილი Suliko-ისთვის ზედმეტად დიდია (ლიმიტი 20 MB).",
         "gone": "ეს ფაილი აღარ არსებობს. განაახლეთ სია.",
         "noAccess": "ამ ფაილის თარგმნის უფლება არ გაქვთ.",
-        "unavailable": "Suliko Translate ახლა მიუწვდომელია. სცადეთ ცოტა ხანში."
+        "unavailable": "Suliko ახლა მიუწვდომელია. სცადეთ ცოტა ხანში."
       }
     },
     "workspace": {
@@ -2534,7 +2546,7 @@
         "lastSeen": "ბოლოს იყო"
       },
       "signInSuliko": "suliko.ge-ის ანგარიში",
-      "signInOffice": "ოფისის პაროლი",
+      "signInOffice": "სივრცის პაროლი",
       "disabled": "გამორთული",
       "never": "არასოდეს",
       "you": "ეს თქვენ ხართ",
@@ -2551,7 +2563,7 @@
         "invalid": "ეს არც ელფოსტაა და არც ტელეფონის ნომერი.",
         "conflict": "ვერ დაემატა."
       },
-      "passwordMoved": "ამ ანგარიშს ოფისის საკუთარი პაროლი ჰქონდა. ახლა suliko.ge-ის პაროლით შედის; ძველი აღარ მუშაობს.",
+      "passwordMoved": "ამ ანგარიშს სივრცის საკუთარი პაროლი ჰქონდა. ახლა suliko.ge-ის პაროლით შედის; ძველი აღარ მუშაობს.",
       "remove": "წვდომის მოხსნა",
       "removeConfirm": "მოვხსნათ {name} სუპერადმინებიდან? პლატფორმიდან მაშინვე გამოვა. მისი ანგარიში და სხვა ორგანიზაციები უცვლელი რჩება."
     },
@@ -2571,14 +2583,14 @@
       "filed": "მოთხოვნის დრო: {when}",
       "purgeOn": "მონაცემები წაიშლება: {when}",
       "findingsTitle": "დადასტურებამდე გადაამოწმეთ",
-      "noFindings": "Office-მა ვალდებულებად ჩასათვლელი არაფერი იპოვა.",
+      "noFindings": "Suliko-მ ვალდებულებად ჩასათვლელი არაფერი იპოვა.",
       "finding": {
         "only_owner": "{organisation}: ერთადერთი მფლობელია, ორგანიზაციას კი სხვებიც იყენებენ. ჯერ სხვა ადამიანი გახადეთ მფლობელად.",
         "open_orders": "{organisation}: გახსნილია {count} შეკვეთა",
         "unpaid_orders": "{organisation}: სრულად გადაუხდელია {count} შეკვეთა, გადასახდელია {amount}",
         "payouts_owed": "{organisation}: თარჯიმნის ანაზღაურება გადასახდელია {amount}"
       },
-      "sulikoBalance": "Office-ს suliko.ge-ზე არსებული ბალანსი არ უჩანს. შეამოწმეთ იქ.",
+      "sulikoBalance": "Suliko-ს suliko.ge-ზე არსებული ბალანსი არ უჩანს. შეამოწმეთ იქ.",
       "noteShown": "შენიშვნა: {note}",
       "recent": "ბოლოს განხილული",
       "approve": "დადასტურება",
@@ -2715,7 +2727,7 @@
       },
       "order-translate-send": {
         "title": "ფაილების თარგმნა და გაგზავნა",
-        "body": "ფაილი შეგიძლიათ თარგმნოთ Suliko Translate-ით ან ელფოსტით გაუგზავნოთ თარჯიმანს."
+        "body": "ფაილი შეგიძლიათ თარგმნოთ Suliko-ით ან ელფოსტით გაუგზავნოთ თარჯიმანს."
       },
       "users-invite": {
         "title": "მოიწვიეთ გუნდი",

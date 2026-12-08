@@ -218,7 +218,7 @@
     "link": "Payment history"
   },
   "Sidebar": {
-    "officeShort": "Office",
+    "officeShort": "Workspace",
     "translate": "Translate",
     "products": "Suliko products",
     "topUp": "Top up",
@@ -239,7 +239,7 @@
     "pages": "Pages",
     "completeEmail": "Add your email",
     "passport": "Passport",
-    "office": "Suliko",
+    "office": "Workspace",
     "plans": "Plans",
     "locked": "Included in a higher plan",
     "orders": "Orders",
@@ -787,10 +787,10 @@
     "deleteAccountFailed": "Unable to delete the account. Try again.",
     "profileNotFound": "Profile not found",
     "profileNotFoundBody": "Account information not found.",
-    "billingPackageTitle": "Office package",
+    "billingPackageTitle": "Plan",
     "billingPagesTitle": "Translation pages",
-    "billingPagesHint": "Your own balance of pages for Suliko Translate: top-ups, payments and saved cards.",
-    "billingOfficeLink": "Office package and organisation billing: open"
+    "billingPagesHint": "Your own balance of pages for Suliko: top-ups, payments and saved cards.",
+    "billingOfficeLink": "Plan and organisation billing: open"
   },
   "LanguageSwitcher": {
     "english": "English",
@@ -2215,11 +2215,11 @@
     "previewLoading": "Opening the file…",
     "previewFailed": "Could not open this file here. You can still download it.",
     "viewLabel": "Which orders",
-    "viewOffice": "My office",
+    "viewOffice": "My workspace",
     "viewBureaus": "From bureaus"
   },
   "TranslateMeta": {
-    "title": "Suliko Translate: Translate Documents in Minutes, First 10 Pages Free",
+    "title": "Suliko: Translate Documents in Minutes, First 10 Pages Free",
     "description": "Translate contracts, certificates and business documents into 50+ languages in minutes. The layout stays as it was and the original sits beside the translation. Built for Georgian. Your first 10 pages are free."
   },
   "A11y": {
@@ -2252,11 +2252,11 @@
     "toggleTheme": "Switch theme"
   },
   "Notifications": {
-    "officeLink": "Office notifications",
+    "officeLink": "Notifications",
     "officeUnread": "{count} new",
     "seeAll": "All in Translate",
     "sourceLabel": "Which notifications",
-    "sourceOffice": "Office",
+    "sourceOffice": "Workspace",
     "sourceTranslate": "Translate",
     "justNow": "just now",
     "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",

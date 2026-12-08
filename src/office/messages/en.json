@@ -26,7 +26,7 @@
     "mainNavigation": "Main navigation",
     "assignedOrders": "Orders from bureaus",
     "assignedOrdersHint": "Documents that bureaus assigned to you as a translator. Opens on suliko.ge.",
-    "translate": "Suliko Translate",
+    "translate": "Suliko",
     "billing": "Billing"
   },
   "shell": {
@@ -641,7 +641,7 @@
       "other": "Other"
     },
     "source": {
-      "office": "Office",
+      "office": "Workspace",
       "website": "Website",
       "api": "Partner API",
       "phone": "Phone"
@@ -1923,28 +1923,28 @@
       }
     },
     "translate": {
-      "button": "Suliko Translate",
-      "hint": "Translate this file with Suliko Translate. The pages are taken from your suliko.ge balance.",
-      "starting": "Sending to Suliko Translate…",
+      "button": "Suliko",
+      "hint": "Translate this file with Suliko. The pages are taken from your suliko.ge balance.",
+      "starting": "Sending to Suliko…",
       "running": "Translating… {progress}%",
       "started": "Translation started: {pages, plural, one {# page} other {# pages}}.",
       "startedWithBalance": "Translation started: {pages, plural, one {# page} other {# pages}}. {balance} left on your balance.",
       "done": "The translation is ready.",
       "failed": "The translation did not finish. No pages were charged.",
-      "bySuliko": "Suliko Translate",
+      "bySuliko": "Suliko",
       "byClaude": "Claude Translate",
       "open": "Open {name} beside the original",
       "topUp": "Buy pages on suliko.ge",
       "errors": {
         "insufficientBalance": "Not enough pages on your suliko.ge balance: this document needs {pages}, you have {balance}.",
         "insufficientBalancePlain": "There are not enough pages on your suliko.ge balance for this document.",
-        "accountRequired": "Suliko Translate uses your suliko.ge account. Sign in to Suliko through suliko.ge to use it.",
-        "languageNotAvailable": "Suliko Translate does not offer this document's target language yet.",
-        "unsupportedFile": "Suliko Translate cannot read this kind of file. Try a PDF or an image.",
-        "tooLarge": "This file is too large for Suliko Translate (the limit is 20 MB).",
+        "accountRequired": "Suliko uses your suliko.ge account. Sign in to Suliko through suliko.ge to use it.",
+        "languageNotAvailable": "Suliko does not offer this document's target language yet.",
+        "unsupportedFile": "Suliko cannot read this kind of file. Try a PDF or an image.",
+        "tooLarge": "This file is too large for Suliko (the limit is 20 MB).",
         "gone": "This file is no longer there. Refresh the list.",
         "noAccess": "You do not have access to translate this file.",
-        "unavailable": "Suliko Translate cannot be reached right now. Try again shortly."
+        "unavailable": "Suliko cannot be reached right now. Try again shortly."
       }
     },
     "workspace": {
@@ -2504,7 +2504,7 @@
         "lastSeen": "Last seen"
       },
       "signInSuliko": "suliko.ge account",
-      "signInOffice": "Office password",
+      "signInOffice": "Workspace password",
       "disabled": "Disabled",
       "never": "Never",
       "you": "This is you",
@@ -2521,7 +2521,7 @@
         "invalid": "Not an email address or a phone number.",
         "conflict": "Could not be added."
       },
-      "passwordMoved": "This account had its own Office password. It now signs in with its suliko.ge password; the old one no longer works.",
+      "passwordMoved": "This account had its own workspace password. It now signs in with its suliko.ge password; the old one no longer works.",
       "remove": "Remove access",
       "removeConfirm": "Remove {name} from the superadmins? They are signed out of the platform at once. Their account and their other organisations stay as they are."
     },
@@ -2541,14 +2541,14 @@
       "filed": "Asked {when}",
       "purgeOn": "Data is deleted on {when}",
       "findingsTitle": "Look at this before approving",
-      "noFindings": "Office found nothing that counts as an obligation.",
+      "noFindings": "Suliko found nothing that counts as an obligation.",
       "finding": {
         "only_owner": "{organisation}: the last owner, and others still use it. Make someone else an owner first.",
         "open_orders": "{organisation}: {count, plural, one {# order still open} other {# orders still open}}",
         "unpaid_orders": "{organisation}: {count, plural, one {# order} other {# orders}} not fully paid, {amount} owed",
         "payouts_owed": "{organisation}: still owes them {amount} as a translator"
       },
-      "sulikoBalance": "Office cannot see a balance on suliko.ge. Check it there yourself.",
+      "sulikoBalance": "Suliko cannot see a balance on suliko.ge. Check it there yourself.",
       "noteShown": "Note: {note}",
       "recent": "Recently decided",
       "approve": "Approve",
@@ -2685,7 +2685,7 @@
       },
       "order-translate-send": {
         "title": "Translate and send files",
-        "body": "Translate a file with Suliko Translate, or email files to your client. Translating uses pages from the balance of whoever presses the button."
+        "body": "Translate a file with Suliko, or email files to your client. Translating uses pages from the balance of whoever presses the button."
       },
       "users-invite": {
         "title": "Invite your team",

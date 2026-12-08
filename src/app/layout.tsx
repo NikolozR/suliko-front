@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    default: "Suliko Translate",
+    default: "Suliko",
     template: "%s | Suliko",
   },
   description:
