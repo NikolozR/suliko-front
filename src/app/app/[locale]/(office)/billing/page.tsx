@@ -28,6 +28,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { requireSession } from "@office/shared/auth/guards";
 import { PagesWallet } from "@/features/profile/components/PagesWallet";
 import { translateMessages } from "@/shared/i18n/translateMessages";
+import { TierComparison } from "@/shared/components/billing/TierComparison";
+import { tierFromOfficePlan } from "@/shared/entitlements";
 
 export const generateMetadata = pageTitle("billing");
 
@@ -84,6 +86,8 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
   return (
     <>
       <PageHeader {...sectionMark("billing")} title={tNav("billing")} description={t("subtitle")} />
+
+      <TierComparison locale={locale} current={tierFromOfficePlan(session.plan)} salesEmail={SALES_EMAIL} />
 
       {canSeePackage && (
         <section aria-labelledby="billing-package" className="mb-10">
