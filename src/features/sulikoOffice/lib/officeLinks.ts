@@ -50,7 +50,9 @@ export function officeLocale(locale: string): "en" | "ka" {
  * which sends anyone who is signed out through suliko.ge's sign-in.
  */
 export function officeSignInUrl(locale: string): string {
-  return `${OFFICE_URL}/${officeLocale(locale)}`;
+  // The one sign-in: signed in already, this is invisible; otherwise suliko.ge's
+  // normal form, then back to the dashboard.
+  return `/app/api/auth/sso/start?locale=${officeLocale(locale)}&next=${encodeURIComponent("/dashboard")}`;
 }
 
 /**

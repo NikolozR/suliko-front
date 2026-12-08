@@ -12,7 +12,6 @@ import {
   saveAttempt,
   SSO_COOKIE_PATH,
   ssoCallbackUrl,
-  ssoEnabled,
 } from "@office/shared/auth/sso";
 import { BASE_PATH } from "@office/shared/lib/base-path";
 
@@ -27,9 +26,6 @@ const RETRY_WINDOW_SECONDS = 120;
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const locale = localeOrDefault(url.searchParams.get("locale"));
-  if (!ssoEnabled()) {
-    return NextResponse.redirect(appUrl(`/${locale}/login`, url.origin));
-  }
 
   // The attempt is kept in a cookie on THIS host and checked on the callback's
   // host (APP_URL). Started anywhere else (the old app.suliko.ge address, www),

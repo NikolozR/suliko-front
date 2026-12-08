@@ -2388,20 +2388,20 @@
     "handedOn": "{count, plural, other {ორიგინალთან შედარებულია: # შესაძლო შეცდომა ქვემოთ თქვენს განხილვას საჭიროებს.}}"
   },
   "OfficeSso": {
-    "signInSubtitle": "შედით, რომ გააგრძელოთ Suliko Office-ში",
-    "redirecting": "Suliko Office იხსნება…",
+    "signInSubtitle": "შედით, რომ გააგრძელოთ Suliko-ში",
+    "redirecting": "Suliko იხსნება…",
     "invalidTitle": "შესვლის ბმული არ მუშაობს",
-    "invalidBody": "ხელახლა გახსენით Suliko Office და შედით იქიდან.",
-    "openOffice": "Suliko Office-ის გახსნა",
-    "errorTitle": "Suliko Office ვერ გაიხსნა",
+    "invalidBody": "დაბრუნდით Suliko-ში და ხელახლა შედით.",
+    "openOffice": "Suliko-ს გახსნა",
+    "errorTitle": "გვერდი ვერ გაიხსნა",
     "errorBody": "რაღაც შეცდომა მოხდა. სცადეთ ცოტა ხანში.",
     "retry": "ხელახლა ცდა",
     "signingOut": "მიმდინარეობს გამოსვლა…",
     "signOutTitle": "გამოხვიდეთ Suliko-დან?",
-    "signOutBody": "ამ მოწყობილობაზე გამოხვალთ Suliko-დან და Suliko Office-იდან.",
+    "signOutBody": "ამ მოწყობილობაზე გამოხვალთ Suliko-დან.",
     "signOut": "გამოსვლა",
     "stay": "დარჩენა",
-    "registerSubtitle": "Suliko Office-ით სარგებლობისთვის შექმენით Suliko-ს ანგარიში"
+    "registerSubtitle": "გასაგრძელებლად შექმენით Suliko-ს ანგარიში"
   },
   "Orders": {
     "title": "შეკვეთები",

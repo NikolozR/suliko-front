@@ -20,10 +20,9 @@ import {
 import { adminChoice, landingFor, type LoginResponse } from "@office/shared/auth/landing";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import { type Plan, PLANS } from "@office/shared/auth/plans";
-import { ssoEnabled, sulikoSignOutUrl } from "@office/shared/auth/sso";
+import { sulikoSignOutUrl, sulikoSiteUrl } from "@office/shared/auth/sso";
 import { api, ApiError } from "@office/shared/lib/api";
 import { errorMeta, type AuthErrorKey, type ErrorAction, type ErrorSeverity } from "@office/shared/auth/error-catalogue";
-import { BASE_PATH } from "@office/shared/lib/base-path";
 
 /**
  * Authentication server actions.
@@ -116,83 +115,6 @@ export interface LoginOptions {
   personal_exists: boolean;
 }
 
-/**
- * Step one: email and password — the person's, not an organisation's.
- *
- * The answer is not a session yet but a ticket and the list of places they
- * can enter, so the ticket goes into its own short-lived HttpOnly cookie and
- * the chooser takes it from there.
- */
-export async function loginAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  // An email address or a phone number: whatever they sign in to suliko.ge with.
-  const identifier = String(formData.get("identifier") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const next = safeNextPath(String(formData.get("next") ?? ""));
-
-  // Echoed on every failure below. Never the password.
-  const values = { identifier };
-
-  if (!identifier) return { ...failure(t, "enterLogin"), field: "identifier", values };
-  if (!password) return { ...failure(t, "enterPassword"), field: "password", values };
-
-  let result: LoginOptions;
-  try {
-    result = await api<LoginOptions>("/api/v1/auth/login", {
-      method: "POST",
-      authenticated: false,
-      body: { identifier, password },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 429) return { ...failure(t, "tooManyAttempts"), retryAfter: error.retryAfter, values };
-      // The password was right; the account itself is closed. Said plainly, in
-      // the person's language, with how to reopen it.
-      if (error.code === "account_deletion_pending") return { ...failure(t, "deletionPending"), values };
-      // The API returns one message for a wrong address and a wrong password
-      // on purpose. Do not "improve" this into something more specific.
-      if (error.status === 401) {
-        return { ...failure(t, "invalidCredentials"), field: "password", values };
-      }
-      if (error.status === 404 || error.status >= 500) {
-        // A 404 here is the gateway refusing this deployment — logged for
-        // whoever runs it, and a plain sentence for whoever is signing in.
-        console.error(`[auth] login failed with ${error.status}: ${error.detail}`);
-        return { ...failure(t, "serviceUnavailable"), values };
-      }
-      return { error: error.detail, values };
-    }
-    return { ...failure(t, "unreachable"), values };
-  }
-
-  // Signing in on the way to /admin: a superuser goes straight into the
-  // organisation that makes them one, with no chooser to pick it from. If
-  // that cannot be done here, the chooser below still can.
-  const admin = adminChoice(result, next);
-  let entered: LoginResponse | null = null;
-  if (admin) {
-    try {
-      entered = await api<LoginResponse>("/api/v1/auth/login/select", {
-        method: "POST",
-        authenticated: false,
-        body: { ticket: result.ticket, ...admin },
-      });
-    } catch (error) {
-      console.error("[auth] could not enter the admin organisation at sign-in", error);
-    }
-  }
-  if (entered) {
-    await setSessionCookie(entered.session_token, SESSION_MAX_AGE_SECONDS);
-    redirectTo(landingFor(entered, next), locale);
-  }
-
-  await setLoginTicket(result.ticket);
-  redirectTo(next ? `/choose-account?next=${encodeURIComponent(next)}` : "/choose-account", locale);
-}
 
 /**
  * Step two: the picked organisation (or the personal account) becomes a
@@ -397,77 +319,6 @@ interface SignupResponse {
   onboarding_required: boolean;
 }
 
-/**
- * Create a bureau and its owner, and sign them straight in.
- *
- * The API returns the derived organisation handle and username, which are the
- * two things the owner will need at the next login and neither of which they
- * chose. They are carried to the onboarding screen in the query string rather
- * than shown here, because this page is replaced by the redirect.
- */
-export async function signupAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const organisation = String(formData.get("organisation") ?? "").trim();
-  const fullName = String(formData.get("fullName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-
-  const values = { organisation, fullName, email };
-
-  if (!organisation) return { ...failure(t, "enterOrganisationName"), field: "tenant", values };
-  if (!fullName) return { ...failure(t, "enterName"), field: "username", values };
-  if (!email) return { ...failure(t, "enterEmail"), field: "identifier", values };
-  if (!password) return { ...failure(t, "choosePassword"), field: "password", values };
-  if (password !== confirm) return { ...failure(t, "passwordsDontMatch"), field: "password", values };
-
-  let result: SignupResponse;
-  try {
-    result = await api<SignupResponse>("/api/v1/auth/signup", {
-      method: "POST",
-      authenticated: false,
-      body: {
-        organisation_name: organisation,
-        full_name: fullName,
-        email,
-        password,
-      },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 429) return { ...failure(t, "tooManySignups"), values };
-      if (error.code === "email_taken") {
-        const accounts = (error.body as { accounts?: { kind: string; name?: string }[] })
-          ?.accounts ?? [];
-        const labels = accounts.map((account) =>
-          account.kind === "bureau" && account.name ? account.name : t("freelancerAccount"),
-        );
-        return {
-          error: labels.length ? t("emailTaken", { accounts: labels.join(", ") }) : error.detail,
-          field: "identifier",
-          toast: true,
-          values,
-        };
-      }
-      if (error.status === 422 || error.status === 409) {
-        // A weak password or an unusable name. The API's wording is already
-        // written to be read by the person who typed it — and names the field.
-        const field = /name|organisation/i.test(error.detail) ? "tenant" : "password";
-        return { error: error.detail, field, values };
-      }
-      if (error.status >= 500) return { ...failure(t, "serviceUnavailable"), values };
-      return { error: error.detail, values };
-    }
-    return { ...failure(t, "unreachable"), values };
-  }
-
-  await setSessionCookie(result.session_token, SESSION_MAX_AGE_SECONDS);
-  redirectTo("/onboarding", locale);
-}
 
 /**
  * Choose (or change) the plan.
@@ -503,90 +354,7 @@ export async function choosePlanAction(
   redirectTo(next ?? "/dashboard", locale);
 }
 
-/**
- * Ask for a reset link.
- *
- * Always reports success. The API answers 204 whether or not the account
- * exists — anything else enumerates users — and this must not undo that by
- * being more helpful. The one exception is 429, which is keyed on the
- * identifier the visitor just typed and so reveals nothing they do not know.
- */
-export async function forgotPasswordAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const email = String(formData.get("email") ?? "").trim();
-  const values = { email };
 
-  if (!email) return { ...failure(t, "enterEmail"), field: "identifier", values };
-
-  try {
-    await api("/api/v1/auth/password/forgot", {
-      method: "POST",
-      authenticated: false,
-      body: { email },
-    });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 429) {
-      return { ...failure(t, "tooManyResets"), retryAfter: error.retryAfter, values };
-    }
-    if (!(error instanceof ApiError) || error.status >= 500) {
-      return { ...failure(t, "unreachable"), values };
-    }
-    // Any other 4xx is a malformed request, not a missing account. Reporting
-    // it would still say nothing about whether the account exists.
-    return { error: error.detail, values };
-  }
-
-  return { ok: true };
-}
-
-/**
- * Spend a reset link — or an invitation, which is the same kind of link.
- *
- * The token comes from the query string and rides through the form as a
- * hidden field, so it never has to be held in component state.
- */
-export async function resetPasswordAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const token = String(formData.get("token") ?? "");
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-  const isInvite = formData.get("invite") === "1";
-
-  if (!token) return { ...failure(t, "missingToken") };
-  if (!password) return { ...failure(t, "chooseNewPassword"), field: "password" };
-  if (password !== confirm) return { ...failure(t, "passwordsDontMatch"), field: "password" };
-
-  try {
-    await api("/api/v1/auth/password/reset", {
-      method: "POST",
-      authenticated: false,
-      body: { token, password },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      // 422 covers both a dead link and a weak password; the API's message
-      // distinguishes them and is written to be shown.
-      if (error.status === 422 || error.status === 400) {
-        return { error: error.detail, field: "password" };
-      }
-      if (error.status >= 500) return { ...failure(t, "serviceUnavailable") };
-      return { error: error.detail };
-    }
-    return { ...failure(t, "unreachable") };
-  }
-
-  // Every session was revoked server-side, including any this browser held.
-  await clearSessionCookie();
-  redirectTo(isInvite ? "/login?invited=1" : "/login?reset=1", locale);
-}
 
 /**
  * Change your own password.
@@ -722,16 +490,9 @@ export async function logoutAction(formData: FormData): Promise<void> {
   }
 
   await clearSessionCookie();
-  // Marked, so the login page does not hop straight back through suliko.ge
-  // and undo the sign-out.
-  const signedOut = "/login?signed_out=1";
-  // One sign-in, one sign-out: suliko.ge forgets them too, then sends them
-  // back here. Without APP_URL there is no address to come back to.
-  const appUrl = process.env.APP_URL?.replace(/\/$/, "");
-  if (ssoEnabled() && appUrl) {
-    redirect(sulikoSignOutUrl(locale, `${appUrl}${BASE_PATH}/${locale}${signedOut}`));
-  }
-  redirectTo(signedOut, locale);
+  // One sign-in, one sign-out: suliko.ge forgets them too, then shows its own
+  // front page. Nothing to come back to here.
+  redirect(sulikoSignOutUrl(locale, `${sulikoSiteUrl()}/${locale}`));
 }
 
 // ── Email verification ──────────────────────────────────────────────────────

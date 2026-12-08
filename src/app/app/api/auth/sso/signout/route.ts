@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 
 import { clearLoginTicket, clearSessionCookie, getSessionToken } from "@office/shared/auth/cookies";
-import { appUrl, localeOrDefault, sulikoAddress, sulikoSiteOrigins } from "@office/shared/auth/sso";
+import { localeOrDefault, sulikoAddress, sulikoSiteOrigins, sulikoSiteUrl } from "@office/shared/auth/sso";
 import { api } from "@office/shared/lib/api";
 
 /**
@@ -32,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const response = NextResponse.redirect(
-    back ?? appUrl(`/${locale}/login?signed_out=1`, url.origin).toString(),
+    back ?? `${sulikoSiteUrl()}/${locale}`,
   );
   response.headers.set("Cache-Control", "no-store");
   return response;

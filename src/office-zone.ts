@@ -171,9 +171,13 @@ export function officeZone(request: NextRequest): NextResponse | null {
   return serveHere(request, locale, `${pathname}${search}`, `/app/${locale}/${module}${rest}${search}`, module);
 }
 
-/** Office's sign-in page. */
-function loginPath(locale: string): string {
-  return `/${locale}/login`;
+/**
+ * Where a signed-out visitor goes: straight into the one sign-in (suliko.ge's
+ * normal form, or nothing visible at all if they are already signed in there),
+ * and back to `clean` afterwards. No page of Office's own in between.
+ */
+function signInPath(locale: string, clean: string): string {
+  return `/app/api/auth/sso/start?${new URLSearchParams({ locale, next: clean })}`;
 }
 
 /** Serve a moved module's page from this app: Office's middleware, then the internal rewrite. */
@@ -190,9 +194,7 @@ function serveHere(
   // The sign-in screens open without a session; everything else sends the
   // visitor to sign in first, coming back here afterwards.
   if (!request.cookies.has(SESSION_COOKIE) && !(module && PUBLIC_MODULES.includes(module))) {
-    const login = new URL(loginPath(locale), request.url);
-    login.searchParams.set("from", clean);
-    const redirect = NextResponse.redirect(login);
+    const redirect = NextResponse.redirect(new URL(signInPath(locale, clean), request.url));
     redirect.headers.set("Content-Security-Policy", csp);
     return redirect;
   }

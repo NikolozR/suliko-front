@@ -2388,20 +2388,20 @@
     "handedOn": "{count, plural, one {Checked against the original: # possible error needs your review below.} other {Checked against the original: # possible errors need your review below.}}"
   },
   "OfficeSso": {
-    "signInSubtitle": "Sign in to continue to Suliko Office",
-    "redirecting": "Opening Suliko Office…",
+    "signInSubtitle": "Sign in to continue to Suliko",
+    "redirecting": "Opening Suliko…",
     "invalidTitle": "This sign-in link doesn't work",
-    "invalidBody": "Open Suliko Office again and sign in from there.",
-    "openOffice": "Open Suliko Office",
-    "errorTitle": "Couldn't open Suliko Office",
+    "invalidBody": "Go back to Suliko and sign in again.",
+    "openOffice": "Open Suliko",
+    "errorTitle": "Couldn't open that page",
     "errorBody": "Something went wrong on our side. Try again in a moment.",
     "retry": "Try again",
     "signingOut": "Signing out…",
     "signOutTitle": "Sign out of Suliko?",
-    "signOutBody": "You'll be signed out of Suliko and Suliko Office on this device.",
+    "signOutBody": "You'll be signed out of Suliko on this device.",
     "signOut": "Sign out",
     "stay": "Stay signed in",
-    "registerSubtitle": "Create a Suliko account to use Suliko Office"
+    "registerSubtitle": "Create a Suliko account to continue"
   },
   "Orders": {
     "title": "Orders",
