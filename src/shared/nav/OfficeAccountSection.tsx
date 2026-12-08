@@ -51,7 +51,7 @@ export async function OfficeAccountSection({ locale }: { locale: string }) {
     <NextIntlClientProvider locale={officeLocale} messages={messages}>
       <section className="space-y-6" aria-labelledby="office-account-title">
         <h2 id="office-account-title" className="text-lg font-semibold">
-          Suliko Office
+          Suliko
         </h2>
         {mfaStatus && <MfaCard status={mfaStatus} />}
         <details className="group space-y-4">

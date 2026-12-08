@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 /**
- * Demo requests from the Suliko Office landing page (/office).
+ * Demo requests from the Suliko landing page (/office).
  *
  * Unlike /api/contact, everything a visitor types is escaped before it goes
  * into the email's HTML: this is a public form, and an unescaped field lets
@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 const INBOX = 'tako@suliko.ge';
 // The sender domain already verified in Resend (see /api/notary-upload).
-const FROM = 'Suliko Office <noreply@th.com.ge>';
+const FROM = 'Suliko <noreply@th.com.ge>';
 
 const TEAM_SIZES = { t1: '1–3 people', t2: '4–10 people', t3: '11–25 people', t4: '26+ people' } as const;
 const ORDER_VOLUMES = { o1: 'Under 50', o2: '50–150', o3: '150–500', o4: '500+' } as const;
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
   ];
 
   const html = `
-    <h2>New Suliko Office demo request</h2>
+    <h2>New Suliko demo request</h2>
     <table cellpadding="6" style="border-collapse:collapse">
       ${rows
         .map(
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
   `;
 
   const text = [
-    'New Suliko Office demo request',
+    'New Suliko demo request',
     '',
     ...rows.map(([label, value]) => `${label}: ${value}`),
     '',
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
       replyTo: data.email,
       // Resend sets the subject as a header, not HTML, but newlines would still
       // break it, and the schema's trim() doesn't touch interior ones.
-      subject: `[Suliko Office] Demo request: ${data.company.replace(/[\r\n]+/g, ' ')}`,
+      subject: `[Suliko] Demo request: ${data.company.replace(/[\r\n]+/g, ' ')}`,
       html,
       text,
     });

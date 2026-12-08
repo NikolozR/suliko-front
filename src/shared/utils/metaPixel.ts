@@ -59,15 +59,15 @@ export function trackRegistrationComplete(): void {
 }
 
 /**
- * Fired once a Suliko Office demo request has been accepted by the server,
+ * Fired once a Suliko demo request has been accepted by the server,
  * never on the button press, which would count validation bounces as leads.
  */
 export function trackDemoRequest(): void {
   if (!isPixelReady()) return
 
   window.fbq?.('track', 'Lead', {
-    content_name: 'Suliko Office Demo Request',
-    content_category: 'Suliko Office',
+    content_name: 'Suliko Demo Request',
+    content_category: 'Suliko',
   })
 }
 
