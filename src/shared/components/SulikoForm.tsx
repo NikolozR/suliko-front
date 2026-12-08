@@ -687,9 +687,9 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
             )}
             {/* Subtitle */}
             <div className="pb-5 w-full">
-              <p className="text-center text-[0.85rem] lg:text-[0.95rem] text-muted-foreground">
+              <h1 className="text-center text-[0.85rem] lg:text-[0.95rem] font-normal text-muted-foreground">
                 {isLoginMode ? t("welcomeBack") : t("description")}
-              </p>
+              </h1>
             </div>
 
             {/* Registration stepper */}
