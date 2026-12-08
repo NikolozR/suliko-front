@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { WEB_SESSIONS, sessionPost } from "@/features/auth/lib/webSession";
 import { OFFICE_ORIGINS, officeAddress } from "../lib/officeLinks";
+import { AuthStatus } from "@/shared/auth-ui/components";
 
 /**
  * The second half of signing out of Suliko Office: Office has ended its own
@@ -49,29 +49,18 @@ export default function OfficeSignOut() {
     }
   }, [signOut]);
 
+  if (!confirming) {
+    return <AuthStatus kind="info" busy title={t("signingOut")} />;
+  }
+
   return (
-    <div className="z-[2] w-[92%] max-w-[420px] rounded-2xl border border-white/60 bg-white/65 px-6 py-8 text-center shadow-2xl backdrop-blur-xl dark:border-white/[0.12] dark:bg-white/[0.06] sm:px-8">
-      {confirming ? (
-        <div className="flex flex-col items-center gap-3">
-          <h1 className="text-lg font-semibold">{t("signOutTitle")}</h1>
-          <p className="text-sm text-muted-foreground">{t("signOutBody")}</p>
-          <button
-            type="button"
-            onClick={signOut}
-            className="mt-2 w-full cursor-pointer rounded-lg bg-suliko-default-color px-4 py-2 text-sm font-medium text-white"
-          >
-            {t("signOut")}
-          </button>
-          <a href={`/${locale}/document`} className="text-sm text-muted-foreground hover:underline">
-            {t("stay")}
-          </a>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
-          <Loader2 className="h-6 w-6 animate-spin text-accent-text" aria-hidden />
-          <p className="text-sm text-muted-foreground">{t("signingOut")}</p>
-        </div>
-      )}
-    </div>
+    <AuthStatus kind="info" title={t("signOutTitle")} body={t("signOutBody")}>
+      <button type="button" className="au-btn" onClick={signOut}>
+        {t("signOut")}
+      </button>
+      <a className="au-btn gh" href={`/${locale}/document`}>
+        {t("stay")}
+      </a>
+    </AuthStatus>
   );
 }

@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import SulikoForm from "@/shared/components/SulikoForm";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { requestOfficeCode } from "../services/officeSsoService";
+import { AuthStatus } from "@/shared/auth-ui/components";
 import { OFFICE_URL } from "../lib/officeLinks";
 
 type Phase = "checking" | "signIn" | "redirecting" | "invalid" | "error";
@@ -91,39 +91,26 @@ export default function OfficeSsoGateway() {
     );
   }
 
+  if (phase === "checking" || phase === "redirecting") {
+    return <AuthStatus kind="info" busy title={t("redirecting")} />;
+  }
+
+  const invalid = phase === "invalid";
   return (
-    <div className="z-[2] w-[92%] max-w-[420px] rounded-2xl border border-white/60 bg-white/65 px-6 py-8 text-center shadow-2xl backdrop-blur-xl dark:border-white/[0.12] dark:bg-white/[0.06] sm:px-8">
-      {phase === "checking" || phase === "redirecting" ? (
-        <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
-          <Loader2 className="h-6 w-6 animate-spin text-accent-text" aria-hidden />
-          <p className="text-sm text-muted-foreground">{t("redirecting")}</p>
-        </div>
+    <AuthStatus
+      kind={invalid ? "warning" : "error"}
+      title={invalid ? t("invalidTitle") : t("errorTitle")}
+      body={invalid ? t("invalidBody") : t("errorBody")}
+    >
+      {phase === "error" ? (
+        <button type="button" className="au-btn" onClick={() => void continueToOffice()}>
+          {t("retry")}
+        </button>
       ) : (
-        <div className="flex flex-col items-center gap-3">
-          <h1 className="text-lg font-semibold">
-            {phase === "invalid" ? t("invalidTitle") : t("errorTitle")}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {phase === "invalid" ? t("invalidBody") : t("errorBody")}
-          </p>
-          {phase === "error" ? (
-            <button
-              type="button"
-              onClick={() => void continueToOffice()}
-              className="mt-2 cursor-pointer rounded-lg bg-suliko-default-color px-4 py-2 text-sm font-medium text-white"
-            >
-              {t("retry")}
-            </button>
-          ) : (
-            <a
-              href={OFFICE_URL}
-              className="mt-2 rounded-lg bg-suliko-default-color px-4 py-2 text-sm font-medium text-white"
-            >
-              {t("openOffice")}
-            </a>
-          )}
-        </div>
+        <a className="au-btn" href={OFFICE_URL}>
+          {t("openOffice")}
+        </a>
       )}
-    </div>
+    </AuthStatus>
   );
 }

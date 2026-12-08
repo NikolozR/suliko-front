@@ -22,7 +22,7 @@ import { updateUserProfile } from "@/features/auth/services/userService";
 import { UpdateUserProfile } from "@/features/auth/types/types.User";
 import PasswordRecoveryModal from "@/features/auth/components/PasswordRecoveryModal";
 import type { RegisterParams } from "@/features/auth/services/authorizationService";
-import ErrorAlert from "./ErrorAlert";
+import { AuthNotice } from "@/shared/auth-ui/components";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
 import { useRouter } from "@/i18n/navigation";
@@ -598,24 +598,15 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
 
   return (
     <>
-      {authError && (
-        <ErrorAlert
-          message={authError}
-          onClose={() => setAuthError(null)}
-        />
-      )}
-
-      {/* Acrylic card */}
-      <div className="
-        w-[92%] sm:w-full max-w-[480px] z-[2] my-8
-        backdrop-blur-xl backdrop-saturate-150
-        bg-white/65 dark:bg-white/[0.06]
-        border border-white/60 dark:border-white/[0.12]
-        rounded-2xl shadow-float-3 dark:shadow-black/40
-        py-8 px-6 sm:px-8
-      ">
+      {/* Card: hairline border, one shadow (shared look with Suliko Office). */}
+      <div className="au-card w-[92%] sm:w-full z-[2] my-8" style={{ maxWidth: 480, padding: "32px 28px" }}>
         <Form {...form}>
           <div className="flex flex-col items-center">
+            {authError && (
+              <div className="w-full mb-5">
+                <AuthNotice kind="error">{authError}</AuthNotice>
+              </div>
+            )}
             {/* Logo */}
             <div className="mb-6">
               <SulikoLogo width={90} className="mx-auto" />
@@ -750,12 +741,9 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
                         <FormMessage />
                         {switchedToLoginNote && (
                           <div
-                            className={`flex items-center gap-2 mt-1 px-3 py-2 rounded-lg bg-blue-600/75 dark:bg-blue-700/65 border border-blue-500/50 backdrop-blur-sm transition-all duration-300 ease-out ${noteVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"}`}
+                            className={`mt-2 transition-all duration-300 ease-out ${noteVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"}`}
                           >
-                            <span className="shrink-0">ℹ️</span>
-                            <p className="text-xs text-white font-medium">
-                              {t("alreadyRegistered")}
-                            </p>
+                            <AuthNotice kind="info">{t("alreadyRegistered")}</AuthNotice>
                           </div>
                         )}
                       </FormItem>
@@ -914,12 +902,7 @@ const SulikoForm: React.FC<SulikoFormProps> = ({ onSignedIn, subtitle, registerS
                     onSignIn={() => switchToLogin(emailValue)}
                   />
                   {verificationMethod === "email" && (
-                    <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                      <span className="text-blue-600 dark:text-blue-400">ℹ️</span>
-                      <p className="text-xs text-blue-700 dark:text-blue-300">
-                        {t("phoneWillBeAskedLater")}
-                      </p>
-                    </div>
+                    <AuthNotice kind="info">{t("phoneWillBeAskedLater")}</AuthNotice>
                   )}
                   <div className="flex gap-3">
                     <Button
