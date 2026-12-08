@@ -399,12 +399,13 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <a
-              href={officeHref}
+            <Link
+              href="/plans"
+              onClick={() => setLockedItem(null)}
               className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium"
             >
               {t("lockedAction")}
-            </a>
+            </Link>
           </DialogFooter>
         </DialogContent>
       </Dialog>

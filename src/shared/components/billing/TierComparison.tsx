@@ -63,7 +63,8 @@ export function TierComparison({
   salesEmail,
 }: {
   locale: string;
-  current: Tier;
+  /** Null on a page that does not know the person's plan: nothing is marked or locked. */
+  current: Tier | null;
   salesEmail: string;
 }) {
   const c = COPY[locale === "en" ? "en" : "ka"];
@@ -76,8 +77,8 @@ export function TierComparison({
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {TIERS.map((tier) => {
           const price = TIER_PRICE_GEL[tier];
-          const isCurrent = tier === current;
-          const above = tierRank(tier) > tierRank(current);
+          const isCurrent = current !== null && tier === current;
+          const above = current === null ? tier !== "free" : tierRank(tier) > tierRank(current);
           return (
             <li
               key={tier}
@@ -86,7 +87,7 @@ export function TierComparison({
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold">{c.names[tier]}</h3>
-                {above && <Lock className="text-muted-foreground size-4" aria-hidden />}
+                {above && current !== null && <Lock className="text-muted-foreground size-4" aria-hidden />}
               </div>
               <p className="mt-1 text-sm tabular-nums">{price === null ? "0" : c.perMonth(price)}</p>
               {isCurrent && <p className="text-primary mt-1 text-xs font-medium">{c.current}</p>}
