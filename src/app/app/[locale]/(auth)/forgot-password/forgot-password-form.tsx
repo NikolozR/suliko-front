@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
       {state.retryAfter ? (
         <RetryCountdown seconds={state.retryAfter} message={state.error ?? ""} onDone={() => setDoneFor(state)} />
       ) : (
-        state.error && <AuthNotice kind="error">{state.error}</AuthNotice>
+        state.error && <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>
       )}
 
       <AuthField label={t("email")} hint={t("forgotManagedNote")}>

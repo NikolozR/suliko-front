@@ -172,9 +172,7 @@ function BureauForm({ next }: { next: string }) {
         </p>
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.error}
-        </p>
+        <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>
       )}
       <CreateSubmit />
     </form>
@@ -252,9 +250,7 @@ function PersonalActivation({ next }: { next: string }) {
         <p className="text-muted-foreground text-xs">{t("consentHint")}</p>
       </fieldset>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.error}
-        </p>
+        <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>
       )}
       <ContinueSubmit />
     </form>
@@ -431,9 +427,9 @@ function KindCard({
         className={cn(
           "mt-auto flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium transition-colors",
           selected
-            ? "border-suliko-default-color text-suliko-default-color"
+            ? "border-suliko-default-color text-foreground"
             : "border-border text-foreground/70",
-          "group-hover:border-suliko-default-color group-hover:text-suliko-default-color",
+          "group-hover:border-suliko-default-color group-hover:text-foreground",
         )}
       >
         {t("pick")}
@@ -544,7 +540,7 @@ export function AccountChooser({
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="next" value={next} />
 
-        {state.error && <AuthNotice kind="error">{state.error}</AuthNotice>}
+        {state.error && <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>}
 
         <div className="space-y-2">
           <p className="text-muted-foreground text-xs font-medium">

@@ -10,7 +10,7 @@
 }
 .dark .auth-ui{
   --au-pg:#09090b;--au-sf:#121215;--au-sf2:#18181c;--au-ln:rgba(255,255,255,.08);--au-ln2:rgba(255,255,255,.15);
-  --au-fg:#f4f4f6;--au-mu:#a1a1ab;--au-mu2:#8b8b96;--au-ac:#5b6cff;--au-ac2:#7c8bff;--au-glow:rgba(91,108,255,.18);
+  --au-fg:#f4f4f6;--au-mu:#a1a1ab;--au-mu2:#8b8b96;--au-ac:#4f5fe8;--au-ac2:#7c8bff;--au-glow:rgba(91,108,255,.18);
   --au-ok:#34d399;--au-okb:rgba(52,211,153,.10);--au-wn:#fbbf24;--au-wnb:rgba(251,191,36,.10);
   --au-er:#fb7185;--au-erb:rgba(251,113,133,.10);--au-inf:#60a5fa;--au-infb:rgba(96,165,250,.10);
   --au-sh:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -20px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.3);
@@ -27,7 +27,7 @@
 .au-in{position:relative;display:flex;align-items:center;height:48px;border-radius:12px;background:var(--au-sf2);border:1px solid var(--au-ln);transition:border-color .15s,box-shadow .15s}
 .au-in:focus-within{border-color:var(--au-ac2);box-shadow:0 0 0 4px var(--au-glow)}
 .au-in[data-invalid=true]{border-color:var(--au-er);box-shadow:0 0 0 4px var(--au-erb)}
-.au-in input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:100%;padding:0 14px;font-size:15px;color:var(--au-fg)}
+.au-in input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:100%;padding:0 14px;font-size:16px;color:var(--au-fg)}
 .au-in input::placeholder{color:var(--au-mu2)}
 .au-in input:-webkit-autofill{-webkit-text-fill-color:var(--au-fg);transition:background-color 9999s}
 .au-reveal{all:unset;cursor:pointer;padding:0 14px;height:100%;display:flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--au-ac2);border-radius:0 12px 12px 0}
@@ -38,7 +38,7 @@
 .au-btn:hover{filter:brightness(1.08)}.au-btn:active{transform:scale(.98)}
 .au-btn[aria-disabled=true],.au-btn:disabled{opacity:.55;cursor:default;box-shadow:none}
 .au-btn.sec{background:var(--au-sf2);color:var(--au-fg);border-color:var(--au-ln2);box-shadow:none}
-.au-btn.gh{background:transparent;color:var(--au-mu);box-shadow:none;min-height:40px;font-weight:500}
+.au-btn.gh{background:transparent;color:var(--au-mu);box-shadow:none;min-height:44px;font-weight:500}
 .au-btn.gh:hover{color:var(--au-fg);filter:none}
 .au-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:au-r .8s linear infinite}
 .au-ring{width:44px;height:44px;border-radius:50%;border:3px solid var(--au-ln2);border-top-color:var(--au-ac2);margin:4px auto 16px;animation:au-r 1s linear infinite}
