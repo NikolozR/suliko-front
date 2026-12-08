@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Navigation', () => {
 
   test('landing page exposes a working path to sign-in', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'domcontentloaded' });
+    await page.goto('/en', { waitUntil: 'domcontentloaded' });
     // The landing page must offer a link to the sign-in route...
     const signInLink = page.locator('a[href*="sign-in"]').first();
     await expect(signInLink).toBeVisible({ timeout: 20_000 });
@@ -17,22 +17,23 @@ test.describe('Navigation', () => {
     await expect(page.locator('input[name="identifier"]').first()).toBeVisible({ timeout: 10_000 });
   });
 
-  test('header Blog link opens the blog', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'networkidle' });
-    await page.locator('header a[href="/en/blog"]').click();
+  test('footer Blog link opens the blog', async ({ page }) => {
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.locator('footer a[href="/en/blog"]').click();
     await expect(page).toHaveURL(/\/en\/blog$/);
     await expect(page.locator('h1').first()).toHaveText('Blog');
   });
 
-  test('footer Pricing link scrolls to the pricing section', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'networkidle' });
-    await page.locator('footer a[href="/en/translate#pricing"]').click();
-    await expect(page).toHaveURL(/\/en\/translate#pricing$/);
+  test('header Pricing link scrolls to the pricing section', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on a phone the header links are inside the menu');
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.locator('header a[href="#pricing"]').first().click();
+    await expect(page).toHaveURL(/#pricing$/);
     await expect(page.locator('#pricing')).toBeInViewport({ timeout: 10_000 });
   });
 
   test('footer links to the legal and company pages', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'domcontentloaded' });
+    await page.goto('/en', { waitUntil: 'domcontentloaded' });
     for (const path of ['/en/about', '/en/terms', '/en/privacy', '/en/refund-policy']) {
       await expect(page.locator(`footer a[href="${path}"]`), path).toBeAttached();
     }

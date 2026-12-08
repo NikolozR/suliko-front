@@ -25,7 +25,7 @@ export function safeNextPath(raw: string | null | undefined): string | null {
     ? value.slice(first.length + 1) || "/"
     : value;
   // Never send someone back into the sign-in flow they just finished.
-  if (/^\/(login|two-factor|signup|forgot-password|reset-password)(\/|$|\?)/.test(path)) {
+  if (/^\/(login|two-factor|signup|forgot-password|reset-password|choose-account)(\/|$|\?)/.test(path)) {
     return null;
   }
   return path === "/" ? null : path;

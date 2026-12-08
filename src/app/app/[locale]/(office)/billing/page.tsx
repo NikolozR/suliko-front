@@ -1,14 +1,12 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
-import { Mail, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { getBillingOverview } from "@office/features/billing/api";
-import { UpgradePackage } from "@office/features/billing/components/upgrade-package";
 import { monthLabel, usedPercent } from "@office/features/billing/lib";
 import { ApiUnavailable } from "@office/shared/components/data/api-unavailable";
 import { PageHeader } from "@office/shared/components/page-header";
-import { Button } from "@office/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@office/shared/components/ui/card";
 import { Detail, DetailList } from "@office/shared/components/detail-list";
 import {
@@ -28,6 +26,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { requireSession } from "@office/shared/auth/guards";
 import { PagesWallet } from "@/features/profile/components/PagesWallet";
 import { translateMessages } from "@/shared/i18n/translateMessages";
+import { TierComparison } from "@/shared/components/billing/TierComparison";
+import { tierFromOfficePlan } from "@/shared/entitlements";
 
 export const generateMetadata = pageTitle("billing");
 
@@ -61,7 +61,6 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
     : { data: null, error: null };
 
   const usage = overview.data?.usage;
-  const packages = overview.data?.packages ?? [];
   const invoices = overview.data?.invoices ?? [];
   // Invoices and free months are one list of months, newest first.
   const invoicedPeriods = new Set(invoices.map((invoice) => invoice.period));
@@ -72,7 +71,6 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
       .map((period) => ({ period, invoice: null })),
   ].sort((a, b) => b.period.localeCompare(a.period));
   const upgradeTo = new Set(overview.data?.upgrade_to ?? []);
-  const termsVersion = overview.data?.terms_version ?? "";
   const percent = usage ? usedPercent(usage.orders, usage.included) : 0;
   const priceText = (price: string | null) =>
     price === null
@@ -84,6 +82,8 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
   return (
     <>
       <PageHeader {...sectionMark("billing")} title={tNav("billing")} description={t("subtitle")} />
+
+      <TierComparison locale={locale} current={tierFromOfficePlan(session.plan)} salesEmail={SALES_EMAIL} />
 
       {canSeePackage && (
         <section aria-labelledby="billing-package" className="mb-10">
@@ -174,58 +174,6 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
                 )}
               </CardContent>
             </Card>
-    
-            {usage && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">{t("pricingTitle")}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-muted-foreground text-sm">{t("pricingBody")}</p>
-                  <ul className="divide-border border-border divide-y rounded-md border text-sm">
-                    {packages.map((pack) => (
-                      <li key={pack.tier} className="space-y-2 px-3 py-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <span>
-                            <span className="font-medium">
-                              {t("upTo", { count: pack.orders_included })}
-                            </span>
-                            {pack.tier === usage.tier && (
-                              <span className="text-muted-foreground block text-xs">
-                                {t("yourPackage")}
-                              </span>
-                            )}
-                          </span>
-                          <span
-                            className={cn(
-                              "shrink-0 text-right",
-                              pack.monthly_price !== null
-                                ? "font-semibold tabular-nums"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {priceText(pack.monthly_price)}
-                          </span>
-                        </div>
-                        {upgradeTo.has(pack.tier) && (
-                          <UpgradePackage
-                            pack={pack}
-                            termsVersion={termsVersion}
-                            highlight={usage.blocked && pack.tier === Math.min(...upgradeTo)}
-                          />
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="text-muted-foreground text-xs">{t("onlySuliko")}</p>
-                  <Button asChild variant="outline" size="sm">
-                    <a href={`mailto:${SALES_EMAIL}?subject=${encodeURIComponent(t("emailSubject"))}`}>
-                      <Mail /> {t("contactButton")}
-                    </a>
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
     
             {usage && (
               <Card className="lg:col-span-2">

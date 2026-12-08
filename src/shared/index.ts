@@ -5,7 +5,6 @@ export { default as WelcomeModal } from './components/WelcomeModal';
 
 // Landing Page Components
 export { default as LandingHeader } from './components/LandingHeader';
-export { default as HeroSection } from './components/HeroSection';
 export { default as PricingSection } from './components/PricingSection';
 export { default as TestimonialsSection } from './components/TestimonialsSection';
 export { default as LandingFooter } from './components/LandingFooter';

@@ -6,7 +6,7 @@ import { redirectTo } from "@office/i18n/navigation";
 import type { LoginOptions } from "@office/shared/auth/actions";
 import { getLoginTicket } from "@office/shared/auth/cookies";
 import { safeNextPath } from "@office/shared/auth/next-path";
-import { ssoEnabled, ssoStartHref } from "@office/shared/auth/sso";
+import { ssoStartHref } from "@office/shared/auth/sso";
 import { AuthCard } from "@office/shared/auth-ui/components";
 import { api, ApiError } from "@office/shared/lib/api";
 import { pageTitle } from "@office/shared/lib/page-title";
@@ -68,11 +68,7 @@ export default async function ChooseAccountPage({
         // Through suliko.ge, "a different account" means its sign-in form:
         // plain /login would hop through suliko.ge and come back as the
         // same person.
-        otherAccountHref={
-          ssoEnabled()
-            ? ssoStartHref(locale, next || null, { forceSignIn: true })
-            : null
-        }
+        otherAccountHref={ssoStartHref(locale, next || null, { forceSignIn: true })}
       />
     </AuthCard>
   );

@@ -5,7 +5,8 @@ import { cookies } from "next/headers";
 import { getUserProfile } from "@/features/auth/services/userService";
 import ResponsiveMainContent from "@/shared/components/ResponsiveMainContent";
 import { OfficePresenceProvider } from "@/features/onboarding/components/FirstRunCard";
-import { officeContext } from "@/shared/nav/officeNav";
+import { tierFromApi, tierFromOfficePlan } from "@/shared/entitlements";
+import { lockedNav, officeContext } from "@/shared/nav/officeNav";
 import { ZoneGuard } from "@office/shared/components/zone-guard";
 import { enabledLocalModules } from "@office/i18n/office-path";
 import { getLocale } from "next-intl/server";
@@ -44,6 +45,8 @@ export default async function MainLayout({
 
   // The Office half of the one sidebar, when this person is signed in to Office.
   const office = userProfile ? await officeContext(await getLocale()) : null;
+  // No Office session (a Free account): the modules above its tier, locked.
+  const locked = userProfile && !office ? await lockedNav(await getLocale()) : [];
   // Office's modules this app serves (office-zone.ts). A navigation from here
   // to any other /app page is a page load: the Office deployment answers it.
   const localOffice = enabledLocalModules();
@@ -60,7 +63,7 @@ export default async function MainLayout({
             every page load (ResponsiveMainContent keeps it in sync afterwards). */}
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_WIDTH_SCRIPT }} />
         <Topbar initiallySignedIn={Boolean(userProfile)} office={office} />
-        <Sidebar initialUserProfile={userProfile} office={office?.nav ?? null} />
+        <Sidebar initialUserProfile={userProfile} office={office?.nav ?? (locked.length > 0 ? locked : null)} currentTier={tierFromApi(userProfile?.tier) ?? tierFromOfficePlan(office?.plan)} />
         <ResponsiveMainContent>
           {children}
         </ResponsiveMainContent>

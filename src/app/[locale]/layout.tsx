@@ -78,7 +78,7 @@ export async function generateMetadata({
 
   return {
     title: {
-      absolute: "Suliko Translate",
+      absolute: "Suliko",
       template: "%s | Suliko",
     },
     description:
@@ -98,14 +98,14 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName: "Suliko",
-      title: "Suliko Translate",
+      title: "Suliko",
       description:
         "Translate documents with precision. Fast, accurate, and secure translations for legal, technical, and business documents.",
-      images: [{ url: "/Suliko_logo_black.svg", width: 1200, height: 630, alt: "Suliko Translate" }],
+      images: [{ url: "/Suliko_logo_black.svg", width: 1200, height: 630, alt: "Suliko" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Suliko Translate",
+      title: "Suliko",
       description: "Fast, accurate, and secure document translations in 50+ languages.",
       images: ["/Suliko_logo_black.svg"],
     },

@@ -25,6 +25,8 @@ export interface UserProfile {
   roleName: string;
   referralCode?: string;
   subscription?: SubscriptionInfo | null;
+  /** The subscription tier the API holds: payg, starter20, starter50, freelancer or bureau. */
+  tier?: string | null;
 }
 
 /**

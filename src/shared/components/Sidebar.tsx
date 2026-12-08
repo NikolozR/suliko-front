@@ -1,5 +1,8 @@
 "use client";
 import { Link, usePathname } from "@/i18n/navigation";
+import LockedFeatureDialog from "./LockedFeatureDialog";
+import { COMPANY_EMAIL } from "@/shared/constants/company";
+import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
@@ -18,6 +21,7 @@ import {
   History,
   Briefcase,
   ClipboardList,
+  Lock,
 } from "lucide-react";
 import { useSidebarStore } from "@/shared/store/sidebarStore";
 import { SidebarBalanceCard } from "./SidebarBalanceCard";
@@ -96,18 +100,22 @@ interface SidebarProps {
    * this person may open, or null without an Office session.
    */
   office?: OfficeNavEntry[] | null;
+  /** The person's plan, for the "Your plan" line of a locked module's explanation. */
+  currentTier?: Tier;
 }
 
 /** Office's icon and colour for a module, from its own navigation. */
 const OFFICE_ITEMS = new Map(NAVIGATION.flatMap((section) => section.items).map((item) => [item.href, item]));
 
-export default function Sidebar({ initialUserProfile, office = null }: SidebarProps) {
+export default function Sidebar({ initialUserProfile, office = null, currentTier = DEFAULT_TIER }: SidebarProps) {
   const pathname = usePathname();
   const { token } = useAuthStore();
   const { userProfile, setUserProfile } = useUserStore();
   const { reset: resetTextTranslation } = useTextTranslationStore();
   const { reset: resetDocumentTranslation } = useDocumentTranslationStore();
   const [isProjectsOpen, setIsProjectsOpen] = useState(true);
+  // A locked module the person clicked: explained in place, never opened.
+  const [lockedItem, setLockedItem] = useState<OfficeNavEntry | null>(null);
 
   const storeIsCollapsed = useSidebarStore((state) => state.isCollapsed!);
   const mobileOpen = useSidebarStore((state) => state.mobileOpen);
@@ -159,7 +167,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
 
   const visibleNavItems = NAV_ITEMS.filter(item => {
     // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-    if (office && item.href === '/assignments') {
+    if (office && office.some((entry) => !entry.locked) && item.href === '/assignments') {
       return false;
     }
     if (item.signedOutOnly) {
@@ -176,7 +184,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
   // On a phone the drawer is drawn full (never folded) while it is open.
   const effectiveIsCollapsed = !isClient ? false : isMobile ? !mobileOpen : storeIsCollapsed;
 
-  const officeHref = `${OFFICE_URL}/${officeLocale(locale)}/dashboard`;
+  const officeHref = officeModuleHref(locale, "billing");
 
 
   // const renderOverlay = () => {
@@ -212,11 +220,6 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
           }`}
       >
         <nav className="custom_scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-0.5">
-          {office && !effectiveIsCollapsed && (
-            <h2 className="px-3 pb-2 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
-              {WORKSPACE_SECTIONS.translate[workspaceLocale(locale)]}
-            </h2>
-          )}
           {visibleNavItems.map(({ label, href, icon: Icon, disabled }) => (
             disabled ? (
               <span
@@ -329,19 +332,30 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
               Office's own sidebar. Another root layout, so plain links. */}
           {office && office.length > 0 && (
             <div className="pt-6">
-              {!effectiveIsCollapsed ? (
-                <h2 className="px-3 pb-2 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
-                  {WORKSPACE_SECTIONS.office[workspaceLocale(locale)]}
-                </h2>
-              ) : (
-                <div className="mx-2 mb-2 border-t border-sidebar-border" />
-              )}
+              <div className="mx-2 mb-2 border-t border-sidebar-border" />
               <ul className="space-y-0.5">
-                {office.map(({ href, label }) => {
+                {office.map(({ href, label, locked, requires }) => {
                   const item = OFFICE_ITEMS.get(href);
                   const Icon = item?.icon ?? Briefcase;
                   return (
                     <li key={href}>
+                      {locked ? (
+                        <button
+                          type="button"
+                          onClick={() => setLockedItem({ href, label, locked, requires })}
+                          aria-haspopup="dialog"
+                          aria-label={`${label}: ${t("locked")}`}
+                          title={effectiveIsCollapsed ? label : undefined}
+                          className={`sidebar-item group flex w-full items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-left text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
+                        >
+                          <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
+                          {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
+                          {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
+                          {!effectiveIsCollapsed && (
+                            <Lock className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                          )}
+                        </button>
+                      ) : (
                       <a
                         href={officeModuleHref(locale, href)}
                         title={effectiveIsCollapsed ? label : undefined}
@@ -351,6 +365,7 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
                         {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
                         {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
                       </a>
+                      )}
                     </li>
                   );
                 })}
@@ -368,16 +383,31 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
             {userProfile && <SidebarBalanceCard profile={userProfile} collapsed={effectiveIsCollapsed} />}
             {!office && <a
               href={officeHref}
-              title={effectiveIsCollapsed ? t("office") : undefined}
-              aria-label={effectiveIsCollapsed ? t("office") : undefined}
+              title={effectiveIsCollapsed ? t("plans") : undefined}
+              aria-label={effectiveIsCollapsed ? t("plans") : undefined}
               className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
             >
-              <Briefcase className="size-4 shrink-0" aria-hidden />
-              {!effectiveIsCollapsed && <span className="truncate">{t("office")}</span>}
+              <Lock className="size-4 shrink-0" aria-hidden />
+              {!effectiveIsCollapsed && <span className="truncate">{t("plans")}</span>}
             </a>}
           </div>
         )}
       </aside>
+      <LockedFeatureDialog
+        item={
+          lockedItem
+            ? {
+                ...lockedItem,
+                Icon: OFFICE_ITEMS.get(lockedItem.href)?.icon ?? Briefcase,
+                inkClass: OFFICE_ITEMS.get(lockedItem.href) ? HUE_CLASSES[OFFICE_ITEMS.get(lockedItem.href)!.hue].ink : "",
+              }
+            : null
+        }
+        current={currentTier}
+        salesEmail={COMPANY_EMAIL}
+        onClose={() => setLockedItem(null)}
+      />
+
     </>
   );
 } 
