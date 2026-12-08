@@ -45,6 +45,8 @@ import { BASE_PATH } from "@office/shared/lib/base-path";
 
 export interface AuthFormState {
   error?: string;
+  /** Seconds until a rate-limited form may be sent again (from Retry-After). */
+  retryAfter?: number;
   /** Field that caused it, for inline display. */
   field?:
     | "username"
@@ -131,7 +133,7 @@ export async function loginAction(
     });
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status === 429) return { error: t("tooManyAttempts"), values };
+      if (error.status === 429) return { error: t("tooManyAttempts"), retryAfter: error.retryAfter, values };
       // The password was right; the account itself is closed. Said plainly, in
       // the person's language, with how to reopen it.
       if (error.code === "account_deletion_pending") return { error: t("deletionPending"), values };
@@ -355,7 +357,7 @@ export async function verifyMfaAction(
     await api("/api/v1/auth/mfa/verify", { method: "POST", body: { code } });
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status === 429) return { error: t("tooManyCodes"), field: "code" };
+      if (error.status === 429) return { error: t("tooManyCodes"), retryAfter: error.retryAfter, field: "code" };
       // Covers a wrong code and a replayed one alike. The API logs the
       // difference; the user does not need to know which.
       if (error.status === 401) return { error: t("invalidCode"), field: "code" };
@@ -509,7 +511,7 @@ export async function forgotPasswordAction(
     });
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) {
-      return { error: t("tooManyResets"), values };
+      return { error: t("tooManyResets"), retryAfter: error.retryAfter, values };
     }
     if (!(error instanceof ApiError) || error.status >= 500) {
       return { error: t("unreachable"), values };

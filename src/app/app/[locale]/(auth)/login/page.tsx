@@ -1,16 +1,14 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
-import { CheckCircle2, LogIn, LogOut, UserRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { redirectTo } from "@office/i18n/navigation";
+import { Link, redirectTo } from "@office/i18n/navigation";
+import { AuthCard, AuthLinkButton, AuthNotice, StatusPage } from "@office/shared/auth-ui/components";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import { getSession } from "@office/shared/auth/session";
 import { ssoEnabled, ssoStartHref, ssoStartPath } from "@office/shared/auth/sso";
-import { Button } from "@office/shared/components/ui/button";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { LoginForm } from "./login-form";
@@ -66,7 +64,9 @@ export default async function LoginPage({
   // The chooser's ten minutes ran out between the two steps, or the trip
   // through suliko.ge came back without a sign-in.
   const ssoProblem = one("sso");
-  const warning = query.expired
+  const warning = query.idle
+    ? t("ui.idleDone")
+    : query.expired
     ? t("loginExpired")
     : ssoProblem === "expired"
       ? t("ssoExpired")
@@ -102,121 +102,69 @@ export default async function LoginPage({
   const signedOut = Boolean(query.signed_out) && !query.password;
 
   // Just signed out, with suliko.ge to sign back in through: one calm block,
-  // a short header, one clear way back and a quieter way to switch account.
+  // one clear way back and a quieter way to switch account.
   if (signedOut && sso && !warning) {
     return (
-      <Card className="w-full max-w-md">
-        <AuthCardHeader>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-        </AuthCardHeader>
-        <CardContent className="space-y-6 pt-2 pb-2">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
-              <LogOut className="size-6" aria-hidden />
-            </span>
-            <div className="space-y-1">
-              <h2 role="status" className="text-xl font-semibold">
-                {t("signedOut")}
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                {t("signedOutHint")}
-              </p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <Button variant="brand" size="lg" className="w-full" asChild>
-              <a href={ssoStartHref(locale, next)}>
-                <LogIn />
-                {t("signInAgain")}
-              </a>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full border-indigo-200 bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-200 dark:hover:bg-indigo-500/20"
-              asChild
-            >
-              <a href={ssoStartHref(locale, next, { forceSignIn: true })}>
-                <UserRound />
-                {t("signInOther")}
-              </a>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <StatusPage kind="info" icon={<LogOut size={24} aria-hidden />} title={t("signedOut")} body={t("signedOutHint")}>
+        <AuthLinkButton external href={ssoStartHref(locale, next)}>
+          {t("signInAgain")}
+        </AuthLinkButton>
+        <AuthLinkButton external variant="sec" href={ssoStartHref(locale, next, { forceSignIn: true })}>
+          {t("signInOther")}
+        </AuthLinkButton>
+      </StatusPage>
     );
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-white/80">{t("subtitle")}</p>
-      </AuthCardHeader>
-      <CardContent className="space-y-4">
-        {notice && signedOut && (
-          <div className="flex flex-col items-center gap-2 pt-2 pb-1 text-center">
-            <span className="bg-muted text-muted-foreground grid size-12 place-items-center rounded-full">
-              <LogOut className="size-5" aria-hidden />
-            </span>
-            <p role="status" className="text-base font-medium">
-              {notice}
-            </p>
-          </div>
-        )}
-        {notice && !signedOut && (
-          <div
-            role="status"
-            className="border-status-success/30 bg-status-success/10 flex items-start gap-2 rounded-md border px-3 py-2 text-sm"
-          >
-            <CheckCircle2
-              className="text-status-success mt-0.5 size-4 shrink-0"
-              aria-hidden
-            />
-            <span>{notice}</span>
-          </div>
+    <AuthCard title={t("title")} subtitle={t("subtitle")}>
+      <div className="au-stack">
+        {notice && (
+          <AuthNotice kind={signedOut ? "info" : "success"}>{notice}</AuthNotice>
         )}
         {warning && (
-          <div
-            role="status"
-            className="border-status-warning/30 bg-status-warning/10 rounded-md border px-3 py-2 text-sm"
+          <AuthNotice
+            kind="warning"
+            action={
+              ssoProblem && sso
+                ? { label: t("ui.retry"), href: ssoStartHref(locale, next) }
+                : undefined
+            }
           >
             {warning}
-          </div>
+          </AuthNotice>
         )}
         {sso ? (
           <>
-            <div className="space-y-2">
-              <Button variant="brand" size="lg" className="w-full" asChild>
-                {/* A plain link: the route handler answers with a redirect off-site. */}
-                <a href={ssoStartHref(locale, next)}>
-                  <LogIn />
-                  {t("continueWithSuliko")}
-                </a>
-              </Button>
-              <p className="text-muted-foreground text-center text-xs">
-                {t("ssoHint")}
-              </p>
-              <a
-                href={ssoStartHref(locale, next, { forceSignIn: true })}
-                className="text-muted-foreground hover:text-foreground block pt-1 text-center text-sm underline-offset-4 transition-colors hover:underline"
-              >
+            <div className="au-stack" style={{ gap: 8 }}>
+              {/* A plain link: the route handler answers with a redirect off-site. */}
+              <AuthLinkButton external href={ssoStartHref(locale, next)}>
+                {t("continueWithSuliko")}
+              </AuthLinkButton>
+              <p className="au-hint au-center" style={{ margin: 0 }}>{t("ssoHint")}</p>
+              <AuthLinkButton external variant="gh" href={ssoStartHref(locale, next, { forceSignIn: true })}>
                 {t("ssoOtherAccount")}
-              </a>
+              </AuthLinkButton>
             </div>
-            {/* Only by address (?password=1): for the few accounts with no
-                suliko.ge sign-in — platform staff — and as a way in should
-                suliko.ge be down. Everyone else signs in there. */}
-            {query.password && (
-              <div className="border-t pt-4">
+            {/* For the few accounts with no suliko.ge sign-in (platform staff),
+                and as a way in should suliko.ge be down. */}
+            {query.password ? (
+              <>
+                <div className="au-or">{t("ui.or")}</div>
                 <LoginForm next={next ?? ""} />
+              </>
+            ) : (
+              <div className="au-center">
+                <Link className="au-link" href={`/login?password=1${next ? `&next=${encodeURIComponent(next)}` : ""}`}>
+                  {t("ui.staffPassword")}
+                </Link>
               </div>
             )}
           </>
         ) : (
           <LoginForm next={next ?? ""} />
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </AuthCard>
   );
 }

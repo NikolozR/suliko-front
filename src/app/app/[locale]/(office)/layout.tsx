@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { getBillingUsage } from "@office/features/billing/api";
 import { getUnreadCount } from "@office/features/notifications/api";
 import { redirectTo } from "@office/i18n/navigation";
+import { SessionGuard } from "@office/shared/auth-ui/session-guard";
 import { planAllows } from "@office/shared/auth/plans";
 import { getSession } from "@office/shared/auth/session";
 import { signInAgain } from "@office/shared/auth/guards";
@@ -129,6 +130,7 @@ export default async function AppLayout({
       }
     >
       {children}
+      <SessionGuard />
       {/* Reads the address, so it needs its own boundary. */}
       <Suspense fallback={null}>
         <FlashToast />

@@ -26,6 +26,8 @@ export class ApiError extends Error {
     readonly detail: string,
     readonly code?: string,
     readonly body?: unknown,
+    /** Seconds from the Retry-After header of a 429, when the API sent one. */
+    readonly retryAfter?: number,
   ) {
     super(`${status}: ${detail}`);
     this.name = "ApiError";
@@ -205,6 +207,7 @@ export async function api<T>(path: string, options: ApiRequest = {}): Promise<T>
       problem.detail ?? problem.title ?? response.statusText,
       code,
       parsed,
+      parseRetryAfter(response.headers.get("retry-after")),
     );
   }
 
@@ -249,4 +252,10 @@ export async function apiRaw(
     // covers getting the response started, via the caller's own signal.
     signal: options.signal,
   } as RequestInit);
+}
+
+/** Retry-After is seconds (the only form this API sends); anything else is ignored. */
+function parseRetryAfter(value: string | null): number | undefined {
+  const n = value === null ? NaN : Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.ceil(n), 3600) : undefined;
 }

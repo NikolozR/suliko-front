@@ -5,8 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirectTo } from "@office/i18n/navigation";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import { getSession } from "@office/shared/auth/session";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthCard } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { TwoFactorForm } from "./two-factor-form";
@@ -56,27 +55,11 @@ export default async function TwoFactorPage({
   if (session.mfaSatisfied && !stepUp) redirectTo(next ?? "/dashboard", locale);
 
   return (
-    <Card className="w-full max-w-md">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">
-          {stepUp ? t("stepUpTitle") : t("twoFactorTitle")}
-        </h1>
-        <p className="text-sm text-white/80">
-          {stepUp ? t("stepUpSubtitle") : t("twoFactorSubtitle")}
-        </p>
-      </AuthCardHeader>
-      <CardContent>
-        {stepUp && (
-          <p className="text-muted-foreground mb-4 text-sm">
-            {t("stepUpBody")}
-          </p>
-        )}
-        <TwoFactorForm
-          username={session.username}
-          next={next ?? ""}
-          stepUp={stepUp}
-        />
-      </CardContent>
-    </Card>
+    <AuthCard
+      title={stepUp ? t("stepUpTitle") : t("twoFactorTitle")}
+      subtitle={stepUp ? t("stepUpBody") : t("twoFactorSubtitle")}
+    >
+      <TwoFactorForm username={session.username} next={next ?? ""} stepUp={stepUp} />
+    </AuthCard>
   );
 }

@@ -2,13 +2,11 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
 
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { Link } from "@office/i18n/navigation";
 import { verifyEmailAction, type VerifyEmailState } from "@office/shared/auth/actions";
-import { Button } from "@office/shared/components/ui/button";
+import { AuthLinkButton, StatusPage } from "@office/shared/auth-ui/components";
 
 /**
  * Spends the confirmation link, once, as soon as this mounts.
@@ -31,43 +29,24 @@ export function VerifyEmailClient({ token }: { token: string }) {
   }, [token]);
 
   if (state === null) {
-    return (
-      <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-        <Loader2 className="text-muted-foreground size-6 animate-spin" aria-hidden />
-        <p className="text-muted-foreground text-sm">{t("verifyingEmail")}</p>
-      </div>
-    );
+    return <StatusPage kind="info" busy title={t("verifyingEmail")} />;
   }
 
   if (state.error) {
     return (
-      <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-        <XCircle className="text-destructive size-8" aria-hidden />
-        <p className="font-medium">{t("verifyEmailFailedTitle")}</p>
-        <p className="text-muted-foreground text-sm">{state.error}</p>
-        <Button variant="outline" size="sm" className="w-full" asChild>
-          <Link href="/login">{t("backToLogin")}</Link>
-        </Button>
-      </div>
+      <StatusPage kind="warning" title={t("verifyEmailFailedTitle")} body={`${state.error} ${t("ui.linkReason")}`}>
+        <AuthLinkButton href="/login">{t("backToLogin")}</AuthLinkButton>
+      </StatusPage>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-      <CheckCircle2 className="text-status-success size-8" aria-hidden />
-      <p className="font-medium">{t("verifyEmailDoneTitle")}</p>
-      <p className="text-muted-foreground text-sm">{t("verifyEmailDoneBody")}</p>
-      <Button variant="brand" size="sm" className="w-full" asChild>
-        <Link
-          href={
-            state.tenantSlug
-              ? `/login?org=${encodeURIComponent(state.tenantSlug)}`
-              : "/login"
-          }
-        >
-          {t("continueToLogin")}
-        </Link>
-      </Button>
-    </div>
+    <StatusPage kind="success" title={t("verifyEmailDoneTitle")} body={t("verifyEmailDoneBody")}>
+      <AuthLinkButton
+        href={state.tenantSlug ? `/login?org=${encodeURIComponent(state.tenantSlug)}` : "/login"}
+      >
+        {t("continueToLogin")}
+      </AuthLinkButton>
+    </StatusPage>
   );
 }
