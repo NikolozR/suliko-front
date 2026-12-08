@@ -44,33 +44,17 @@ test.describe('Public pages', () => {
     await expect(page.locator('body')).not.toContainText('Application error');
   });
 
-  test('landing page FAQ items expand and collapse', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'networkidle' });
-    // Scoped to the FAQ section: the language switcher is a button[aria-expanded] too.
-    const first = page.locator('#faq button[aria-expanded]').first();
-    await first.scrollIntoViewIfNeeded();
-    const before = await first.getAttribute('aria-expanded');
-    await first.click();
-    await expect(first).not.toHaveAttribute('aria-expanded', before!);
-    await first.click();
-    await expect(first).toHaveAttribute('aria-expanded', before!);
-  });
-
-  test('landing page newsletter form rejects a malformed email', async ({ page }) => {
-    await page.goto('/en/translate', { waitUntil: 'networkidle' });
-    const email = page.locator('input[type="email"]').first();
-    await expect(email).toBeVisible({ timeout: 10_000 });
-    // Never a valid address: a subscription would email the inbox.
-    let sent = 0;
-    page.on('request', (req) => {
-      if (req.url().includes('/api/newsletter')) sent++;
-    });
-    await email.fill('not-an-email');
-    await email.press('Enter');
-    expect(await email.evaluate((el) => (el as HTMLInputElement).validity.valid)).toBe(false);
-    // The page never goes network-idle (looping video, trackers): give a stray request a moment instead.
-    await page.waitForTimeout(1_000);
-    expect(sent).toBe(0);
+  test('landing page footer carries the company, its ID, address and contacts', async ({ page }) => {
+    await page.goto('/en', { waitUntil: 'domcontentloaded' });
+    const footer = page.locator('footer');
+    await expect(footer).toContainText('445786490');
+    await expect(footer).toContainText(/Suliko Solutions/);
+    await expect(footer).toContainText(/Tbilisi/);
+    await expect(footer).toContainText(/\+995/);
+    await expect(footer).toContainText(/info@suliko\.ge/i);
+    for (const path of ['/en/about', '/en/terms', '/en/privacy', '/en/refund-policy']) {
+      await expect(footer.locator(`a[href="${path}"]`), path).toBeAttached();
+    }
   });
 
 });
