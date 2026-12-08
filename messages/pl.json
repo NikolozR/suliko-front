@@ -691,8 +691,30 @@
     "originalUnavailable": "Oryginalny plik nie jest już dostępny dla tego tłumaczenia. Nadal możesz czytać, edytować i pobrać przetłumaczony tekst."
   },
   "Profile": {
-    "sections": {"label": "Sekcje profilu", "account": "Konto", "billing": "Płatności", "security": "Bezpieczeństwo", "preferences": "Preferencje", "invite": "Zaproś znajomych"},
-    "subscription": {"title": "Subskrypcja", "plan": "Plan", "status": "Status", "pagesUsed": "Wykorzystane strony", "renewsOn": "Odnowienie", "accessUntil": "Dostęp do", "cancel": "Anuluj subskrypcję", "canceling": "Anulowanie…", "statuses": {"Active": "Aktywna", "PastDue": "Zaległa", "Canceled": "Anulowana", "Expired": "Wygasła"}},
+    "sections": {
+      "label": "Sekcje profilu",
+      "account": "Konto",
+      "billing": "Płatności",
+      "security": "Bezpieczeństwo",
+      "preferences": "Preferencje",
+      "invite": "Zaproś znajomych"
+    },
+    "subscription": {
+      "title": "Subskrypcja",
+      "plan": "Plan",
+      "status": "Status",
+      "pagesUsed": "Wykorzystane strony",
+      "renewsOn": "Odnowienie",
+      "accessUntil": "Dostęp do",
+      "cancel": "Anuluj subskrypcję",
+      "canceling": "Anulowanie…",
+      "statuses": {
+        "Active": "Aktywna",
+        "PastDue": "Zaległa",
+        "Canceled": "Anulowana",
+        "Expired": "Wygasła"
+      }
+    },
     "theme": "Motyw",
     "expiresIn": "Wygasa za {days, plural, one {# dzień} other {# dni}}",
     "expired": "Kredyty wygasły",
@@ -2609,6 +2631,7 @@
   "AdminNav": {
     "nav": "Sekcje administracji",
     "users": "Użytkownicy i płatności",
+    "tiers": "Tiers",
     "referrals": "Polecenia",
     "revenue": "Przychody",
     "promoCodes": "Kody promocyjne",
@@ -2681,6 +2704,30 @@
       "unavailable": "Edycja PDF jest teraz niedostępna. Spróbuj później.",
       "unsupported_script": "Poprawka zawiera litery, których nie mają czcionki PDF.",
       "failed": "Nie udało się ponownie utworzyć PDF. Zmiany zostały zachowane, spróbuj ponownie."
+    }
+  },
+  "AdminTiers": {
+    "title": "Tiers",
+    "hint": "Each person's tier decides what they see after signing in. Changes apply at once. Bank subscriptions are not live yet, so tiers are set here by hand.",
+    "loading": "Loading…",
+    "search": "Search by name, email or phone",
+    "none": "No users found.",
+    "prev": "Previous",
+    "next": "Next",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "confirmDowngrade": "Move {name} to {tier}? Their business data (clients, orders, finances) will be removed.",
+    "col": {
+      "user": "User",
+      "contact": "Email · phone",
+      "tier": "Tier"
+    },
+    "tier": {
+      "free": "Pay as you go",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
     }
   }
 }

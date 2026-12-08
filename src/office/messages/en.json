@@ -2496,7 +2496,7 @@
     },
     "superusers": {
       "title": "Superadmins",
-      "description": "Everyone who can open this console. People added here sign in with their suliko.ge email or phone number and their suliko.ge password.",
+      "description": "Everyone who can open this console. Admin rights come from the Suliko admin flag on a user; to add or remove someone, change it in Users. Everyone signs in with their Suliko account.",
       "listWhat": "The superadmin list",
       "col": {
         "person": "Person",
@@ -2504,7 +2504,7 @@
         "lastSeen": "Last seen"
       },
       "signInSuliko": "suliko.ge account",
-      "signInOffice": "Office password",
+      "signInOffice": "Old separate password",
       "disabled": "Disabled",
       "never": "Never",
       "you": "This is you",

@@ -692,8 +692,30 @@
     "stageFinalize": "Finalizing"
   },
   "Profile": {
-    "sections": {"label": "Profile sections", "account": "Account", "billing": "Billing", "security": "Security", "preferences": "Preferences", "invite": "Invite friends"},
-    "subscription": {"title": "Subscription", "plan": "Plan", "status": "Status", "pagesUsed": "Pages used", "renewsOn": "Renews on", "accessUntil": "Access until", "cancel": "Cancel subscription", "canceling": "Canceling…", "statuses": {"Active": "Active", "PastDue": "Past due", "Canceled": "Canceled", "Expired": "Expired"}},
+    "sections": {
+      "label": "Profile sections",
+      "account": "Account",
+      "billing": "Billing",
+      "security": "Security",
+      "preferences": "Preferences",
+      "invite": "Invite friends"
+    },
+    "subscription": {
+      "title": "Subscription",
+      "plan": "Plan",
+      "status": "Status",
+      "pagesUsed": "Pages used",
+      "renewsOn": "Renews on",
+      "accessUntil": "Access until",
+      "cancel": "Cancel subscription",
+      "canceling": "Canceling…",
+      "statuses": {
+        "Active": "Active",
+        "PastDue": "Past due",
+        "Canceled": "Canceled",
+        "Expired": "Expired"
+      }
+    },
     "theme": "Theme",
     "expiresIn": "Expires in {days, plural, one {# day} other {# days}}",
     "expired": "Credits expired",
@@ -2610,6 +2632,7 @@
   "AdminNav": {
     "nav": "Admin sections",
     "users": "Users and payments",
+    "tiers": "Tiers",
     "referrals": "Referrals",
     "revenue": "Revenue",
     "promoCodes": "Promo codes",
@@ -2857,6 +2880,30 @@
       "unavailable": "PDF editing is not available right now. Try again later.",
       "unsupported_script": "A correction uses letters the PDF fonts do not have.",
       "failed": "The PDF could not be made again. Your changes are kept, so try again."
+    }
+  },
+  "AdminTiers": {
+    "title": "Tiers",
+    "hint": "Each person's tier decides what they see after signing in. Changes apply at once. Bank subscriptions are not live yet, so tiers are set here by hand.",
+    "loading": "Loading…",
+    "search": "Search by name, email or phone",
+    "none": "No users found.",
+    "prev": "Previous",
+    "next": "Next",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "confirmDowngrade": "Move {name} to {tier}? Their business data (clients, orders, finances) will be removed.",
+    "col": {
+      "user": "User",
+      "contact": "Email · phone",
+      "tier": "Tier"
+    },
+    "tier": {
+      "free": "Pay as you go",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
     }
   }
 }

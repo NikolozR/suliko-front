@@ -2631,6 +2631,7 @@
   "AdminNav": {
     "nav": "Ադմինի բաժիններ",
     "users": "Օգտատերեր և վճարումներ",
+    "tiers": "Tiers",
     "referrals": "Հրավերներ",
     "revenue": "Եկամուտ",
     "promoCodes": "Պրոմո կոդեր",
@@ -2867,6 +2868,30 @@
       "unavailable": "PDF-ի խմբագրումը հիմա հասանելի չէ։ Փորձեք ավելի ուշ։",
       "unsupported_script": "Ուղղման մեջ կան տառեր, որոնք PDF-ի տառատեսակներում չկան։",
       "failed": "PDF-ը հնարավոր չեղավ նորից ստեղծել։ Ձեր փոփոխությունները պահպանված են, փորձեք կրկին։"
+    }
+  },
+  "AdminTiers": {
+    "title": "Tiers",
+    "hint": "Each person's tier decides what they see after signing in. Changes apply at once. Bank subscriptions are not live yet, so tiers are set here by hand.",
+    "loading": "Loading…",
+    "search": "Search by name, email or phone",
+    "none": "No users found.",
+    "prev": "Previous",
+    "next": "Next",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "confirmDowngrade": "Move {name} to {tier}? Their business data (clients, orders, finances) will be removed.",
+    "col": {
+      "user": "User",
+      "contact": "Email · phone",
+      "tier": "Tier"
+    },
+    "tier": {
+      "free": "Pay as you go",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
     }
   }
 }
