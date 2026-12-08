@@ -274,7 +274,7 @@
       "newLink": "Send me a new link",
       "toSignIn": "Back to sign in"
     },
-    "title": "Suliko Office",
+    "title": "Suliko",
     "subtitle": "Translation management",
     "organisation": "Organisation",
     "username": "Username",
@@ -413,7 +413,7 @@
     "signInAgain": "Sign in",
     "signInOther": "Use another account",
     "continueWithSuliko": "Continue with suliko.ge",
-    "ssoHint": "One account for Suliko and Suliko Office: sign in with your password or Google.",
+    "ssoHint": "One account for all of Suliko: sign in with your password or Google.",
     "ssoOtherAccount": "Use a different suliko.ge account",
     "usePassword": "Sign in with a password instead",
     "ssoExpired": "Your sign-in took too long. Continue with suliko.ge again.",
@@ -459,12 +459,12 @@
       "accepting": "Accepting the invitation…",
       "failedTitle": "This invitation cannot be used",
       "doneTitle": "You've joined {name}",
-      "doneBody": "Sign in to Suliko Office as usual, then choose it."
+      "doneBody": "Sign in to Suliko as usual, then choose it."
     },
     "loginName": "Email or phone",
     "forgotManagedNote": "Your password lives on suliko.ge: we'll email a reset link. Signed up by phone? Reset it on suliko.ge.",
     "passwordManagedTitle": "Your password is kept on suliko.ge",
-    "passwordManagedBody": "Suliko Office signs you in with your suliko.ge password, so it is changed there. After changing it, sign in here again with the new one.",
+    "passwordManagedBody": "Suliko signs you in with your suliko.ge password, so it is changed there. After changing it, sign in here again with the new one.",
     "passwordManagedLink": "Change it on suliko.ge",
     "leftDone": "Your access to the organisation is closed. An owner can switch it back on.",
     "dangerTitle": "Deactivate or delete account",
