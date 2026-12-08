@@ -1,6 +1,8 @@
 "use client";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
+import LockedFeatureDialog from "./LockedFeatureDialog";
+import { COMPANY_EMAIL } from "@/shared/constants/company";
+import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
@@ -98,12 +100,14 @@ interface SidebarProps {
    * this person may open, or null without an Office session.
    */
   office?: OfficeNavEntry[] | null;
+  /** The person's plan, for the "Your plan" line of a locked module's explanation. */
+  currentTier?: Tier;
 }
 
 /** Office's icon and colour for a module, from its own navigation. */
 const OFFICE_ITEMS = new Map(NAVIGATION.flatMap((section) => section.items).map((item) => [item.href, item]));
 
-export default function Sidebar({ initialUserProfile, office = null }: SidebarProps) {
+export default function Sidebar({ initialUserProfile, office = null, currentTier = DEFAULT_TIER }: SidebarProps) {
   const pathname = usePathname();
   const { token } = useAuthStore();
   const { userProfile, setUserProfile } = useUserStore();
@@ -389,26 +393,20 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
           </div>
         )}
       </aside>
-      <Dialog open={lockedItem !== null} onOpenChange={(open) => !open && setLockedItem(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("lockedTitle")}</DialogTitle>
-            <DialogDescription>
-              {lockedItem && t("lockedBody", { feature: lockedItem.label })}
-              {lockedItem?.requires && ` ${t("lockedFrom", { plan: t(`tierNames.${lockedItem.requires}`) })}`}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Link
-              href="/plans"
-              onClick={() => setLockedItem(null)}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium"
-            >
-              {t("lockedAction")}
-            </Link>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <LockedFeatureDialog
+        item={
+          lockedItem
+            ? {
+                ...lockedItem,
+                Icon: OFFICE_ITEMS.get(lockedItem.href)?.icon ?? Briefcase,
+                inkClass: OFFICE_ITEMS.get(lockedItem.href) ? HUE_CLASSES[OFFICE_ITEMS.get(lockedItem.href)!.hue].ink : "",
+              }
+            : null
+        }
+        current={currentTier}
+        salesEmail={COMPANY_EMAIL}
+        onClose={() => setLockedItem(null)}
+      />
 
     </>
   );

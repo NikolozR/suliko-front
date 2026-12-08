@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { getUserProfile } from "@/features/auth/services/userService";
 import ResponsiveMainContent from "@/shared/components/ResponsiveMainContent";
 import { OfficePresenceProvider } from "@/features/onboarding/components/FirstRunCard";
+import { tierFromOfficePlan } from "@/shared/entitlements";
 import { lockedNav, officeContext } from "@/shared/nav/officeNav";
 import { ZoneGuard } from "@office/shared/components/zone-guard";
 import { enabledLocalModules } from "@office/i18n/office-path";
@@ -62,7 +63,7 @@ export default async function MainLayout({
             every page load (ResponsiveMainContent keeps it in sync afterwards). */}
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_WIDTH_SCRIPT }} />
         <Topbar initiallySignedIn={Boolean(userProfile)} office={office} />
-        <Sidebar initialUserProfile={userProfile} office={office?.nav ?? (locked.length > 0 ? locked : null)} />
+        <Sidebar initialUserProfile={userProfile} office={office?.nav ?? (locked.length > 0 ? locked : null)} currentTier={tierFromOfficePlan(office?.plan)} />
         <ResponsiveMainContent>
           {children}
         </ResponsiveMainContent>
