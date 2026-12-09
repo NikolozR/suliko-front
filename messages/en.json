@@ -2647,5 +2647,77 @@
       "freelancer": "Freelancer",
       "bureau": "Bureau"
     }
+  },
+  "LockedDialog": {
+    "title": "Unlock {feature}",
+    "included": "Included from the {plan} plan.",
+    "upgrade": "Upgrade to {plan}",
+    "now": "Your plan now",
+    "payg": "Pay as you go",
+    "starter": "Starter",
+    "fromPrice": "from {price} GEL",
+    "price": "{price} GEL",
+    "priceMonth": "{price} GEL / month",
+    "perMonth": "/ month",
+    "stackLabel": "Plan layers: each plan includes the ones below it. The highlighted plan includes this feature.",
+    "tiers": {
+      "free": "Free",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
+    },
+    "cards": {
+      "translations": {
+        "a": "Deadlines",
+        "b": "Files",
+        "c": "Delivery"
+      },
+      "clients": {
+        "a": "Contacts",
+        "b": "History",
+        "c": "Search"
+      },
+      "finances": {
+        "a": "Invoices",
+        "b": "Payments",
+        "c": "Totals"
+      },
+      "calculator": {
+        "a": "Quotes",
+        "b": "Pages",
+        "c": "Rates"
+      },
+      "dashboard": {
+        "a": "Overview",
+        "b": "Due soon",
+        "c": "Shortcuts"
+      },
+      "translators": {
+        "a": "Team",
+        "b": "Languages",
+        "c": "Assign"
+      },
+      "notaries": {
+        "a": "Notaries",
+        "b": "Contacts",
+        "c": "Copies"
+      },
+      "notifications": {
+        "a": "Alerts",
+        "b": "Status",
+        "c": "Team feed"
+      },
+      "reports": {
+        "a": "Revenue",
+        "b": "By client",
+        "c": "Export"
+      },
+      "users": {
+        "a": "Invites",
+        "b": "Roles",
+        "c": "Access"
+      }
+    }
   }
 }
