@@ -526,6 +526,7 @@
     "dragAndDrop": "Przeciągnij i upuść plik lub kliknij, aby wybrać",
     "dropFiles": "Upuść pliki tutaj",
     "supportedFormats": "Obsługiwane: PDF, DOCX, DOC, TXT, MD, SRT, JPG, PNG. Do {max}.",
+    "formatsShort": "PDF, Word, tekst, obrazy · do {max}",
     "dropRejected": "Ten typ pliku nie jest obsługiwany",
     "pasteFromClipboard": "lub naciśnij Ctrl+V, aby wkleić obraz ze schowka",
     "pageCountWarning": "⚠️ Dokumenty powyżej 4 stron mogą powodować problemy z przetwarzaniem i saldem; nie wszystkie strony mogą zostać przetłumaczone. Zalecamy podzielić plik na części do 3 stron i przesyłać je osobno.",

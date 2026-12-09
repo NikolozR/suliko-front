@@ -219,7 +219,7 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
           : "w-56 lg:w-64"
           }`}
       >
-        <nav className="custom_scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-0.5">
+        <nav className="custom_scroll no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-0.5">
           {visibleNavItems.map(({ label, href, icon: Icon, disabled }) => (
             disabled ? (
               <span
