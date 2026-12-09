@@ -67,7 +67,7 @@ export default async function MainLayout({
         <ResponsiveMainContent>
           {children}
         </ResponsiveMainContent>
-        <MobileBottomNav office={office} />
+        <MobileBottomNav office={office} modules={office?.nav ?? (locked.length > 0 ? locked : null)} currentTier={tierFromApi(userProfile?.tier) ?? tierFromOfficePlan(office?.plan)} />
       </div>
       </OfficePresenceProvider>
       <ShortcutsDialog />
