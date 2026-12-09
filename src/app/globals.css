@@ -1392,3 +1392,13 @@ html.dark .sidebar-main {
 @keyframes xlsx-flow{to{background-position:-200% 0}}
 @keyframes xlsx-pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.55)}50%{box-shadow:0 0 0 6px rgba(59,130,246,0)}}
 @keyframes xlsx-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Scrolls, but shows no scrollbar (sidebar) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
