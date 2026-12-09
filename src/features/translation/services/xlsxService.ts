@@ -33,6 +33,20 @@ export const takePendingXlsx = (): PendingXlsx | null => {
   return taken;
 };
 
+/**
+ * A file name for the screen. Some systems save a Cyrillic or Georgian name as its UTF-8 bytes in
+ * hex ("_D0_A0_D0_B0" for "Ра"); those runs are turned back into letters where they decode, and
+ * left as they are where they do not.
+ */
+export const displayFileName = (name: string): string =>
+  name.replace(/(?:_[0-9A-Fa-f]{2}){2,}/g, (run) => {
+    try {
+      return decodeURIComponent(run.replace(/_/g, "%"));
+    } catch {
+      return run;
+    }
+  });
+
 export const isXlsxName = (name: string): boolean => /\.xlsx$/i.test(name);
 
 /** What the API refuses with, in the words the page has for it. Nothing was charged for any of them. */

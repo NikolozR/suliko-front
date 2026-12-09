@@ -8,9 +8,13 @@ import { Link } from "@/i18n/navigation";
 import { TRANSLATION_MODEL } from "@/shared/constants/translationModel";
 import { useUserStore } from "@/features/auth";
 import LanguageSelect from "./LanguageSelect";
+import ProgressBar from "@/shared/components/ProgressBar";
 import { useJobStage } from "../hooks/useJobStage";
+import { computeProgress, isRunningLong } from "../utils/jobProgress";
+import { estimateDurationMs } from "../utils/translationEta";
 import { AuthModal, useAuthStore } from "@/features/auth";
 import {
+  displayFileName,
   downloadXlsx,
   isXlsxName,
   MAX_XLSX_BYTES,
@@ -121,7 +125,7 @@ const XlsxTranslationPage = () => {
       const blob = await downloadXlsx(job.jobId);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = job.fileName.replace(/\.xlsx$/i, "") + " - translated.xlsx";
+      link.download = displayFileName(job.fileName).replace(/\.xlsx$/i, "") + " - translated.xlsx";
       link.click();
       URL.revokeObjectURL(link.href);
     } catch {
@@ -130,6 +134,35 @@ const XlsxTranslationPage = () => {
       setDownloading(false);
     }
   };
+
+  // Time since the job started, for the estimate and for saying so when it runs long.
+  const startedAt = useRef(0);
+  const highest = useRef(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => {
+    if (!job) {
+      highest.current = 0;
+      setElapsedMs(0);
+      return;
+    }
+    startedAt.current = Date.now();
+    if (status.outcome !== "running") return;
+    const id = setInterval(() => setElapsedMs(Date.now() - startedAt.current), 1000);
+    return () => clearInterval(id);
+  }, [job, status.outcome]);
+
+  const expectedMs = job ? estimateDurationMs(job.pages) : 0;
+  const progress = computeProgress({
+    stage: status.stage,
+    sectionsDone: status.sectionsDone,
+    sectionsTotal: status.sectionsTotal,
+    elapsedMs,
+    expectedMs,
+  });
+  // The bar only moves forward.
+  highest.current = Math.max(highest.current, progress.percent);
+  const runningLong = !!job && status.stage === "translating" && isRunningLong(elapsedMs, expectedMs);
+  const hasSections = !!status.sectionsTotal && status.sectionsDone !== null;
 
   const phase =
     uploading !== null
@@ -153,10 +186,12 @@ const XlsxTranslationPage = () => {
               pick(e.dataTransfer.files?.[0]);
             }}
             disabled={running}
-            className="w-full rounded-lg border-2 border-dashed p-8 text-center hover:bg-muted/50 disabled:opacity-60"
+            className="w-full min-w-0 overflow-hidden rounded-lg border-2 border-dashed p-8 text-center hover:bg-muted/50 disabled:opacity-60"
           >
             <FileSpreadsheet className="mx-auto mb-2 h-8 w-8 text-suliko-default-color" />
-            <span className="block font-medium">{file ? file.name : t("choose")}</span>
+            <span className="block truncate font-medium" title={file ? displayFileName(file.name) : undefined}>
+              {file ? displayFileName(file.name) : t("choose")}
+            </span>
             <span className="block text-sm text-muted-foreground">{t("hint", { mb: MAX_XLSX_BYTES / (1024 * 1024) })}</span>
           </button>
           <input
@@ -207,10 +242,25 @@ const XlsxTranslationPage = () => {
           )}
 
           {running && (
-            <p className="flex items-center gap-2 text-sm" role="status">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {phase}
-            </p>
+            <div role="status" aria-live="polite" className="space-y-2">
+              <p className="flex items-center gap-2 text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {phase}
+              </p>
+              {job && (
+                <>
+                  <ProgressBar value={highest.current} size="md" tone="brand" label={phase} />
+                  <p className="text-[13px] text-muted-foreground">
+                    {runningLong
+                      ? t("runningLong")
+                      : hasSections
+                        ? t("sectionsDone", { done: status.sectionsDone ?? 0, total: status.sectionsTotal ?? 0 })
+                        : t("estimate", { minutes: Math.max(1, Math.round(expectedMs / 60_000)) })}
+                  </p>
+                  <p className="text-[13px] text-muted-foreground">{t("keepOpen")}</p>
+                </>
+              )}
+            </div>
           )}
 
           {job && status.outcome === "failed" && (
