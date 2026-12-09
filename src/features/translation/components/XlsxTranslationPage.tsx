@@ -9,10 +9,12 @@ import { TRANSLATION_MODEL } from "@/shared/constants/translationModel";
 import { useUserStore } from "@/features/auth";
 import LanguageSelect from "./LanguageSelect";
 import { useJobStage } from "../hooks/useJobStage";
+import { AuthModal, useAuthStore } from "@/features/auth";
 import {
   downloadXlsx,
   isXlsxName,
   MAX_XLSX_BYTES,
+  takePendingXlsx,
   translateXlsx,
   XLSX_CHARACTERS_PER_PAGE,
   XlsxError,
@@ -37,6 +39,9 @@ const XlsxTranslationPage = () => {
   const [job, setJob] = useState<{ jobId: string; pages: number; fileName: string } | null>(null);
   const [downloading, setDownloading] = useState(false);
 
+  const token = useAuthStore((s) => s.token);
+  const [showAuth, setShowAuth] = useState(false);
+
   const status = useJobStage(job?.jobId ?? null);
   const running = uploading !== null || (!!job && status.outcome === "running");
 
@@ -45,38 +50,69 @@ const XlsxTranslationPage = () => {
     if (job && status.outcome !== "running") void fetchUserProfile?.(3, 1000);
   }, [job, status.outcome, fetchUserProfile]);
 
-  const pick = (chosen: File | null | undefined) => {
+  /** The file if it can be translated, otherwise says why and returns null. */
+  const check = (chosen: File | null | undefined): File | null => {
     setError(null);
     setJob(null);
-    if (!chosen) return;
-    if (!isXlsxName(chosen.name)) return setError(t("errors.unsupportedFile"));
-    if (chosen.size > MAX_XLSX_BYTES) return setError(t("errors.tooLarge", { mb: MAX_XLSX_BYTES / (1024 * 1024) }));
-    setFile(chosen);
+    if (!chosen) return null;
+    if (!isXlsxName(chosen.name)) {
+      setError(t("errors.unsupportedFile"));
+      return null;
+    }
+    if (chosen.size > MAX_XLSX_BYTES) {
+      setError(t("errors.tooLarge", { mb: MAX_XLSX_BYTES / (1024 * 1024) }));
+      return null;
+    }
+    return chosen;
   };
 
-  const canStart = !!file && sourceId > 0 && targetId > 0 && !running;
+  const pick = (chosen: File | null | undefined) => {
+    const ok = check(chosen);
+    if (ok) setFile(ok);
+  };
 
-  const start = async () => {
-    if (!file || !canStart) return;
+  // The source language is optional: left on automatic, the API finds it from the text.
+  const canStart = !!file && targetId > 0 && !running;
+
+  const start = async (chosen: File | null = file, source: number = sourceId, target: number = targetId) => {
+    if (!chosen || target <= 0 || running) return;
+    if (!token) return setShowAuth(true);
     setError(null);
     setJob(null);
     setUploading(0);
     try {
       const started = await translateXlsx({
-        file,
-        sourceLanguageId: sourceId,
-        targetLanguageId: targetId,
+        file: chosen,
+        sourceLanguageId: source,
+        targetLanguageId: target,
         model: TRANSLATION_MODEL,
         instructions: notes,
         onUploadProgress: setUploading,
       });
-      setJob({ jobId: started.jobId, pages: started.pageCount, fileName: file.name });
+      setJob({ jobId: started.jobId, pages: started.pageCount, fileName: chosen.name });
     } catch (err) {
       setError(err instanceof XlsxError && err.reason !== "unknown" ? t(`errors.${err.reason}`) : t("errors.unknown"));
     } finally {
       setUploading(null);
     }
   };
+
+  // A spreadsheet chosen on the document screen arrives here with its languages and is translated at
+  // once. It starts as soon as the target language is known; the page is signed in or asks to be.
+  const taken = useRef(false);
+  useEffect(() => {
+    if (taken.current) return;
+    taken.current = true;
+    const arrived = takePendingXlsx();
+    if (!arrived) return;
+    const ok = check(arrived.file);
+    if (!ok) return;
+    setFile(ok);
+    setSourceId(arrived.sourceLanguageId);
+    setTargetId(arrived.targetLanguageId);
+    if (arrived.targetLanguageId > 0) void start(ok, arrived.sourceLanguageId, arrived.targetLanguageId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const download = async () => {
     if (!job) return;
@@ -138,7 +174,7 @@ const XlsxTranslationPage = () => {
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">{t("from")}</label>
-              <LanguageSelect value={sourceId} onChange={setSourceId} />
+              <LanguageSelect value={sourceId} onChange={setSourceId} detectOption={t("detect")} />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium">{t("to")}</label>
@@ -201,7 +237,7 @@ const XlsxTranslationPage = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={start}
+              onClick={() => void start()}
               disabled={!canStart}
               className="inline-flex items-center gap-2 rounded-md bg-suliko-default-color px-4 py-2 text-white disabled:opacity-50"
             >
@@ -214,6 +250,7 @@ const XlsxTranslationPage = () => {
           </div>
         </div>
       </div>
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
     </div>
   );
 };
