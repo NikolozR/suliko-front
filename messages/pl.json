@@ -2467,5 +2467,77 @@
       "freelancer": "Freelancer",
       "bureau": "Bureau"
     }
+  },
+  "LockedDialog": {
+    "title": "Odblokuj: {feature}",
+    "included": "Wchodzi w skład planu {plan}.",
+    "upgrade": "Przejdź na plan {plan}",
+    "now": "Twój plan",
+    "payg": "Płać za użycie",
+    "starter": "Starter",
+    "fromPrice": "od {price} ₾",
+    "price": "{price} ₾",
+    "priceMonth": "{price} ₾ / mies.",
+    "perMonth": "/ mies.",
+    "stackLabel": "Warstwy planów: każdy plan zawiera te poniżej. Wyróżniony plan zawiera tę funkcję.",
+    "tiers": {
+      "free": "Płać za użycie",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
+    },
+    "cards": {
+      "translations": {
+        "a": "Terminy",
+        "b": "Pliki",
+        "c": "Dostawa"
+      },
+      "clients": {
+        "a": "Kontakty",
+        "b": "Historia",
+        "c": "Wyszukiwanie"
+      },
+      "finances": {
+        "a": "Faktury",
+        "b": "Płatności",
+        "c": "Sumy"
+      },
+      "calculator": {
+        "a": "Wyceny",
+        "b": "Strony",
+        "c": "Stawki"
+      },
+      "dashboard": {
+        "a": "Przegląd",
+        "b": "Wkrótce termin",
+        "c": "Skróty"
+      },
+      "translators": {
+        "a": "Zespół",
+        "b": "Języki",
+        "c": "Przydziel"
+      },
+      "notaries": {
+        "a": "Notariusze",
+        "b": "Kontakty",
+        "c": "Kopie"
+      },
+      "notifications": {
+        "a": "Alerty",
+        "b": "Status",
+        "c": "Aktywność zespołu"
+      },
+      "reports": {
+        "a": "Przychody",
+        "b": "Wg klienta",
+        "c": "Eksport"
+      },
+      "users": {
+        "a": "Zaproszenia",
+        "b": "Role",
+        "c": "Dostęp"
+      }
+    }
   }
 }
