@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { Plus, FolderOpen, History, HelpCircle, User, ClipboardList, Briefcase } from "lucide-react";
+import { Plus, History, HelpCircle, User, ClipboardList, Briefcase } from "lucide-react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLocale, useTranslations } from "next-intl";
 import { OFFICE_URL, officeLocale } from "@/features/sulikoOffice/lib/officeLinks";
@@ -35,10 +35,10 @@ export default function MobileBottomNav({ office = null }: { office?: OfficeCont
       },
     },
     // Signed in: Help is on the Profile page, with Feedback and the language,
-    // which leaves room for the orders bureaus have assigned.
+    // which leaves room for the orders bureaus have assigned. Projects stay in
+    // the desktop sidebar only, to keep the bar to five items.
     ...(token
       ? [
-          { label: t("projects"), href: "/projects" as const, icon: FolderOpen },
           { label: t("history"), href: "/history" as const, icon: History },
           { label: t("orders"), href: "/assignments" as const, icon: ClipboardList },
           { label: t("profile"), href: "/profile" as const, icon: User },
