@@ -9,6 +9,7 @@ import { useUserStore } from "@/features/auth";
 
 const DocumentTranslationPage = () => {
   const t = useTranslations('MainContent');
+  const tXlsx = useTranslations('XlsxTranslation');
   const pathname = usePathname();
   const { userProfile } = useUserStore();
 
@@ -54,6 +55,12 @@ const DocumentTranslationPage = () => {
             </div>
           </div>
         </div>
+
+        <p className="mb-4 text-sm text-muted-foreground">
+          <Link href="/excel" className="underline">
+            {tXlsx('linkFromDocuments')}
+          </Link>
+        </p>
 
         <DocumentTranslationCard />
       </div>
