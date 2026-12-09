@@ -47,6 +47,14 @@ export const displayFileName = (name: string): string =>
     }
   });
 
+/** A long name with its middle cut out ("Расшифровка…Kaz.xlsx"), so both the start and the ending show. */
+export const shortFileName = (name: string, max = 40): string => {
+  if (name.length <= max) return name;
+  const keep = max - 1;
+  const tail = Math.ceil(keep * 0.4);
+  return `${name.slice(0, keep - tail)}…${name.slice(name.length - tail)}`;
+};
+
 export const isXlsxName = (name: string): boolean => /\.xlsx$/i.test(name);
 
 /** What the API refuses with, in the words the page has for it. Nothing was charged for any of them. */

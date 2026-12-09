@@ -18,6 +18,7 @@ import {
   downloadXlsx,
   isXlsxName,
   MAX_XLSX_BYTES,
+  shortFileName,
   takePendingXlsx,
   translateXlsx,
   XLSX_CHARACTERS_PER_PAGE,
@@ -101,8 +102,8 @@ const XlsxTranslationPage = () => {
     }
   };
 
-  // A spreadsheet chosen on the document screen arrives here with its languages and is translated at
-  // once. It starts as soon as the target language is known; the page is signed in or asks to be.
+  // A spreadsheet chosen on the document screen arrives here with the languages picked there. It is
+  // only filled in: the person may want other languages, so it starts when they press Translate.
   const taken = useRef(false);
   useEffect(() => {
     if (taken.current) return;
@@ -114,7 +115,6 @@ const XlsxTranslationPage = () => {
     setFile(ok);
     setSourceId(arrived.sourceLanguageId);
     setTargetId(arrived.targetLanguageId);
-    if (arrived.targetLanguageId > 0) void start(ok, arrived.sourceLanguageId, arrived.targetLanguageId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -190,7 +190,7 @@ const XlsxTranslationPage = () => {
           >
             <FileSpreadsheet className="mx-auto mb-2 h-8 w-8 text-suliko-default-color" />
             <span className="block truncate font-medium" title={file ? displayFileName(file.name) : undefined}>
-              {file ? displayFileName(file.name) : t("choose")}
+              {file ? shortFileName(displayFileName(file.name)) : t("choose")}
             </span>
             <span className="block text-sm text-muted-foreground">{t("hint", { mb: MAX_XLSX_BYTES / (1024 * 1024) })}</span>
           </button>
