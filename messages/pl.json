@@ -26,6 +26,7 @@
     "choose": "Choose an Excel file or drop it here",
     "hint": "Only .xlsx, up to {mb} MB",
     "from": "Translate from",
+    "detect": "Detect automatically",
     "to": "Translate to",
     "notes": "Notes for the translator (optional)",
     "notesPlaceholder": "Names, terms or anything to keep as it is",

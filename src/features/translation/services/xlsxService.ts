@@ -9,6 +9,30 @@ export const MAX_XLSX_BYTES = 20 * 1024 * 1024;
 /** One page of balance for every this many characters of text. */
 export const XLSX_CHARACTERS_PER_PAGE = 1800;
 
+/**
+ * An .xlsx chosen on the document screen goes to the Excel page, which translates it: the file and
+ * the languages picked there are handed over here (a File cannot travel in a URL). Held in memory
+ * for the one navigation; `takePendingXlsx` empties it.
+ */
+export interface PendingXlsx {
+  file: File;
+  /** 0: not chosen ("automatic detection"). */
+  sourceLanguageId: number;
+  targetLanguageId: number;
+}
+
+let pending: PendingXlsx | null = null;
+
+export const handOverXlsx = (next: PendingXlsx): void => {
+  pending = next;
+};
+
+export const takePendingXlsx = (): PendingXlsx | null => {
+  const taken = pending;
+  pending = null;
+  return taken;
+};
+
 export const isXlsxName = (name: string): boolean => /\.xlsx$/i.test(name);
 
 /** What the API refuses with, in the words the page has for it. Nothing was charged for any of them. */
@@ -40,7 +64,8 @@ export class XlsxError extends Error {
 
 export interface XlsxParams {
   file: File;
-  sourceLanguageId: number;
+  /** 0 or missing: the API finds it from the text. */
+  sourceLanguageId?: number;
   targetLanguageId: number;
   model: number;
   instructions?: string;
@@ -78,7 +103,7 @@ export async function translateXlsx(params: XlsxParams): Promise<{ jobId: string
 
   const form = new FormData();
   form.append("File", params.file);
-  form.append("SourceLanguageId", String(params.sourceLanguageId));
+  if (params.sourceLanguageId) form.append("SourceLanguageId", String(params.sourceLanguageId));
   form.append("TargetLanguageId", String(params.targetLanguageId));
   form.append("Model", String(params.model));
   if (params.instructions?.trim()) form.append("Instructions", params.instructions.trim());
