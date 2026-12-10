@@ -11,6 +11,7 @@ import { SidebarLanguageSelector } from "./SidebarLanguageSelector";
 import {
   Plus,
   FolderOpen,
+  FileText,
   HelpCircle,
   MessageSquare,
   ChevronDown,
@@ -286,6 +287,26 @@ export default function Sidebar({ initialUserProfile, office = null }: SidebarPr
                 <>
                   <span className="whitespace-nowrap truncate">{t("projects")}</span>
                   <ShortcutHint href="/projects" />
+                </>
+              )}
+            </Link>
+          )}
+
+          {token && (
+            <Link
+              href="/templates"
+              className={`sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/templates" || pathname?.startsWith("/templates/")
+                ? "sidebar-item-active font-medium"
+                : ""
+                } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
+              aria-current={pathname === "/templates" || pathname?.startsWith("/templates/") ? "page" : undefined}
+              title={effectiveIsCollapsed ? hintTitle(t("myTemplates"), "/templates") : undefined}
+            >
+              <FileText className="size-4 shrink-0" />
+              {!effectiveIsCollapsed && (
+                <>
+                  <span className="whitespace-nowrap truncate">{t("myTemplates")}</span>
+                  <ShortcutHint href="/templates" />
                 </>
               )}
             </Link>

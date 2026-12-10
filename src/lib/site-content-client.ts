@@ -7,7 +7,7 @@ import { API_BASE_URL } from "@/shared/constants/api";
 // Uploads go there directly too, so no 4.5 MB Vercel function sits in their way.
 
 /** Calls the API as the signed-in user, renewing the sign-in once if it has run out. */
-async function call(path: string, init: RequestInit = {}): Promise<Response> {
+export async function call(path: string, init: RequestInit = {}): Promise<Response> {
   const { token, refreshToken, setToken, setRefreshToken } = useAuthStore.getState();
   if (!token) throw new Error("You are not signed in.");
 
@@ -35,7 +35,7 @@ async function expectOk<T>(res: Response, fallback: string): Promise<T> {
   throw new Error((data && (data.error || data.message || data.title)) || fallback);
 }
 
-function upload(path: string, file: File) {
+export function upload(path: string, file: File) {
   const form = new FormData();
   form.append("file", file);
   return call(path, { method: "POST", body: form });
