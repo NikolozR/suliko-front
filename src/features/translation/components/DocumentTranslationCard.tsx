@@ -1112,7 +1112,7 @@ const DocumentTranslationCard = () => {
       {!activeJob && <OrderSourceBanner state={orderSource} linked={orderOfFile} />}
       <div className={translatedMarkdown ? "flex gap-8" : undefined}>
         <Card className="border-none flex-1 min-w-0 relative">
-          <CardHeader>
+          <CardHeader className="px-4 sm:px-6">
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <CardTitle className="flex items-center gap-2 text-foreground">
@@ -1162,7 +1162,7 @@ const DocumentTranslationCard = () => {
               </div> */}
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 sm:px-6">
             <form onSubmit={handleFormSubmit}>
               {/* Unified select row: source, swap, target, model */}
               {!isOcrOnly && (
@@ -1176,8 +1176,9 @@ const DocumentTranslationCard = () => {
                       detectOption={tCommon("automaticDetection")}
                     />
                   </div>
-                  {/* Swap button */}
-                  <div className="flex flex-col justify-end">
+                  {/* Swap button: centred between the stacked selects on
+                      phones, bottom-aligned in the row from sm up. */}
+                  <div className="flex justify-center sm:flex-col sm:justify-end">
                     <Button
                       type="button"
                       variant="outline"

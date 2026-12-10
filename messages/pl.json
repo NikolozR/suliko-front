@@ -525,6 +525,7 @@
       "tooltip": "Wykryj nazwy własne i sprawdź ich tłumaczenia przed tłumaczeniem, aby były spójnie oddane."
     },
     "dragAndDrop": "Przeciągnij i upuść plik lub kliknij, aby wybrać",
+    "chooseFile": "Wybierz plik",
     "dropFiles": "Upuść pliki tutaj",
     "supportedFormats": "Obsługiwane: PDF, DOCX, DOC, TXT, MD, SRT, JPG, PNG. Do {max}.",
     "formatsShort": "PDF, Word, tekst, obrazy · do {max}",

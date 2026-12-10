@@ -40,19 +40,19 @@ const FileInfoDisplay: React.FC<FileInfoDisplayProps> = ({
   const { icon: IconComponent, className: iconClass } = fileIconConfig[ext] ?? { icon: FileText, className: "text-accent-text" };
 
   return (
-    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-border/50">
-      <div className="flex items-center gap-3 min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-muted/50 rounded-lg border border-border/50">
+      <div className="flex flex-1 items-center gap-3 min-w-[10rem]">
         <div className="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-background border border-border/60">
           <IconComponent className={`h-5 w-5 ${iconClass}`} />
         </div>
         <div className="min-w-0">
-          <p className="font-medium text-sm truncate max-w-[160px] sm:max-w-[240px]">{file?.name}</p>
+          <p className="font-medium text-sm truncate sm:max-w-[240px]">{file?.name}</p>
           <p className="text-xs text-muted-foreground">
             {(file.size / 1024 / 1024).toFixed(2)} MB · {ext.toUpperCase()}
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <p className="hidden sm:block text-xs text-muted-foreground/50">Ctrl+V</p>
         <Label htmlFor={id} className="cursor-pointer">
           <Button

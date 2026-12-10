@@ -58,9 +58,22 @@ const FileUploadArea: React.FC<FileUploadAreaProps> = ({ onFileChange, onFileCli
   };
 
   return (
-    <Label htmlFor={id} className="w-full block h-full">
+    <Label htmlFor={id} className="w-full block sm:h-full">
+      {/* Phones: drag and drop and Ctrl+V don't exist there, so the big drop
+          zone is just a tall button. Show a compact one instead. */}
+      <div className="sm:hidden flex w-full items-center gap-3 rounded-xl border border-border bg-muted/40 p-3 text-left cursor-pointer active:bg-accent-text/5 focus-within:ring-2 focus-within:ring-ring/40">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card text-accent-text ring-1 ring-border">
+          <Upload className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">{t('chooseFile')}</span>
+          <span className="block text-xs text-muted-foreground">
+            {t('formatsShort', { max: formatBytes(MAX_DOCUMENT_UPLOAD_BYTES) })}
+          </span>
+        </span>
+      </div>
       <div
-        className={`group relative w-full h-full rounded-xl border p-4 sm:p-8 text-center cursor-pointer flex flex-col items-center justify-center transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out-strong)] focus-within:ring-2 focus-within:ring-ring/40 ${
+        className={`group relative w-full h-full rounded-xl border p-4 sm:p-8 text-center cursor-pointer hidden sm:flex flex-col items-center justify-center transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out-strong)] focus-within:ring-2 focus-within:ring-ring/40 ${
           isRejected
             ? "border-destructive bg-destructive/10"
             : isDragOver

@@ -505,6 +505,7 @@
       "tooltip": "Detect proper names and review their translations before translating, so they render consistently."
     },
     "dragAndDrop": "Drag and drop file or click to select",
+    "chooseFile": "Choose a file",
     "dropFiles": "Drop files here",
     "supportedFormats": "Supported: PDF, DOCX, DOC, TXT, MD, SRT, JPG, PNG. Up to {max}.",
     "formatsShort": "PDF, Word, text, images · up to {max}",

@@ -391,7 +391,7 @@ const TextTranslationCard = () => {
       )}
       <div className={translatedText ? "flex flex-col md:flex-row gap-4 md:gap-8" : undefined}>
         <Card className="border-none flex-1 min-w-0 relative">
-          <CardHeader>
+          <CardHeader className="px-4 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-foreground">
               <Type className="h-5 w-5" />
               {t('title')}
@@ -400,7 +400,7 @@ const TextTranslationCard = () => {
               {t('description')}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 sm:px-6">
             <form onSubmit={handleSubmit(onSubmit, handleFormError)}>
               <LanguageSelectionPanel
                 sourceLanguageId={currentSourceLanguageId}
