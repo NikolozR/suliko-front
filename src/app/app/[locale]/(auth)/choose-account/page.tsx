@@ -6,9 +6,8 @@ import { redirectTo } from "@office/i18n/navigation";
 import type { LoginOptions } from "@office/shared/auth/actions";
 import { getLoginTicket } from "@office/shared/auth/cookies";
 import { safeNextPath } from "@office/shared/auth/next-path";
-import { ssoEnabled, ssoStartHref } from "@office/shared/auth/sso";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { ssoStartHref } from "@office/shared/auth/sso";
+import { AuthCard } from "@office/shared/auth-ui/components";
 import { api, ApiError } from "@office/shared/lib/api";
 import { pageTitle } from "@office/shared/lib/page-title";
 
@@ -58,40 +57,19 @@ export default async function ChooseAccountPage({
   const isNew = !options.personal_exists && options.organizations.length === 0;
 
   return (
-    <Card className={isNew ? "w-full max-w-2xl" : "w-full max-w-md"}>
-      <AuthCardHeader>
-        {isNew ? (
-          // Registering: a step marker and who is registering, no "where to?".
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-white/70">{t("stepOne")}</p>
-            <h1 className="text-lg font-semibold">{t("registeringLabel")}</h1>
-            <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-medium">
-              {options.login}
-            </p>
-          </div>
-        ) : (
-          <>
-            <h1 className="text-xl font-semibold">{t("title")}</h1>
-            <p className="text-sm text-white/80">
-              {t("signedInAs", { login: options.login })}
-            </p>
-          </>
-        )}
-      </AuthCardHeader>
-      <CardContent>
-        <AccountChooser
-          options={options}
-          next={next}
-          // Through suliko.ge, "a different account" means its sign-in form:
-          // plain /login would hop through suliko.ge and come back as the
-          // same person.
-          otherAccountHref={
-            ssoEnabled()
-              ? ssoStartHref(locale, next || null, { forceSignIn: true })
-              : null
-          }
-        />
-      </CardContent>
-    </Card>
+    <AuthCard
+      wide={isNew}
+      title={isNew ? t("registeringLabel") : t("title")}
+      subtitle={isNew ? `${t("stepOne")} · ${options.login}` : t("signedInAs", { login: options.login })}
+    >
+      <AccountChooser
+        options={options}
+        next={next}
+        // Through suliko.ge, "a different account" means its sign-in form:
+        // plain /login would hop through suliko.ge and come back as the
+        // same person.
+        otherAccountHref={ssoStartHref(locale, next || null, { forceSignIn: true })}
+      />
+    </AuthCard>
   );
 }

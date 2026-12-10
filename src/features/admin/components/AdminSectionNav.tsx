@@ -13,6 +13,7 @@ interface Entry {
 
 const ENTRIES: Entry[] = [
   { key: "users", href: "/admin", group: "translate" },
+  { key: "tiers", href: "/admin/tiers", group: "translate" },
   { key: "referrals", href: "/admin?tab=referrals", group: "translate" },
   { key: "revenue", href: "/admin/revenue", group: "translate" },
   { key: "promoCodes", href: "/admin/promo-codes", group: "translate" },

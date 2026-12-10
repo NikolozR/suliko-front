@@ -40,7 +40,7 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                 <button
                   type="button"
                   onClick={onForgotPassword}
-                  className="text-xs font-medium text-accent-text dark:text-blue-300 hover:underline cursor-pointer"
+                  className="-my-2 py-2 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 text-xs font-medium text-accent-text dark:text-blue-300 hover:underline cursor-pointer"
                 >
                   {t("forgotPassword")}
                 </button>
@@ -67,7 +67,7 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                   type="button"
                   aria-label={isPasswordVisible ? tA("hidePassword") : tA("showPassword")}
                   aria-pressed={isPasswordVisible}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 pointer-coarse:p-3.5 rounded-md text-muted-foreground hover:text-foreground transition-colors"
                   onClick={() => setIsPasswordVisible((p) => !p)}
                 >
                   {isPasswordVisible ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -105,7 +105,7 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                     type="button"
                       aria-label={isConfirmPasswordVisible ? tA("hidePassword") : tA("showPassword")}
                     aria-pressed={isConfirmPasswordVisible}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 p-2 pointer-coarse:p-3.5 rounded-md text-muted-foreground hover:text-foreground transition-colors"
                     onClick={() => setIsConfirmPasswordVisible((p) => !p)}
                   >
                     {isConfirmPasswordVisible ? <Eye size={16} /> : <EyeOff size={16} />}

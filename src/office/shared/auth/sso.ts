@@ -10,7 +10,9 @@ import { routing } from "@office/i18n/routing";
 import { BASE_PATH, withBasePath } from "@office/shared/lib/base-path";
 
 /**
- * Sign-in through suliko.ge — the one place anybody types a password.
+ * Sign-in through suliko.ge — the one and only sign-in. Nobody types a
+ * password anywhere else; the person never sees these steps, only the normal
+ * suliko.ge sign-in when they are signed out.
  *
  *   1. `/api/auth/sso/start` makes a `state` and a PKCE verifier, keeps both in
  *      an HttpOnly cookie, and sends the browser to suliko.ge's gateway page
@@ -25,16 +27,14 @@ import { BASE_PATH, withBasePath } from "@office/shared/lib/base-path";
  *
  * The code is useless without the verifier, which never leaves this server
  * and the person's own cookie; `state` stops anyone pushing their code into
- * someone else's browser. Off unless SULIKO_SSO_ENABLED is "true", so this
- * can ship before suliko.ge's side does.
+ * someone else's browser.
  */
 
-export function ssoEnabled(): boolean {
-  return process.env.SULIKO_SSO_ENABLED === "true";
-}
-
 export function sulikoSiteUrl(): string {
-  return (process.env.SULIKO_SITE_URL ?? "https://suliko.ge").replace(
+  // On a developer's machine the gateway is this very app: the live site may
+  // not have the page yet, and a sign-in there cannot come back to localhost.
+  const fallback = process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://suliko.ge";
+  return (process.env.SULIKO_SITE_URL ?? fallback).replace(
     /\/$/,
     "",
   );
@@ -164,7 +164,7 @@ export function gatewayUrl(
   callbackUrl: string,
   options: GatewayOptions = {},
 ): string {
-  const url = new URL(`${sulikoSiteUrl()}/${attempt.locale}/sso/office`);
+  const url = new URL(`${sulikoSiteUrl()}/${attempt.locale}/sso/continue`);
   url.searchParams.set("redirect_uri", callbackUrl);
   url.searchParams.set("state", attempt.state);
   url.searchParams.set("code_challenge", challengeFor(attempt.verifier));

@@ -19,7 +19,7 @@ test.describe('robots.txt and sitemap', () => {
     expect(body).toContain('<urlset');
     const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs.length).toBeGreaterThan(10);
-    for (const needle of ['/about', '/privacy', '/refund-policy', '/terms', '/office', '/blog']) {
+    for (const needle of ['/about', '/privacy', '/refund-policy', '/terms', '/blog']) {
       expect(locs.some((l) => l.includes(needle)), needle).toBe(true);
     }
     for (const loc of locs) {
@@ -48,7 +48,6 @@ const WITH_OWN_METADATA: { path: string; title: RegExp }[] = [
   { path: '/en/refund-policy', title: /Refund Policy/ },
   { path: '/en/terms', title: /Terms/ },
   { path: '/en/blog', title: /Blog/ },
-  { path: '/en/office', title: /Suliko Office/ },
   { path: '/en/price', title: /Pricing/ },
 ];
 

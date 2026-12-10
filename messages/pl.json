@@ -20,7 +20,54 @@
     "error": "Nie udało się wysłać. Spróbuj ponownie.",
     "scoreLabel": "Ocena {n} na 10"
   },
+  "XlsxTranslation": {
+    "title": "Tłumaczenie Excela",
+    "description": "Ten sam skoroszyt, inny język.",
+    "choose": "Upuść plik .xlsx lub kliknij, aby wybrać",
+    "hint": "Do {mb} MB",
+    "remove": "Usuń plik",
+    "from": "Z",
+    "to": "Na",
+    "detect": "Wykryj automatycznie",
+    "swap": "Zamień języki",
+    "notes": "Notatki",
+    "notesPlaceholder": "Nazwy lub terminy bez zmian",
+    "price": "1 strona za {chars} znaków · zwrot w razie błędu",
+    "balance": "Saldo: {n}",
+    "translate": "Tłumacz",
+    "stages": {
+      "analyze": "Analiza",
+      "translate": "Tłumaczenie",
+      "format": "Przywracanie formatowania",
+      "build": "Przygotowanie pliku"
+    },
+    "sectionsDone": "{done} z {total} sekcji",
+    "estimate": "Około {minutes} min",
+    "runningLong": "Trwa dłużej niż zwykle, nadal działa",
+    "keepOpen": "Nie zamykaj tej strony.",
+    "uploading": "Przesyłanie {percent}%",
+    "done": "Gotowe · pobrano {pages} str.",
+    "download": "Pobierz",
+    "translateAnother": "Tłumacz kolejny",
+    "failed": "Tłumaczenie nie powiodło się. Saldo zwrócono.",
+    "otherDocuments": "Inne dokumenty",
+    "linkFromDocuments": "Translating an Excel file? Use the Excel translator",
+    "errors": {
+      "unknown": "The file could not be translated. Please try again.",
+      "tooLarge": "The file is too large. The limit is {mb} MB.",
+      "unsupportedFile": "Only .xlsx files can be translated. Save an .xls or .xlsm file as .xlsx first.",
+      "sourceRequired": "Choose the language the spreadsheet is in.",
+      "sameLanguage": "The file is already in that language. Choose a different target language.",
+      "unsupportedLanguage": "Spreadsheets cannot be translated between these languages yet.",
+      "nothingToTranslate": "The file has no text in the chosen language to translate.",
+      "password": "The file is password protected. Remove the password and upload it again.",
+      "unavailable": "The spreadsheet translation is not available right now. Please try again later.",
+      "insufficientBalance": "Your balance is not enough for this file.",
+      "downloadFailed": "The file could not be downloaded. Please try again."
+    }
+  },
   "PageTitles": {
+    "excel": "Excel Translation",
     "document": "Tłumaczenie dokumentu",
     "text": "Tłumaczenie tekstu",
     "projects": "Projekty",
@@ -141,7 +188,7 @@
     "phoneWillBeAskedLater": "Możesz dodać i zweryfikować swój numer telefonu po rejestracji",
     "phoneVerificationDescription": "Wyślemy kod weryfikacyjny na Twój numer telefonu",
     "emailVerificationDescription": "Wyślemy kod weryfikacyjny na Twój adres e-mail",
-    "termsText": "1. Postanowienia ogólne\n\nNiniejsze warunki i zasady regulują korzystanie z usługi tłumaczenia (\"Usługa\") oferowanej przez {name}, kod identyfikacyjny: {id} (zwane dalej - \"Firma\", \"my\"). Uzyskując dostęp do Usługi lub z niej korzystając, jako użytkownik (\"Użytkownik\") zgadzasz się na warunki niniejszego dokumentu.\n\n2. Obowiązki użytkownika\n\nKorzystając z Usługi, jesteś zobowiązany używać jej wyłącznie do celów prawnych i nie naruszać obowiązującego prawa.\n\nZabronione jest używanie Usługi do tworzenia, rozpowszechniania lub przekazywania jakiejkolwiek szkodliwej lub nielegalnej treści.\n\n3. Własność intelektualna\n\nZachowujesz własność tekstu, który przesyłasz do Usługi. Korzystając z Usługi, udzielasz Firmie ograniczonej, niewyłącznej licencji na przetwarzanie i używanie tego tekstu wyłącznie w celu wykonywania i ulepszania usługi tłumaczenia.\n\nUsługa, wszystkie jej komponenty, oprogramowanie, projekt i inne materiały stanowią własność intelektualną Firmy i są chronione prawami autorskimi.\n\n4. Ograniczenie odpowiedzialności\n\nUsługa jest świadczona \"jak jest\" bez jakiejkolwiek gwarancji. Firma nie gwarantuje, że Usługa będzie nieprzerwana, bezbłędna lub bezpieczna.\n\nFirma nie ponosi odpowiedzialności za jakiekolwiek bezpośrednie, pośrednie, przypadkowe lub inne szkody spowodowane korzystaniem z Usługi.\n\n5. Zakończenie usługi\n\nFirma ma prawo ograniczyć lub zakończyć dostęp użytkownika do Usługi w dowolnym momencie i z jakiegokolwiek powodu, jeśli użytkownik narusza niniejsze warunki i zasady.\n\n6. Zmiany\n\nFirma zastrzega sobie prawo do wprowadzania zmian w niniejszych warunkach i zasadach w dowolnym momencie. Zmiany wchodzą w życie natychmiast po opublikowaniu na stronie internetowej lub w aplikacji.\n\n7. Polityka zwrotów\n\nNiewykorzystane kredyty tłumaczeniowe podlegają pełnemu zwrotowi przez 14 dni od daty zakupu, na kartę użytą przy płatności. Kredyty już wykorzystane na ukończone tłumaczenie nie podlegają zwrotowi, ponieważ usługa została wykonana. Jeśli tłumaczenie nie powiedzie się z przyczyn technicznych po naszej stronie, zużyte kredyty wracają na saldo.\n\nAby poprosić o zwrot, napisz na {email} z adresu przypisanego do konta, podając datę i kwotę. Odpowiadamy w ciągu 3 dni roboczych, a zatwierdzone zwroty wysyłamy w ciągu 10 dni roboczych.\n\nPełna polityka dostawy, anulowania i zwrotów jest opublikowana pod adresem /refund-policy.\n\n8. Bezpieczeństwo danych i szyfrowanie\n\nWszystko, co wysyłasz do Usługi, i wszystko, co Usługa Ci odsyła, jest przesyłane szyfrowanym połączeniem (TLS). Nasze serwery również korzystają z szyfrowanych połączeń, gdy przekazują dokument dostawcom, którzy go tłumaczą.\n\nHasła są przechowywane wyłącznie w postaci jednokierunkowego skrótu kryptograficznego, więc nikt, w tym Firma, nie może ich odczytać.\n\nPłatności kartą odbywają się na stronie płatności Bank of Georgia. Dane karty wpisujesz tam, nie trafiają one na nasze serwery i nie są przez nas przechowywane.\n\nW Suliko Office dane każdego biura są oddzielone od danych innych biur. Klucze logowania dwuskładnikowego oraz hasła i klucze, które biuro zapisuje dla połączonych usług, są szyfrowane algorytmem AES-256-GCM, z osobnym kluczem dla każdego biura.\n\nDostęp do danych użytkowników mają wyłącznie osoby, które potrzebują go do obsługi Usługi. Punkt 4 nadal obowiązuje: żaden system nie jest całkowicie bezpieczny, a opisane środki nie stanowią gwarancji.\n\n9. Informacje kontaktowe\n\nFirma: {name}\nKod identyfikacyjny: {id}\nE-mail: {email}\nTelefon: {phone}\nAdres: {address}",
+    "termsText": "1. Postanowienia ogólne\n\nNiniejsze warunki i zasady regulują korzystanie z usługi tłumaczenia (\"Usługa\") oferowanej przez {name}, kod identyfikacyjny: {id} (zwane dalej - \"Firma\", \"my\"). Uzyskując dostęp do Usługi lub z niej korzystając, jako użytkownik (\"Użytkownik\") zgadzasz się na warunki niniejszego dokumentu.\n\n2. Obowiązki użytkownika\n\nKorzystając z Usługi, jesteś zobowiązany używać jej wyłącznie do celów prawnych i nie naruszać obowiązującego prawa.\n\nZabronione jest używanie Usługi do tworzenia, rozpowszechniania lub przekazywania jakiejkolwiek szkodliwej lub nielegalnej treści.\n\n3. Własność intelektualna\n\nZachowujesz własność tekstu, który przesyłasz do Usługi. Korzystając z Usługi, udzielasz Firmie ograniczonej, niewyłącznej licencji na przetwarzanie i używanie tego tekstu wyłącznie w celu wykonywania i ulepszania usługi tłumaczenia.\n\nUsługa, wszystkie jej komponenty, oprogramowanie, projekt i inne materiały stanowią własność intelektualną Firmy i są chronione prawami autorskimi.\n\n4. Ograniczenie odpowiedzialności\n\nUsługa jest świadczona \"jak jest\" bez jakiejkolwiek gwarancji. Firma nie gwarantuje, że Usługa będzie nieprzerwana, bezbłędna lub bezpieczna.\n\nFirma nie ponosi odpowiedzialności za jakiekolwiek bezpośrednie, pośrednie, przypadkowe lub inne szkody spowodowane korzystaniem z Usługi.\n\n5. Zakończenie usługi\n\nFirma ma prawo ograniczyć lub zakończyć dostęp użytkownika do Usługi w dowolnym momencie i z jakiegokolwiek powodu, jeśli użytkownik narusza niniejsze warunki i zasady.\n\n6. Zmiany\n\nFirma zastrzega sobie prawo do wprowadzania zmian w niniejszych warunkach i zasadach w dowolnym momencie. Zmiany wchodzą w życie natychmiast po opublikowaniu na stronie internetowej lub w aplikacji.\n\n7. Polityka zwrotów\n\nNiewykorzystane kredyty tłumaczeniowe podlegają pełnemu zwrotowi przez 14 dni od daty zakupu, na kartę użytą przy płatności. Kredyty już wykorzystane na ukończone tłumaczenie nie podlegają zwrotowi, ponieważ usługa została wykonana. Jeśli tłumaczenie nie powiedzie się z przyczyn technicznych po naszej stronie, zużyte kredyty wracają na saldo.\n\nAby poprosić o zwrot, napisz na {email} z adresu przypisanego do konta, podając datę i kwotę. Odpowiadamy w ciągu 3 dni roboczych, a zatwierdzone zwroty wysyłamy w ciągu 10 dni roboczych.\n\nPełna polityka dostawy, anulowania i zwrotów jest opublikowana pod adresem /refund-policy.\n\n8. Bezpieczeństwo danych i szyfrowanie\n\nWszystko, co wysyłasz do Usługi, i wszystko, co Usługa Ci odsyła, jest przesyłane szyfrowanym połączeniem (TLS). Nasze serwery również korzystają z szyfrowanych połączeń, gdy przekazują dokument dostawcom, którzy go tłumaczą.\n\nHasła są przechowywane wyłącznie w postaci jednokierunkowego skrótu kryptograficznego, więc nikt, w tym Firma, nie może ich odczytać.\n\nPłatności kartą odbywają się na stronie płatności Bank of Georgia. Dane karty wpisujesz tam, nie trafiają one na nasze serwery i nie są przez nas przechowywane.\n\nW Suliko dane każdego biura są oddzielone od danych innych biur. Klucze logowania dwuskładnikowego oraz hasła i klucze, które biuro zapisuje dla połączonych usług, są szyfrowane algorytmem AES-256-GCM, z osobnym kluczem dla każdego biura.\n\nDostęp do danych użytkowników mają wyłącznie osoby, które potrzebują go do obsługi Usługi. Punkt 4 nadal obowiązuje: żaden system nie jest całkowicie bezpieczny, a opisane środki nie stanowią gwarancji.\n\n9. Informacje kontaktowe\n\nFirma: {name}\nKod identyfikacyjny: {id}\nE-mail: {email}\nTelefon: {phone}\nAdres: {address}",
     "orContinueWith": "Kontynuuj przez Google",
     "orWithCredentials": "lub",
     "welcomeBack": "Witaj ponownie! Zaloguj się.",
@@ -218,7 +265,7 @@
     "link": "Historia płatności"
   },
   "Sidebar": {
-    "officeShort": "Office",
+    "officeShort": "Przestrzeń robocza",
     "translate": "Tłumaczenia",
     "products": "Produkty Suliko",
     "topUp": "Doładuj",
@@ -239,7 +286,9 @@
     "pages": "stron",
     "completeEmail": "Uzupełnij e-mail",
     "passport": "Paszport",
-    "office": "Suliko Office",
+    "office": "Przestrzeń robocza",
+    "plans": "Plany",
+    "locked": "W wyższym planie",
     "orders": "Zamówienia",
     "toggleSidebar": "Zwiń lub rozwiń menu",
     "home": "Start: nowe tłumaczenie",
@@ -478,6 +527,7 @@
     "dragAndDrop": "Przeciągnij i upuść plik lub kliknij, aby wybrać",
     "dropFiles": "Upuść pliki tutaj",
     "supportedFormats": "Obsługiwane: PDF, DOCX, DOC, TXT, MD, SRT, JPG, PNG. Do {max}.",
+    "formatsShort": "PDF, Word, tekst, obrazy · do {max}",
     "dropRejected": "Ten typ pliku nie jest obsługiwany",
     "pasteFromClipboard": "lub naciśnij Ctrl+V, aby wkleić obraz ze schowka",
     "pageCountWarning": "⚠️ Dokumenty powyżej 4 stron mogą powodować problemy z przetwarzaniem i saldem; nie wszystkie strony mogą zostać przetłumaczone. Zalecamy podzielić plik na części do 3 stron i przesyłać je osobno.",
@@ -786,10 +836,10 @@
     "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
     "profileNotFound": "Nie znaleziono profilu",
     "profileNotFoundBody": "Nie znaleziono informacji o koncie.",
-    "billingPackageTitle": "Pakiet Office",
+    "billingPackageTitle": "Plan",
     "billingPagesTitle": "Strony tłumaczeń",
-    "billingPagesHint": "Twoje saldo stron w Suliko Translate: doładowania, płatności i zapisane karty.",
-    "billingOfficeLink": "Pakiet Office i rozliczenia organizacji: otwórz"
+    "billingPagesHint": "Twoje saldo stron w Suliko: doładowania, płatności i zapisane karty.",
+    "billingOfficeLink": "Plan i rozliczenia organizacji: otwórz"
   },
   "LanguageSwitcher": {
     "english": "English",
@@ -1140,19 +1190,17 @@
     "needCustomSolution": "Potrzebujesz niestandardowego rozwiązania? Skontaktuj się z nami"
   },
   "WelcomeModal": {
-    "title": "Cześć!",
-    "thankYou": "Dziękujemy za korzystanie z Suliko.",
-    "freePages": "🎉 Witamy! Otrzymujesz 10 stron do bezpłatnego tłumaczenia jako nowy użytkownik.",
-    "officeIntro": "Pracujesz z klientami? Suliko Office prowadzi Twoje zlecenia, klientów i faktury, z tym samym logowaniem.",
-    "openOffice": "Otwórz Suliko Office",
-    "betaNotice": "Proszę pamiętać, że strona internetowa działa w trybie beta, więc mogą wystąpić pewne problemy.",
-    "workingOnIssues": "Codziennie pracujemy nad naprawianiem tych problemów, a Twoja opinia jest bardzo ważna!",
-    "reportIssues": "Proszę, jeśli odkryjesz jakikolwiek rodzaj problemu (czy to w tłumaczeniu, czy techniczny), napisz do nas tutaj:",
-    "email": "Info@suliko.ge",
+    "title": "Witamy w Suliko",
+    "freePages": "Pierwsze 10 stron jest bezpłatne.",
+    "howItWorks": "Otrzymaj tłumaczenie najwyższej jakości z zachowaniem formatowania",
+    "animLabel": "Animacja: suwak tłumaczy stronę umowy z angielskiego na gruziński i zachowuje jej układ",
+    "animOriginal": "Oryginał · EN",
+    "reportIssues": "Masz problem lub pomysł? Napisz do nas:",
+    "email": "info@suliko.ai",
     "copyEmail": "Kopiuj e-mail",
     "emailCopied": "E-mail skopiowany!",
-    "thankYouEnd": "Dziękujemy.",
-    "close": "Zamknij"
+    "ctaDocument": "Prześlij dokument",
+    "ctaText": "Przetłumacz tekst"
   },
   "Landing": {
     "title": "Tłumacz dokumenty w minuty, nie w godziny.",
@@ -1291,7 +1339,7 @@
     "eyebrow": "Klienci"
   },
   "LandingFooter": {
-    "description": "Tłumaczenie dokumentów na ponad 50 języków, dopracowane pod język gruziński. A do tego Suliko Office, system, na którym działa nasze własne biuro tłumaczeń.",
+    "description": "Tłumaczenie dokumentów na ponad 50 języków, dopracowane pod język gruziński. Plany Freelancer i Bureau dodają zlecenia, klientów i faktury.",
     "email": "Info@suliko.ge",
     "phone": "+995 591 729 911",
     "location": "Tbilisi, Georgia",
@@ -1338,7 +1386,6 @@
     "bottom": {
       "copyright": "© 2026 Suliko. Wszystkie prawa zastrzeżone."
     },
-    "sulikoOffice": "Suliko Office",
     "notary": "Tłumaczenie notarialne"
   },
   "ReferralPage": {
@@ -1993,316 +2040,6 @@
     "intro": "Ta polityka wyjaśnia, jakie dane osobowe zbiera Suliko, dlaczego je zbieramy, jak długo je przechowujemy i jakie masz możliwości wyboru. Dotyczy serwisów suliko.ge i suliko.ai.",
     "body": "1. Kto jest odpowiedzialny\n\n{name} jest administratorem opisanych tu danych osobowych. Możesz się z nami skontaktować pod adresem {email} lub listownie: {address}.\n\n2. Co zbieramy\n\nDane konta: adres e-mail oraz numer telefonu, jeśli rejestrujesz się z jego użyciem. Hasło przechowywane wyłącznie jako nieodwracalny skrót kryptograficzny.\n\nPrzesyłane treści: dokumenty i tekst przesyłane do tłumaczenia oraz powstałe z nich tłumaczenia.\n\nZapisy użycia: przetłumaczone strony, pary językowe, znaczniki czasu i ruchy na saldzie (to, czego potrzebujemy do prawidłowego rozliczenia i pokazania Twojej historii).\n\nDane techniczne: adres IP, typ przeglądarki i urządzenia, zbierane w zwykłych logach serwera.\n\n3. Przesyłane dokumenty\n\nTwoje dokumenty należą do Ciebie. Przetwarzamy je, aby wykonać tłumaczenie i udostępniać je w Twojej historii, i w żadnym innym celu. Nie sprzedajemy ich, nie publikujemy i nie wykorzystujemy ich treści do trenowania modeli.\n\nTłumaczenie realizowane jest z użyciem Gemini API firmy Google. Tekst Twojego dokumentu jest wysyłany do tej usługi wyłącznie w celu przetłumaczenia, na warunkach Google dla klientów API, które nie zezwalają na wykorzystanie go do trenowania.\n\n4. Dane płatnicze\n\nPłatności kartą obsługuje Bank of Georgia. Numer karty, data ważności i kod zabezpieczający są wprowadzane na stronie banku i nigdy nie są do nas wysyłane, przez nas widziane ani przechowywane. Przechowujemy wyłącznie numer zamówienia, kwotę, walutę oraz informację, czy płatność się powiodła.\n\n5. Jak długo przechowujemy\n\nDokumenty i tłumaczenia pozostają w historii do momentu ich usunięcia przez Ciebie lub zamknięcia konta.\n\nDane konta przechowujemy przez okres jego istnienia. Po zamknięciu usuwamy konto i treści w ciągu 30 dni.\n\nDokumentacja płatnicza i rozliczeniowa przechowywana jest tak długo, jak wymaga tego gruzińskie prawo rachunkowe i podatkowe, czyli dłużej niż powyższe okresy i również po zamknięciu konta.\n\n6. Kto jeszcze ma dostęp\n\nDane osobowe udostępniamy wyłącznie dostawcom niezbędnym do działania usługi: dostawcy hostingu, Gemini API do tłumaczenia oraz Bank of Georgia do płatności. Każdy otrzymuje tylko to, czego wymaga jego zadanie.\n\nDane ujawniamy organom władzy wyłącznie wtedy, gdy zobowiązuje nas do tego prawo, i nikomu nie sprzedajemy danych osobowych.\n\n7. Twoje prawa\n\nMożesz poprosić o kopię swoich danych, ich sprostowanie, usunięcie lub zaprzestanie przetwarzania. Napisz na {email} z adresu przypisanego do konta, a odpowiemy w ciągu 30 dni.\n\nPojedyncze dokumenty możesz usunąć z historii samodzielnie w dowolnym momencie, a konto zamknąć, kiedy zechcesz.\n\n8. Pliki cookie\n\nUżywamy plików cookie niezbędnych do działania serwisu: utrzymania zalogowania oraz zapamiętania języka i motywu. Nie używamy reklamowych plików cookie. Analityka, o ile jest stosowana, ogranicza się do zbiorczego pomiaru ruchu.\n\n9. Bezpieczeństwo\n\nRuch do i z serwisu jest szyfrowany podczas transmisji. Hasła są hashowane. Dostęp do danych produkcyjnych mają wyłącznie osoby, które potrzebują go do prowadzenia usługi.\n\n10. Zmiany\n\nJeśli zmienimy tę politykę, zaktualizujemy datę na górze strony. Istotne zmiany ogłosimy w serwisie przed ich wejściem w życie.\n\n11. Kontakt\n\nPytania dotyczące prywatności: {email}."
   },
-  "SulikoOffice": {
-    "meta": {
-      "title": "Suliko Office: Translation Bureau Software with a 90-Day Money-Back Guarantee",
-      "description": "Stop chasing statuses, payments and prices across Excel and WhatsApp. Suliko Office puts orders, translators, notaries and finances in one system, built and used daily by a working bureau. Try it on real orders for 90 days or get your money back."
-    },
-    "nav": {
-      "home": "Suliko Office home",
-      "language": "Language",
-      "login": "Sign in",
-      "demo": "Book a demo",
-      "menu": "Open menu",
-      "closeMenu": "Close menu",
-      "sections": "Page sections",
-      "s": {
-        "pricing": "Quotes",
-        "journey": "How it works",
-        "finance": "Finance",
-        "reports": "Reports",
-        "faq": "FAQ"
-      },
-      "toTranslate": "Suliko Translate"
-    },
-    "hero": {
-      "eyebrow": "For translation bureaus and LSPs",
-      "title": "Stop chasing orders and payments. Run your bureau.",
-      "sub": "Suliko Office puts orders, translators, notaries, prices and finances in one system. Your team stops asking “where is this document?” and you see the profit on every order. Built and used daily by a working translation bureau.",
-      "primary": "Zarządzaj zamówieniami",
-      "secondary": "See how it works",
-      "translate": "Zacznij tłumaczyć",
-      "guarantee": "90-day money-back guarantee. If it is not right for your bureau, you get your money back.",
-      "badge1Title": "Notary fee",
-      "badge1Text": "14.44 ₾",
-      "badge2Title": "Translator assigned",
-      "badge2Text": "Nino K. · KA → EN"
-    },
-    "dash": {
-      "title": "Overview",
-      "month": "September",
-      "navOrders": "Orders",
-      "navClients": "Clients",
-      "navTranslators": "Translators",
-      "navFinance": "Finance",
-      "navReports": "Reports",
-      "kOrders": "Orders this month",
-      "kOrdersDelta": "+9% vs last month",
-      "kClients": "Clients",
-      "kClientsNote": "31 new this month",
-      "kSources": "New clients by source",
-      "whatsapp": "WhatsApp",
-      "website": "Website",
-      "call": "Call",
-      "recent": "Recent orders",
-      "d1": "Diploma",
-      "d2": "Power of attorney",
-      "d3": "Birth certificate",
-      "d4": "Passport"
-    },
-    "st": {
-      "nw": "New",
-      "paid": "Paid",
-      "translator": "With translator",
-      "correcting": "Being corrected",
-      "notary": "Being notarised",
-      "ready": "Ready for pickup",
-      "done": "Completed"
-    },
-    "stNote": {
-      "nw": "Request logged, price calculated",
-      "paid": "Client payment recorded",
-      "translator": "Assigned by language pair",
-      "correcting": "A second pair of eyes",
-      "notary": "At the notary",
-      "ready": "Waiting for the client",
-      "done": "Handed over, payouts due"
-    },
-    "pains": {
-      "kicker": "Sound familiar? Each of these costs your bureau time and money.",
-      "p1": "“Where is this document right now?”",
-      "a1": "Everyone sees the live status of every order, so nobody has to ask.",
-      "p2": "“Did we pay the translator and the notary?”",
-      "a2": "Every payout is recorded on the order: you see what is paid and what is still owed.",
-      "p3": "“Why did two people quote different prices?”",
-      "a3": "One price list, calculated the same way every time, so money stops slipping away on wrong quotes."
-    },
-    "journey": {
-      "kicker": "How an order moves",
-      "title": "From the first call to handover, nobody has to ask",
-      "sub": "The whole team sees the same status. Clients get answers faster, and your staff get their time back."
-    },
-    "feat": {
-      "kicker": "Everything in one system",
-      "title": "Everything a bureau runs on, in one place",
-      "f1t": "Orders that never get lost",
-      "f1d": "Every order from first request to pickup, with a status the whole team can see.",
-      "f2t": "The right translator, every time",
-      "f2d": "Your translators and notaries with their language pairs, so each order goes to the right person.",
-      "f3t": "Prices that always match",
-      "f3d": "Translation and notary costs are calculated from the language pair, document type, pages, urgency and copies.",
-      "tagPair": "KA → EN",
-      "tagDoc": "Diploma",
-      "tagUrg": "Urgent",
-      "tagCopies": "2 copies",
-      "f4t": "Profit you can see",
-      "f4d": "Client payments, translator and notary payouts, expenses and profit reports.",
-      "f5t": "Clients and where they come from",
-      "f5d": "Individual and business clients, a client portal, and the source of every client.",
-      "tagPortal": "Client portal",
-      "f6t": "Your team, your rules",
-      "f6d": "Five roles, and staff don't see margins. Two-factor login and a full audit log.",
-      "tagRoles": "5 roles",
-      "tag2fa": "2FA",
-      "tagAudit": "Audit log",
-      "f7t": "A first draft in seconds",
-      "f7d": "Get a first draft from Suliko AI without leaving the system, then hand it to your translator to finish."
-    },
-    "sec": {
-      "kicker": "Security",
-      "title": "Your bureau's data stays yours",
-      "i1t": "Tenant data isolation",
-      "i1d": "Each bureau's data is kept separate from every other bureau on the system.",
-      "i2t": "Two-factor login",
-      "i2d": "A second check at sign-in keeps accounts safe, even if a password leaks.",
-      "i3t": "Full audit log",
-      "i3d": "See who changed what and when, on every order and payment."
-    },
-    "faq": {
-      "kicker": "FAQ",
-      "title": "Questions bureaus ask us",
-      "q1": "We run everything on Excel and WhatsApp. Is it hard to switch?",
-      "a1": "No. You keep talking to clients on WhatsApp, while orders, payments and statuses move into one place. We help you bring your existing data across.",
-      "q2": "How do onboarding and data import work?",
-      "a2": "We set up your bureau, import your clients, translators and price list, and walk your team through the system.",
-      "q3": "Which languages does it support?",
-      "a3": "The system works in Georgian and English. Orders can use any language pair your bureau offers, and you set the pairs for each translator.",
-      "q4": "How much does it cost?",
-      "a4": "The price depends on how many orders your bureau handles: packages for up to 50, up to 100, and over 100 orders. Book a demo or send us your monthly volume and we will put together an offer for you. Every plan comes with a 90-day money-back guarantee.",
-      "q5": "What if it does not work for us?",
-      "a5": "You are covered by a 90-day money-back guarantee. Use Suliko Office on your real orders, and if it is not right for your bureau, we return your money."
-    },
-    "signIn": {
-      "title": "Already using Suliko Office?",
-      "sub": "Sign in and carry on with your orders, translators, notaries and payments.",
-      "button": "Sign in"
-    },
-    "form": {
-      "kicker": "Book a demo",
-      "title": "See your bureau running on Suliko Office",
-      "sub": "Tell us a little about your bureau. We will get in touch to pick a time and show you the system on orders like yours.",
-      "onCall": "On the call",
-      "e1": "A walkthrough of one order, from request to pickup",
-      "e2": "How your current Excel and WhatsApp setup would move across",
-      "e3": "Pricing for your bureau, with a 90-day money-back guarantee",
-      "name": "Your name",
-      "company": "Bureau / company",
-      "email": "Email",
-      "phone": "Phone",
-      "team": "Team size",
-      "orders": "Orders per month",
-      "select": "Select",
-      "t1": "1–3 people",
-      "t2": "4–10 people",
-      "t3": "11–25 people",
-      "t4": "26+ people",
-      "o1": "Under 50",
-      "o2": "50–150",
-      "o3": "150–500",
-      "o4": "500+",
-      "message": "Message (optional)",
-      "messagePh": "Anything we should know before the call?",
-      "submit": "Book a demo",
-      "sending": "Sending…",
-      "note": "We only use these details to arrange your demo.",
-      "okTitle": "Thanks, request received",
-      "okBody": "We'll be in touch shortly to pick a time for your demo.",
-      "again": "Send another request",
-      "errorRequired": "Please fill in your name, company and email.",
-      "errorEmail": "Please enter a valid email address.",
-      "errorRateLimited": "Too many requests. Please try again in a few minutes.",
-      "errorGeneric": "Something went wrong. Please try again, or email us at info@suliko.ge.",
-      "honeypot": "Leave this field empty"
-    },
-    "demo": {
-      "newOrder": "New order",
-      "save": "Save order",
-      "fDoc": "Document type",
-      "fPair": "Language pair",
-      "price": "Price",
-      "priceNote": "Calculated automatically",
-      "assignee": "Nino K.",
-      "financeTitle": "Payouts",
-      "clientPayment": "Client payment",
-      "translatorPayout": "Translator payout",
-      "notaryFee": "Notary fee",
-      "orderProfit": "Order profit",
-      "completed": "Order {id} completed",
-      "fClient": "Client",
-      "clientValue": "Mariam T. · WhatsApp",
-      "monthTranslators": "Translator payouts this month",
-      "monthNotary": "Notary fees this month",
-      "labelOverview": "Sample Suliko Office dashboard: a finished order is counted as soon as it comes in",
-      "labelNew": "Sample new order in Suliko Office: the translation price and notary fee are recalculated as the pages and documents change",
-      "labelTrack": "Sample order in Suliko Office moving through its statuses to completion",
-      "labelPayouts": "Sample payouts in Suliko Office: the client payment, translator and notary payouts, and the order profit",
-      "saved": "Order {id} saved",
-      "fPages": "Pages",
-      "fDocs": "Documents",
-      "vPages": "{count, plural, one {# page} other {# pages}}",
-      "vDocs": "{count, plural, one {# document} other {# documents}}",
-      "fNotary": "Notarisation",
-      "translation": "Translation",
-      "total": "Total",
-      "feedNew": "New order {id} · {source}",
-      "feedPaid": "{id}: payment received, {amount}",
-      "feedStatus": "{id}: {status}"
-    },
-    "spot": {
-      "pricing": {
-        "kicker": "Quote in seconds",
-        "title": "Give the client the full price while they are still on the phone",
-        "body": "Enter the document, language pair, pages and copies. Suliko Office prices the translation from your own price list, adds the notary fee and gives you one total to say out loud. No calculator, no guessing.",
-        "p1": "Your own prices for every language pair",
-        "p2": "Notary fees worked out by pages and documents",
-        "p3": "Every colleague quotes the same price, so wrong quotes stop costing you money"
-      },
-      "payouts": {
-        "kicker": "Finance",
-        "title": "Know who has paid you, and who you owe",
-        "body": "Each order records what the client paid and what goes to the translator and the notary. At month end the totals are already there, and you see the profit on every order.",
-        "p1": "Client payments and refunds",
-        "p2": "Translator and notary payouts on every order",
-        "p3": "Profit per order and per month"
-      },
-      "reports": {
-        "kicker": "Reports",
-        "title": "See what makes you money, and what does not",
-        "body": "Revenue, profit and volume by week and by month, compared with the previous period. Then see which language pairs, which sources and which clients bring in the most.",
-        "p1": "Revenue and profit, by week and by month",
-        "p2": "Orders and translated pages, with the trend",
-        "p3": "Your busiest language pairs and where orders come from"
-      }
-    },
-    "reports": {
-      "label": "Sample Suliko Office reports: revenue and profit, translation volume, language pairs and order sources, weekly and monthly",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "tab": {
-        "revenue": "Revenue & profit",
-        "volume": "Volume",
-        "pairs": "Language pairs",
-        "sources": "Sources"
-      },
-      "kRevenue": "Revenue",
-      "kProfit": "Profit",
-      "kPages": "Pages translated",
-      "margin": "{pct}% of revenue",
-      "months": "Apr,May,Jun,Jul,Aug,Sep",
-      "week": "W{n}",
-      "pages": "Pages",
-      "orders": "Orders",
-      "pairsNote": "Share of revenue by language pair",
-      "other": "Other",
-      "individuals": "Individuals",
-      "companies": "Companies"
-    },
-    "signInPrompt": {
-      "text": "Already using Suliko Office?",
-      "link": "Sign in"
-    },
-    "compare": {
-      "kicker": "The difference",
-      "title": "Excel and WhatsApp, or one system",
-      "now": "Today: Excel and WhatsApp",
-      "with": "With Suliko Office",
-      "r1a": "Ask a colleague or scroll a chat to find an order",
-      "r1b": "A live status on every order",
-      "r2a": "Everyone quotes a price from memory",
-      "r2b": "One price list, one calculation",
-      "r3a": "You try to remember who has been paid",
-      "r3b": "Every payout recorded on its order",
-      "r4a": "Profit worked out at month end, if at all",
-      "r4b": "Profit visible per order, per week, per month"
-    },
-    "offer": {
-      "kicker": "Your proposal",
-      "title": "What you get when you start with Suliko Office",
-      "sub": "A working system for your bureau, not just a login and a manual.",
-      "o1t": "We set it up for you",
-      "o1d": "We configure your bureau, import your clients, translators and price list, and walk your team through the system.",
-      "o2t": "Your own prices",
-      "o2d": "Your price for every language pair and your notary fees, so quotes are right from the first day.",
-      "o3t": "Priced by your volume",
-      "o3d": "Packages for up to 50, up to 100 and over 100 orders a month. You pay for the size of bureau you are.",
-      "o4t": "90 days, money back",
-      "o4d": "Use it on real orders for 90 days. If it is not right for your bureau, we return your money.",
-      "cta": "Get your offer",
-      "note": "Tell us how many orders you handle a month and we will prepare an offer for your bureau."
-    },
-    "translateBand": {
-      "kicker": "Not a bureau?",
-      "title": "Need a document translated? Try Suliko Translate",
-      "body": "Upload a file and see the translation next to the original in minutes. Your first 10 pages are free.",
-      "cta": "Open Suliko Translate"
-    }
-  },
-  "OfficePromo": {
-    "heading": "Prowadzisz biuro tłumaczeń? Zarządzaj nim z jednego ekranu",
-    "subheading": "Suliko Office łączy zamówienia, tłumaczy, notariuszy i płatności w jednym systemie. Na nim działa nasze biuro, a Ty masz 90 dni na zwrot pieniędzy.",
-    "cta": "Zobacz Suliko Office",
-    "heroLink": "Prowadzisz biuro? Zobacz Suliko Office"
-  },
   "HeroDemo": {
     "original": "Oryginał · angielski",
     "translation": "Tłumaczenie · {language}",
@@ -2412,20 +2149,20 @@
     "handedOn": "{count, plural, one {Sprawdzono z oryginałem: # możliwy błąd wymaga Twojej uwagi poniżej.} few {Sprawdzono z oryginałem: # możliwe błędy wymagają Twojej uwagi poniżej.} other {Sprawdzono z oryginałem: # możliwych błędów wymaga Twojej uwagi poniżej.}}"
   },
   "OfficeSso": {
-    "signInSubtitle": "Zaloguj się, aby przejść do Suliko Office",
-    "redirecting": "Otwieranie Suliko Office…",
+    "signInSubtitle": "Zaloguj się, aby przejść do Suliko",
+    "redirecting": "Otwieranie Suliko…",
     "invalidTitle": "Ten link logowania nie działa",
-    "invalidBody": "Otwórz ponownie Suliko Office i zaloguj się stamtąd.",
-    "openOffice": "Otwórz Suliko Office",
-    "errorTitle": "Nie udało się otworzyć Suliko Office",
+    "invalidBody": "Otwórz ponownie Suliko i zaloguj się stamtąd.",
+    "openOffice": "Otwórz Suliko",
+    "errorTitle": "Nie udało się otworzyć Suliko",
     "errorBody": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
     "retry": "Spróbuj ponownie",
     "signingOut": "Wylogowywanie…",
     "signOutTitle": "Wylogować się z Suliko?",
-    "signOutBody": "Zostaniesz wylogowany z Suliko i Suliko Office na tym urządzeniu.",
+    "signOutBody": "Zostaniesz wylogowany z Suliko na tym urządzeniu.",
     "signOut": "Wyloguj się",
     "stay": "Zostań zalogowany",
-    "registerSubtitle": "Załóż konto Suliko, aby korzystać z Suliko Office"
+    "registerSubtitle": "Załóż konto Suliko, aby korzystać z Suliko"
   },
   "Orders": {
     "title": "Zamówienia",
@@ -2472,7 +2209,7 @@
     "sendSignedOut": "Sesja wygasła. Zaloguj się ponownie i wyślij jeszcze raz.",
     "sendError": "Nie udało się wysłać pliku. Spróbuj ponownie za chwilę.",
     "notLinkedTitle": "Żadne biuro nie dodało Cię jeszcze jako tłumacza.",
-    "notLinkedBody": "Biuro dodaje Cię ze swojego konta Suliko Office, w sekcji Tłumacze, wybierając to konto suliko.ge. Przypisane Ci dokumenty pojawią się wtedy tutaj.",
+    "notLinkedBody": "Biuro dodaje Cię ze swojego konta Suliko, w sekcji Tłumacze, wybierając to konto suliko.ge. Przypisane Ci dokumenty pojawią się wtedy tutaj.",
     "order": "Zamówienie #{id}",
     "client": "Klient",
     "due": "Termin",
@@ -2527,11 +2264,11 @@
     "previewLoading": "Otwieranie pliku…",
     "previewFailed": "Nie udało się otworzyć pliku tutaj. Nadal możesz go pobrać.",
     "viewLabel": "Które zamówienia",
-    "viewOffice": "Moje biuro",
+    "viewOffice": "Moja przestrzeń",
     "viewBureaus": "Od biur"
   },
   "TranslateMeta": {
-    "title": "Suliko Translate: tłumaczenie dokumentów w kilka minut, pierwsze 10 stron za darmo",
+    "title": "Suliko: tłumaczenie dokumentów w kilka minut, pierwsze 10 stron za darmo",
     "description": "Tłumacz umowy, zaświadczenia i dokumenty firmowe na ponad 50 języków w kilka minut. Układ dokumentu zostaje bez zmian, a oryginał leży obok tłumaczenia. Dopracowane pod język gruziński. Pierwsze 10 stron jest za darmo."
   },
   "A11y": {
@@ -2564,11 +2301,11 @@
     "toggleTheme": "Zmień motyw"
   },
   "Notifications": {
-    "officeLink": "Powiadomienia Office",
+    "officeLink": "Powiadomienia",
     "officeUnread": "nowe: {count}",
     "seeAll": "Wszystkie z Tłumaczeń",
     "sourceLabel": "Które powiadomienia",
-    "sourceOffice": "Office",
+    "sourceOffice": "Przestrzeń robocza",
     "sourceTranslate": "Tłumaczenia",
     "justNow": "przed chwilą",
     "minutesAgo": "{count, plural, one {# minutę temu} few {# minuty temu} many {# minut temu} other {# minuty temu}}",
@@ -2628,12 +2365,13 @@
     "translateHint": "Wgraj plik i odbierz go przetłumaczony.",
     "topUp": "Doładuj strony",
     "topUpHint": "Zaczynasz z darmowymi stronami; dokup, gdy będzie trzeba.",
-    "office": "Wypróbuj Suliko Office",
+    "office": "Zobacz plany",
     "officeHint": "Zlecenia, klienci i faktury dla tłumaczy i biur."
   },
   "AdminNav": {
     "nav": "Sekcje administracji",
     "users": "Użytkownicy i płatności",
+    "tiers": "Tiers",
     "referrals": "Polecenia",
     "revenue": "Przychody",
     "promoCodes": "Kody promocyjne",
@@ -2771,5 +2509,100 @@
     "download": "Download",
     "generating": "Preparing...",
     "generateFailed": "The document could not be created."
+  "AdminTiers": {
+    "title": "Tiers",
+    "hint": "Each person's tier decides what they see after signing in. Changes apply at once. Bank subscriptions are not live yet, so tiers are set here by hand.",
+    "loading": "Loading…",
+    "search": "Search by name, email or phone",
+    "none": "No users found.",
+    "prev": "Previous",
+    "next": "Next",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "confirmDowngrade": "Move {name} to {tier}? Their business data (clients, orders, finances) will be removed.",
+    "col": {
+      "user": "User",
+      "contact": "Email · phone",
+      "tier": "Tier"
+    },
+    "tier": {
+      "free": "Pay as you go",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
+    }
+  },
+  "LockedDialog": {
+    "title": "Odblokuj: {feature}",
+    "included": "Wchodzi w skład planu {plan}.",
+    "upgrade": "Przejdź na plan {plan}",
+    "now": "Twój plan",
+    "payg": "Płać za użycie",
+    "starter": "Starter",
+    "fromPrice": "od {price} ₾",
+    "price": "{price} ₾",
+    "priceMonth": "{price} ₾ / mies.",
+    "perMonth": "/ mies.",
+    "stackLabel": "Warstwy planów: każdy plan zawiera te poniżej. Wyróżniony plan zawiera tę funkcję.",
+    "tiers": {
+      "free": "Płać za użycie",
+      "starter20": "Starter 20",
+      "starter50": "Starter 50",
+      "freelancer": "Freelancer",
+      "bureau": "Bureau"
+    },
+    "cards": {
+      "translations": {
+        "a": "Terminy",
+        "b": "Pliki",
+        "c": "Dostawa"
+      },
+      "clients": {
+        "a": "Kontakty",
+        "b": "Historia",
+        "c": "Wyszukiwanie"
+      },
+      "finances": {
+        "a": "Faktury",
+        "b": "Płatności",
+        "c": "Sumy"
+      },
+      "calculator": {
+        "a": "Wyceny",
+        "b": "Strony",
+        "c": "Stawki"
+      },
+      "dashboard": {
+        "a": "Przegląd",
+        "b": "Wkrótce termin",
+        "c": "Skróty"
+      },
+      "translators": {
+        "a": "Zespół",
+        "b": "Języki",
+        "c": "Przydziel"
+      },
+      "notaries": {
+        "a": "Notariusze",
+        "b": "Kontakty",
+        "c": "Kopie"
+      },
+      "notifications": {
+        "a": "Alerty",
+        "b": "Status",
+        "c": "Aktywność zespołu"
+      },
+      "reports": {
+        "a": "Przychody",
+        "b": "Wg klienta",
+        "c": "Eksport"
+      },
+      "users": {
+        "a": "Zaproszenia",
+        "b": "Role",
+        "c": "Dostęp"
+      }
+    }
   }
 }

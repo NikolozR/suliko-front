@@ -112,11 +112,6 @@ export function Sidebar({
         {/* The one sidebar: Translate's section first (other root layout, so
             plain links), then Office's. */}
         <div className="mb-6">
-          {!collapsed && (
-            <h2 className="text-muted-foreground px-3 pb-2 text-xs font-semibold tracking-wide uppercase">
-              {WORKSPACE_SECTIONS.translate[workspaceLocale(locale)]}
-            </h2>
-          )}
           <ul className="space-y-0.5">
             {/* Bureau assignments are Orders' "From bureaus" view here. */}
             {TRANSLATE_NAV.filter((item) => item.href !== "/assignments").map((item) => {
@@ -145,13 +140,7 @@ export function Sidebar({
             })}
           </ul>
         </div>
-        {!collapsed ? (
-          <h2 className="text-muted-foreground px-3 pb-2 text-xs font-semibold tracking-wide uppercase">
-            {WORKSPACE_SECTIONS.office[workspaceLocale(locale)]}
-          </h2>
-        ) : (
-          <div className="border-sidebar-border mx-2 mb-2 border-t" />
-        )}
+        <div className="border-sidebar-border mx-2 mb-2 border-t" />
         {NAVIGATION.map((section, sectionIndex) => {
           const visible = section.items.filter(
             (item) =>

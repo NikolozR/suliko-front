@@ -25,6 +25,7 @@ import {
   type LoginOptions,
   selectAccountAction,
 } from "@office/shared/auth/actions";
+import { AuthNotice } from "@office/shared/auth-ui/components";
 import { Button } from "@office/shared/components/ui/button";
 import { Input } from "@office/shared/components/ui/input";
 import { Label } from "@office/shared/components/ui/label";
@@ -66,30 +67,22 @@ function Choice({
       value={value}
       disabled={pending}
       onClick={() => onChoose(id)}
-      className={cn(
-        "border-border hover:border-suliko-default-color hover:bg-suliko-default-color/5",
-        "flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors",
-        "disabled:cursor-wait disabled:opacity-70",
-      )}
+      className="au-org"
     >
-      <span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-full">
+      <span className="av" aria-hidden>
         {icon}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate font-medium">{title}</span>
-          {badge && (
-            <span className="bg-status-warning/15 text-status-warning rounded-full px-2 py-0.5 text-xs font-semibold uppercase">
-              {badge}
-            </span>
-          )}
+      <span className="tx">
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="truncate">{title}</span>
+          {badge && <span className="pill">{badge}</span>}
         </span>
-        <span className="text-muted-foreground block text-xs">{subtitle}</span>
+        <small>{subtitle}</small>
       </span>
       {busy ? (
-        <Loader2 className="text-muted-foreground size-4 animate-spin" />
+        <span className="au-ring" style={{ width: 18, height: 18, margin: 0, borderWidth: 2 }} aria-hidden />
       ) : (
-        <ChevronRight className="text-muted-foreground size-4" aria-hidden />
+        <ChevronRight className="size-4" style={{ color: "var(--au-mu2)" }} aria-hidden />
       )}
     </button>
   );
@@ -179,9 +172,7 @@ function BureauForm({ next }: { next: string }) {
         </p>
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.error}
-        </p>
+        <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>
       )}
       <CreateSubmit />
     </form>
@@ -259,9 +250,7 @@ function PersonalActivation({ next }: { next: string }) {
         <p className="text-muted-foreground text-xs">{t("consentHint")}</p>
       </fieldset>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {state.error}
-        </p>
+        <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>
       )}
       <ContinueSubmit />
     </form>
@@ -438,9 +427,9 @@ function KindCard({
         className={cn(
           "mt-auto flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium transition-colors",
           selected
-            ? "border-suliko-default-color text-suliko-default-color"
+            ? "border-suliko-default-color text-foreground"
             : "border-border text-foreground/70",
-          "group-hover:border-suliko-default-color group-hover:text-suliko-default-color",
+          "group-hover:border-suliko-default-color group-hover:text-foreground",
         )}
       >
         {t("pick")}
@@ -551,14 +540,7 @@ export function AccountChooser({
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="next" value={next} />
 
-        {state.error && (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
-          >
-            {state.error}
-          </div>
-        )}
+        {state.error && <AuthNotice kind={state.severity ?? "error"}>{state.error}</AuthNotice>}
 
         <div className="space-y-2">
           <p className="text-muted-foreground text-xs font-medium">

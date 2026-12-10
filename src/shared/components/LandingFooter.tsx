@@ -99,11 +99,6 @@ export default function LandingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/office" className={LINK}>
-                  {t("sulikoOffice")}
-                </Link>
-              </li>
-              <li>
                 <Link href={{ pathname: "/translate", hash: "pricing" }} className={LINK}>
                   {t("links.pricing")}
                 </Link>

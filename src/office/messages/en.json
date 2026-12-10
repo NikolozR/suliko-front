@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Suliko",
-    "shortName": "Suliko Office",
+    "shortName": "Suliko",
     "tagline": "Translation Management"
   },
   "nav": {
@@ -26,7 +26,7 @@
     "mainNavigation": "Main navigation",
     "assignedOrders": "Orders from bureaus",
     "assignedOrdersHint": "Documents that bureaus assigned to you as a translator. Opens on suliko.ge.",
-    "translate": "Suliko Translate",
+    "translate": "Suliko",
     "billing": "Billing"
   },
   "shell": {
@@ -76,7 +76,7 @@
       "newClient": "New client"
     },
     "skipToContent": "Skip to content",
-    "home": "Suliko Office, dashboard",
+    "home": "Suliko, dashboard",
     "unread": "{count, plural, one {# unread} other {# unread}}",
     "quickNavigation": "Quick navigation",
     "newOrder": "New order",
@@ -247,7 +247,34 @@
     "body": "This screen is scaffolded but not implemented. See docs/02-PRODUCT-SPEC.md for its specification."
   },
   "auth": {
-    "title": "Suliko Office",
+    "ui": {
+      "idleDone": "You were signed out after 30 minutes away. Sign in to carry on.",
+      "tryIn": "Try again in {time}.",
+      "canRetry": "You can try again now.",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use the code from the app",
+      "recoveryLabel": "Recovery code",
+      "recoveryHint": "One of the codes you saved when you turned on two-factor. Each works once.",
+      "guardTitle": "Still there?",
+      "guardBody": "You will be signed out in {time} because of no activity.",
+      "guardStay": "Stay signed in",
+      "guardOut": "Sign out now",
+      "retry": "Try again",
+      "or": "or",
+      "show": "Show",
+      "hide": "Hide",
+      "capsLock": "Caps Lock is on.",
+      "rule12": "At least 12 characters",
+      "ruleMatch": "Both passwords match",
+      "staffPassword": "Staff sign-in with password",
+      "expiredTitle": "This link has expired",
+      "usedTitle": "This link cannot be used",
+      "linkReason": "Links work once and expire after a while. This one was already used, replaced by a newer one, or is too old.",
+      "resetReason": "Reset links work once, for one hour.",
+      "newLink": "Send me a new link",
+      "toSignIn": "Back to sign in"
+    },
+    "title": "Suliko",
     "subtitle": "Translation management",
     "organisation": "Organisation",
     "username": "Username",
@@ -386,7 +413,7 @@
     "signInAgain": "Sign in",
     "signInOther": "Use another account",
     "continueWithSuliko": "Continue with suliko.ge",
-    "ssoHint": "One account for Suliko and Suliko Office: sign in with your password or Google.",
+    "ssoHint": "One account for all of Suliko: sign in with your password or Google.",
     "ssoOtherAccount": "Use a different suliko.ge account",
     "usePassword": "Sign in with a password instead",
     "ssoExpired": "Your sign-in took too long. Continue with suliko.ge again.",
@@ -432,12 +459,12 @@
       "accepting": "Accepting the invitation…",
       "failedTitle": "This invitation cannot be used",
       "doneTitle": "You've joined {name}",
-      "doneBody": "Sign in to Suliko Office as usual, then choose it."
+      "doneBody": "Sign in to Suliko as usual, then choose it."
     },
     "loginName": "Email or phone",
     "forgotManagedNote": "Your password lives on suliko.ge: we'll email a reset link. Signed up by phone? Reset it on suliko.ge.",
     "passwordManagedTitle": "Your password is kept on suliko.ge",
-    "passwordManagedBody": "Suliko Office signs you in with your suliko.ge password, so it is changed there. After changing it, sign in here again with the new one.",
+    "passwordManagedBody": "Suliko signs you in with your suliko.ge password, so it is changed there. After changing it, sign in here again with the new one.",
     "passwordManagedLink": "Change it on suliko.ge",
     "leftDone": "Your access to the organisation is closed. An owner can switch it back on.",
     "dangerTitle": "Deactivate or delete account",
@@ -614,7 +641,7 @@
       "other": "Other"
     },
     "source": {
-      "office": "Office",
+      "office": "Workspace",
       "website": "Website",
       "api": "Partner API",
       "phone": "Phone"
@@ -964,7 +991,7 @@
     "invoiceTemplate": {
       "title": "Your own invoice",
       "intro": "Upload one of your real invoices as a Word file (.docx) and write '{{placeholders}}' where the order's details go, for example '{{client}}' and '{{total}}'. Office fills them in and returns Word. Your logo, stamp and layout stay as you drew them; leave them out of the file if you do not use them.",
-      "none": "No file uploaded: invoices use the standard Suliko Office layout.",
+      "none": "No file uploaded: invoices use the standard Suliko layout.",
       "file": "Word file",
       "chooseFile": "Choose a Word file (.docx).",
       "upload": "Upload",
@@ -1896,28 +1923,28 @@
       }
     },
     "translate": {
-      "button": "Suliko Translate",
-      "hint": "Translate this file with Suliko Translate. The pages are taken from your suliko.ge balance.",
-      "starting": "Sending to Suliko Translate…",
+      "button": "Suliko",
+      "hint": "Translate this file with Suliko. The pages are taken from your suliko.ge balance.",
+      "starting": "Sending to Suliko…",
       "running": "Translating… {progress}%",
       "started": "Translation started: {pages, plural, one {# page} other {# pages}}.",
       "startedWithBalance": "Translation started: {pages, plural, one {# page} other {# pages}}. {balance} left on your balance.",
       "done": "The translation is ready.",
       "failed": "The translation did not finish. No pages were charged.",
-      "bySuliko": "Suliko Translate",
+      "bySuliko": "Suliko",
       "byClaude": "Claude Translate",
       "open": "Open {name} beside the original",
       "topUp": "Buy pages on suliko.ge",
       "errors": {
         "insufficientBalance": "Not enough pages on your suliko.ge balance: this document needs {pages}, you have {balance}.",
         "insufficientBalancePlain": "There are not enough pages on your suliko.ge balance for this document.",
-        "accountRequired": "Suliko Translate uses your suliko.ge account. Sign in to Suliko Office through suliko.ge to use it.",
-        "languageNotAvailable": "Suliko Translate does not offer this document's target language yet.",
-        "unsupportedFile": "Suliko Translate cannot read this kind of file. Try a PDF or an image.",
-        "tooLarge": "This file is too large for Suliko Translate (the limit is 20 MB).",
+        "accountRequired": "Suliko uses your suliko.ge account. Sign in to Suliko through suliko.ge to use it.",
+        "languageNotAvailable": "Suliko does not offer this document's target language yet.",
+        "unsupportedFile": "Suliko cannot read this kind of file. Try a PDF or an image.",
+        "tooLarge": "This file is too large for Suliko (the limit is 20 MB).",
         "gone": "This file is no longer there. Refresh the list.",
         "noAccess": "You do not have access to translate this file.",
-        "unavailable": "Suliko Translate cannot be reached right now. Try again shortly."
+        "unavailable": "Suliko cannot be reached right now. Try again shortly."
       }
     },
     "workspace": {
@@ -2469,7 +2496,7 @@
     },
     "superusers": {
       "title": "Superadmins",
-      "description": "Everyone who can open this console. People added here sign in with their suliko.ge email or phone number and their suliko.ge password.",
+      "description": "Everyone who can open this console. Admin rights come from the Suliko admin flag on a user; to add or remove someone, change it in Users. Everyone signs in with their Suliko account.",
       "listWhat": "The superadmin list",
       "col": {
         "person": "Person",
@@ -2477,7 +2504,7 @@
         "lastSeen": "Last seen"
       },
       "signInSuliko": "suliko.ge account",
-      "signInOffice": "Office password",
+      "signInOffice": "Old separate password",
       "disabled": "Disabled",
       "never": "Never",
       "you": "This is you",
@@ -2494,7 +2521,7 @@
         "invalid": "Not an email address or a phone number.",
         "conflict": "Could not be added."
       },
-      "passwordMoved": "This account had its own Office password. It now signs in with its suliko.ge password; the old one no longer works.",
+      "passwordMoved": "This account had its own workspace password. It now signs in with its suliko.ge password; the old one no longer works.",
       "remove": "Remove access",
       "removeConfirm": "Remove {name} from the superadmins? They are signed out of the platform at once. Their account and their other organisations stay as they are."
     },
@@ -2514,14 +2541,14 @@
       "filed": "Asked {when}",
       "purgeOn": "Data is deleted on {when}",
       "findingsTitle": "Look at this before approving",
-      "noFindings": "Office found nothing that counts as an obligation.",
+      "noFindings": "Suliko found nothing that counts as an obligation.",
       "finding": {
         "only_owner": "{organisation}: the last owner, and others still use it. Make someone else an owner first.",
         "open_orders": "{organisation}: {count, plural, one {# order still open} other {# orders still open}}",
         "unpaid_orders": "{organisation}: {count, plural, one {# order} other {# orders}} not fully paid, {amount} owed",
         "payouts_owed": "{organisation}: still owes them {amount} as a translator"
       },
-      "sulikoBalance": "Office cannot see a balance on suliko.ge. Check it there yourself.",
+      "sulikoBalance": "Suliko cannot see a balance on suliko.ge. Check it there yourself.",
       "noteShown": "Note: {note}",
       "recent": "Recently decided",
       "approve": "Approve",
@@ -2658,7 +2685,7 @@
       },
       "order-translate-send": {
         "title": "Translate and send files",
-        "body": "Translate a file with Suliko Translate, or email files to your client. Translating uses pages from the balance of whoever presses the button."
+        "body": "Translate a file with Suliko, or email files to your client. Translating uses pages from the balance of whoever presses the button."
       },
       "users-invite": {
         "title": "Invite your team",
@@ -2715,14 +2742,14 @@
     "free": "Free",
     "usageNote": "Orders are counted from the 1st of the month; cancelled and imported ones are not. When the package is used up, new orders are blocked until you move to a bigger one.",
     "pricingTitle": "Packages",
-    "pricingBody": "Suliko Office is priced by the number of orders you create in a month.",
+    "pricingBody": "Suliko's Freelancer and Bureau plans are priced by the number of orders you create in a month.",
     "upTo": "Up to {count} orders per month",
     "perMonth": "{price} per month",
     "yourPackage": "your package",
     "contactUs": "Contact us",
     "onlySuliko": "You can move up here at any time. To go down, or to a package with no listed price, write to us.",
     "contactButton": "Ask for an offer",
-    "emailSubject": "Suliko Office pricing",
+    "emailSubject": "Suliko pricing",
     "invoicesTitle": "Invoices",
     "invoicesBody": "One for each month: the monthly fee of your package.",
     "noInvoices": "No invoices yet. The first one is sent after the first full month.",

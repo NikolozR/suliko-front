@@ -8,12 +8,9 @@ const DOMAIN_PL = "https://suliko.ge"; // pl uses path prefix: /pl/
 // The legal pages are listed so a card processor's review — and a search engine —
 // can find them without walking the footer.
 //
-// "" is the bare address: the landing page in front of the two products, which
-// each have a landing page of their own too.
+// "" is the bare address: the one landing page of Suliko.
 const staticPages = [
   "",
-  // "/office", // not advertised while Office is off the landing page
-  "/translate",
   "/blog",
   "/about",
   "/terms",
@@ -23,7 +20,7 @@ const staticPages = [
 
 /** The landing pages are the entry points; the legal pages are reference material. */
 function priorityFor(path: string): number {
-  if (path === "" || path === "/office" || path === "/translate") return 1.0;
+  if (path === "") return 1.0;
   if (path === "/blog") return 0.8;
   return 0.4;
 }

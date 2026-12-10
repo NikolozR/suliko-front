@@ -20,9 +20,9 @@ import {
 import { adminChoice, landingFor, type LoginResponse } from "@office/shared/auth/landing";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import { type Plan, PLANS } from "@office/shared/auth/plans";
-import { ssoEnabled, sulikoSignOutUrl } from "@office/shared/auth/sso";
+import { sulikoSignOutUrl, sulikoSiteUrl } from "@office/shared/auth/sso";
 import { api, ApiError } from "@office/shared/lib/api";
-import { BASE_PATH } from "@office/shared/lib/base-path";
+import { errorMeta, type AuthErrorKey, type ErrorAction, type ErrorSeverity } from "@office/shared/auth/error-catalogue";
 
 /**
  * Authentication server actions.
@@ -45,6 +45,14 @@ import { BASE_PATH } from "@office/shared/lib/base-path";
 
 export interface AuthFormState {
   error?: string;
+  /** Catalogue code of `error` (see error-catalogue.ts); absent for what the API said itself. */
+  errorCode?: string;
+  /** What the person should do next. */
+  errorAction?: ErrorAction;
+  /** How loudly to show it. Absent means error. */
+  severity?: ErrorSeverity;
+  /** Seconds until a rate-limited form may be sent again (from Retry-After). */
+  retryAfter?: number;
   /** Field that caused it, for inline display. */
   field?:
     | "username"
@@ -77,6 +85,15 @@ async function authErrors(locale: string) {
   return getTranslations({ locale, namespace: "auth.errors" });
 }
 
+/** A catalogued message: its text in the form's language, plus its code, next step and severity. */
+function failure(
+  t: Awaited<ReturnType<typeof authErrors>>,
+  key: AuthErrorKey,
+): Pick<AuthFormState, "error" | "errorCode" | "errorAction" | "severity"> {
+  const { code, action, severity } = errorMeta(key);
+  return { error: t(key), errorCode: code, errorAction: action, severity };
+}
+
 /** One place the person can sign in to — `OrgChoice` in `api/v1/auth.py`. */
 export interface OrgChoice {
   tenant_slug: string;
@@ -98,83 +115,6 @@ export interface LoginOptions {
   personal_exists: boolean;
 }
 
-/**
- * Step one: email and password — the person's, not an organisation's.
- *
- * The answer is not a session yet but a ticket and the list of places they
- * can enter, so the ticket goes into its own short-lived HttpOnly cookie and
- * the chooser takes it from there.
- */
-export async function loginAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  // An email address or a phone number: whatever they sign in to suliko.ge with.
-  const identifier = String(formData.get("identifier") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const next = safeNextPath(String(formData.get("next") ?? ""));
-
-  // Echoed on every failure below. Never the password.
-  const values = { identifier };
-
-  if (!identifier) return { error: t("enterLogin"), field: "identifier", values };
-  if (!password) return { error: t("enterPassword"), field: "password", values };
-
-  let result: LoginOptions;
-  try {
-    result = await api<LoginOptions>("/api/v1/auth/login", {
-      method: "POST",
-      authenticated: false,
-      body: { identifier, password },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 429) return { error: t("tooManyAttempts"), values };
-      // The password was right; the account itself is closed. Said plainly, in
-      // the person's language, with how to reopen it.
-      if (error.code === "account_deletion_pending") return { error: t("deletionPending"), values };
-      // The API returns one message for a wrong address and a wrong password
-      // on purpose. Do not "improve" this into something more specific.
-      if (error.status === 401) {
-        return { error: t("invalidCredentials"), field: "password", values };
-      }
-      if (error.status === 404 || error.status >= 500) {
-        // A 404 here is the gateway refusing this deployment — logged for
-        // whoever runs it, and a plain sentence for whoever is signing in.
-        console.error(`[auth] login failed with ${error.status}: ${error.detail}`);
-        return { error: t("serviceUnavailable"), values };
-      }
-      return { error: error.detail, values };
-    }
-    return { error: t("unreachable"), values };
-  }
-
-  // Signing in on the way to /admin: a superuser goes straight into the
-  // organisation that makes them one, with no chooser to pick it from. If
-  // that cannot be done here, the chooser below still can.
-  const admin = adminChoice(result, next);
-  let entered: LoginResponse | null = null;
-  if (admin) {
-    try {
-      entered = await api<LoginResponse>("/api/v1/auth/login/select", {
-        method: "POST",
-        authenticated: false,
-        body: { ticket: result.ticket, ...admin },
-      });
-    } catch (error) {
-      console.error("[auth] could not enter the admin organisation at sign-in", error);
-    }
-  }
-  if (entered) {
-    await setSessionCookie(entered.session_token, SESSION_MAX_AGE_SECONDS);
-    redirectTo(landingFor(entered, next), locale);
-  }
-
-  await setLoginTicket(result.ticket);
-  redirectTo(next ? `/choose-account?next=${encodeURIComponent(next)}` : "/choose-account", locale);
-}
 
 /**
  * Step two: the picked organisation (or the personal account) becomes a
@@ -197,7 +137,7 @@ export async function selectAccountAction(
   const answer = String(formData.get("bureau_orders") ?? "");
   const consentAsked = formData.get("consent_asked") === "1";
   if (personal && consentAsked && answer !== "yes" && answer !== "no") {
-    return { error: t("chooseOne") };
+    return { ...failure(t, "chooseOne") };
   }
 
   const ticket = await getLoginTicket();
@@ -223,10 +163,10 @@ export async function selectAccountAction(
         await clearLoginTicket();
         redirectTo("/login?expired=1", locale);
       }
-      if (error.status >= 500) return { error: t("serviceUnavailable") };
+      if (error.status >= 500) return { ...failure(t, "serviceUnavailable") };
       return { error: error.detail };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   await clearLoginTicket();
@@ -236,10 +176,13 @@ export async function selectAccountAction(
 }
 
 /** What the API said about a new bureau, in the person's language. */
-function bureauError(error: ApiError, t: Awaited<ReturnType<typeof authErrors>>): string {
-  if (error.status === 422) return t("bureauName");
-  if (error.status >= 500) return t("serviceUnavailable");
-  return error.detail;
+function bureauError(
+  error: ApiError,
+  t: Awaited<ReturnType<typeof authErrors>>,
+): Pick<AuthFormState, "error" | "errorCode" | "errorAction" | "severity"> {
+  if (error.status === 422) return failure(t, "bureauName");
+  if (error.status >= 500) return failure(t, "serviceUnavailable");
+  return { error: error.detail };
 }
 
 /**
@@ -256,7 +199,7 @@ export async function createBureauAction(
   const name = String(formData.get("organisation_name") ?? "").trim();
   const values = { organisation_name: name };
 
-  if (name.length < 2) return { error: t("bureauName"), values };
+  if (name.length < 2) return { ...failure(t, "bureauName"), values };
 
   const ticket = await getLoginTicket();
   if (!ticket) redirectTo("/login?expired=1", locale);
@@ -274,9 +217,9 @@ export async function createBureauAction(
         await clearLoginTicket();
         redirectTo("/login?expired=1", locale);
       }
-      return { error: bureauError(error, t), values };
+      return { ...bureauError(error, t), values };
     }
-    return { error: t("unreachable"), values };
+    return { ...failure(t, "unreachable"), values };
   }
 
   await clearLoginTicket();
@@ -293,7 +236,7 @@ export async function createOrganisationAction(name: string): Promise<{ error?: 
   const locale = await getLocale();
   const t = await authErrors(locale);
   const trimmed = name.trim();
-  if (trimmed.length < 2) return { error: t("bureauName") };
+  if (trimmed.length < 2) return { ...failure(t, "bureauName") };
 
   let result: LoginResponse;
   try {
@@ -302,8 +245,8 @@ export async function createOrganisationAction(name: string): Promise<{ error?: 
       body: { organisation_name: trimmed },
     });
   } catch (error) {
-    if (error instanceof ApiError) return { error: bureauError(error, t) };
-    return { error: t("unreachable") };
+    if (error instanceof ApiError) return { ...bureauError(error, t) };
+    return { ...failure(t, "unreachable") };
   }
 
   await setSessionCookie(result.session_token, SESSION_MAX_AGE_SECONDS);
@@ -346,7 +289,7 @@ export async function verifyMfaAction(
   const code = String(formData.get("code") ?? "").trim();
   const next = safeNextPath(String(formData.get("next") ?? ""));
 
-  if (!code) return { error: t("enterCode"), field: "code" };
+  if (!code) return { ...failure(t, "enterCode"), field: "code" };
 
   const token = await getSessionToken();
   if (!token) redirectTo("/login", locale);
@@ -355,13 +298,13 @@ export async function verifyMfaAction(
     await api("/api/v1/auth/mfa/verify", { method: "POST", body: { code } });
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status === 429) return { error: t("tooManyCodes"), field: "code" };
+      if (error.status === 429) return { ...failure(t, "tooManyCodes"), retryAfter: error.retryAfter, field: "code" };
       // Covers a wrong code and a replayed one alike. The API logs the
       // difference; the user does not need to know which.
-      if (error.status === 401) return { error: t("invalidCode"), field: "code" };
+      if (error.status === 401) return { ...failure(t, "invalidCode"), field: "code" };
       return { error: error.detail, field: "code" };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   // Also the step-up path: a fresh code stamps the session, and the user goes
@@ -376,77 +319,6 @@ interface SignupResponse {
   onboarding_required: boolean;
 }
 
-/**
- * Create a bureau and its owner, and sign them straight in.
- *
- * The API returns the derived organisation handle and username, which are the
- * two things the owner will need at the next login and neither of which they
- * chose. They are carried to the onboarding screen in the query string rather
- * than shown here, because this page is replaced by the redirect.
- */
-export async function signupAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const organisation = String(formData.get("organisation") ?? "").trim();
-  const fullName = String(formData.get("fullName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-
-  const values = { organisation, fullName, email };
-
-  if (!organisation) return { error: t("enterOrganisationName"), field: "tenant", values };
-  if (!fullName) return { error: t("enterName"), field: "username", values };
-  if (!email) return { error: t("enterEmail"), field: "identifier", values };
-  if (!password) return { error: t("choosePassword"), field: "password", values };
-  if (password !== confirm) return { error: t("passwordsDontMatch"), field: "password", values };
-
-  let result: SignupResponse;
-  try {
-    result = await api<SignupResponse>("/api/v1/auth/signup", {
-      method: "POST",
-      authenticated: false,
-      body: {
-        organisation_name: organisation,
-        full_name: fullName,
-        email,
-        password,
-      },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 429) return { error: t("tooManySignups"), values };
-      if (error.code === "email_taken") {
-        const accounts = (error.body as { accounts?: { kind: string; name?: string }[] })
-          ?.accounts ?? [];
-        const labels = accounts.map((account) =>
-          account.kind === "bureau" && account.name ? account.name : t("freelancerAccount"),
-        );
-        return {
-          error: labels.length ? t("emailTaken", { accounts: labels.join(", ") }) : error.detail,
-          field: "identifier",
-          toast: true,
-          values,
-        };
-      }
-      if (error.status === 422 || error.status === 409) {
-        // A weak password or an unusable name. The API's wording is already
-        // written to be read by the person who typed it — and names the field.
-        const field = /name|organisation/i.test(error.detail) ? "tenant" : "password";
-        return { error: error.detail, field, values };
-      }
-      if (error.status >= 500) return { error: t("serviceUnavailable"), values };
-      return { error: error.detail, values };
-    }
-    return { error: t("unreachable"), values };
-  }
-
-  await setSessionCookie(result.session_token, SESSION_MAX_AGE_SECONDS);
-  redirectTo("/onboarding", locale);
-}
 
 /**
  * Choose (or change) the plan.
@@ -465,107 +337,24 @@ export async function choosePlanAction(
   const plan = String(formData.get("plan") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? ""));
 
-  if (!PLANS.includes(plan as Plan)) return { error: t("choosePlan") };
+  if (!PLANS.includes(plan as Plan)) return { ...failure(t, "choosePlan") };
 
   try {
     await api("/api/v1/tenant/plan", { method: "PUT", body: { plan } });
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.code === "bureau_plan_locked") return { error: t("bureauPlanLocked") };
-      if (error.code === "personal_plan_locked") return { error: t("personalPlanLocked") };
+      if (error.code === "bureau_plan_locked") return { ...failure(t, "bureauPlanLocked") };
+      if (error.code === "personal_plan_locked") return { ...failure(t, "personalPlanLocked") };
       return { error: error.detail };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   revalidatePath("/", "layout");
   redirectTo(next ?? "/dashboard", locale);
 }
 
-/**
- * Ask for a reset link.
- *
- * Always reports success. The API answers 204 whether or not the account
- * exists — anything else enumerates users — and this must not undo that by
- * being more helpful. The one exception is 429, which is keyed on the
- * identifier the visitor just typed and so reveals nothing they do not know.
- */
-export async function forgotPasswordAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const email = String(formData.get("email") ?? "").trim();
-  const values = { email };
 
-  if (!email) return { error: t("enterEmail"), field: "identifier", values };
-
-  try {
-    await api("/api/v1/auth/password/forgot", {
-      method: "POST",
-      authenticated: false,
-      body: { email },
-    });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 429) {
-      return { error: t("tooManyResets"), values };
-    }
-    if (!(error instanceof ApiError) || error.status >= 500) {
-      return { error: t("unreachable"), values };
-    }
-    // Any other 4xx is a malformed request, not a missing account. Reporting
-    // it would still say nothing about whether the account exists.
-    return { error: error.detail, values };
-  }
-
-  return { ok: true };
-}
-
-/**
- * Spend a reset link — or an invitation, which is the same kind of link.
- *
- * The token comes from the query string and rides through the form as a
- * hidden field, so it never has to be held in component state.
- */
-export async function resetPasswordAction(
-  _previous: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const locale = localeOf(formData);
-  const t = await authErrors(locale);
-  const token = String(formData.get("token") ?? "");
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-  const isInvite = formData.get("invite") === "1";
-
-  if (!token) return { error: t("missingToken") };
-  if (!password) return { error: t("chooseNewPassword"), field: "password" };
-  if (password !== confirm) return { error: t("passwordsDontMatch"), field: "password" };
-
-  try {
-    await api("/api/v1/auth/password/reset", {
-      method: "POST",
-      authenticated: false,
-      body: { token, password },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      // 422 covers both a dead link and a weak password; the API's message
-      // distinguishes them and is written to be shown.
-      if (error.status === 422 || error.status === 400) {
-        return { error: error.detail, field: "password" };
-      }
-      if (error.status >= 500) return { error: t("serviceUnavailable") };
-      return { error: error.detail };
-    }
-    return { error: t("unreachable") };
-  }
-
-  // Every session was revoked server-side, including any this browser held.
-  await clearSessionCookie();
-  redirectTo(isInvite ? "/login?invited=1" : "/login?reset=1", locale);
-}
 
 /**
  * Change your own password.
@@ -585,10 +374,10 @@ export async function changePasswordAction(
   const newPassword = String(formData.get("newPassword") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
-  if (!currentPassword) return { error: t("enterCurrentPassword"), field: "currentPassword" };
-  if (!newPassword) return { error: t("chooseNewPassword"), field: "newPassword" };
+  if (!currentPassword) return { ...failure(t, "enterCurrentPassword"), field: "currentPassword" };
+  if (!newPassword) return { ...failure(t, "chooseNewPassword"), field: "newPassword" };
   if (newPassword !== confirm) {
-    return { error: t("newPasswordsDontMatch"), field: "newPassword" };
+    return { ...failure(t, "newPasswordsDontMatch"), field: "newPassword" };
   }
 
   try {
@@ -610,7 +399,7 @@ export async function changePasswordAction(
       }
       return { error: error.detail };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   await clearSessionCookie();
@@ -646,7 +435,7 @@ export async function leaveOrganisationAction(
       const wrongPassword = error.status === 422 && error.detail.toLowerCase().includes("password");
       return { error: error.detail, field: wrongPassword ? "currentPassword" : undefined };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   await clearSessionCookie();
@@ -683,7 +472,7 @@ export async function requestAccountDeletionAction(
       const wrongPassword = error.status === 422 && error.detail.toLowerCase().includes("password");
       return { error: error.detail, field: wrongPassword ? "currentPassword" : undefined };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 
   await clearSessionCookie();
@@ -701,16 +490,9 @@ export async function logoutAction(formData: FormData): Promise<void> {
   }
 
   await clearSessionCookie();
-  // Marked, so the login page does not hop straight back through suliko.ge
-  // and undo the sign-out.
-  const signedOut = "/login?signed_out=1";
-  // One sign-in, one sign-out: suliko.ge forgets them too, then sends them
-  // back here. Without APP_URL there is no address to come back to.
-  const appUrl = process.env.APP_URL?.replace(/\/$/, "");
-  if (ssoEnabled() && appUrl) {
-    redirect(sulikoSignOutUrl(locale, `${appUrl}${BASE_PATH}/${locale}${signedOut}`));
-  }
-  redirectTo(signedOut, locale);
+  // One sign-in, one sign-out: suliko.ge forgets them too, then shows its own
+  // front page. Nothing to come back to here.
+  redirect(sulikoSignOutUrl(locale, `${sulikoSiteUrl()}/${locale}`));
 }
 
 // ── Email verification ──────────────────────────────────────────────────────
@@ -739,7 +521,7 @@ export async function verifyEmailAction(token: string): Promise<VerifyEmailState
   // are, `describeApiError` and `validationFailed` included.
   const t = await getTranslations("auth.errors");
 
-  if (!token.trim()) return { error: t("verifyEmailMissingToken") };
+  if (!token.trim()) return { ...failure(t, "verifyEmailMissingToken") };
 
   try {
     const result = await api<VerifyEmailResponse>("/api/v1/auth/verify-email", {
@@ -750,12 +532,12 @@ export async function verifyEmailAction(token: string): Promise<VerifyEmailState
     return { ok: true, tenantSlug: result.tenant_slug };
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status >= 500) return { error: t("serviceUnavailable") };
+      if (error.status >= 500) return { ...failure(t, "serviceUnavailable") };
       // The API's wording already names the problem plainly (expired, spent,
       // or forged — deliberately indistinguishable; see the endpoint).
       return { error: error.detail };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 }
 
@@ -777,7 +559,7 @@ export async function resendVerificationEmailAction(): Promise<ResendVerificatio
   } catch (error) {
     if (error instanceof ApiError) return { error: error.detail };
     const t = await getTranslations("auth.errors");
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 }
 
@@ -792,7 +574,7 @@ export interface AcceptInvitationState {
 /** Spend an invitation link; the person then signs in and picks the bureau. */
 export async function acceptInvitationAction(token: string): Promise<AcceptInvitationState> {
   const t = await getTranslations("auth.errors");
-  if (!token.trim()) return { error: t("missingToken") };
+  if (!token.trim()) return { ...failure(t, "missingToken") };
   try {
     const result = await api<{ tenant_slug: string; tenant_name: string }>(
       "/api/v1/auth/invitations/accept",
@@ -803,11 +585,11 @@ export async function acceptInvitationAction(token: string): Promise<AcceptInvit
     return { ok: true, tenantName: result.tenant_name };
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status >= 500) return { error: t("serviceUnavailable") };
+      if (error.status >= 500) return { ...failure(t, "serviceUnavailable") };
       // Spent, replaced by a newer link, or expired: said in the page's language.
-      if (error.code === "invitation_link_invalid") return { error: t("invitationLinkInvalid") };
+      if (error.code === "invitation_link_invalid") return { ...failure(t, "invitationLinkInvalid") };
       return { error: error.detail };
     }
-    return { error: t("unreachable") };
+    return { ...failure(t, "unreachable") };
   }
 }

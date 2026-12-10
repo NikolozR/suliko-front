@@ -5,8 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirectTo } from "@office/i18n/navigation";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import { getSession } from "@office/shared/auth/session";
-import { AuthCardHeader } from "@office/shared/components/brand/auth-card-header";
-import { Card, CardContent } from "@office/shared/components/ui/card";
+import { AuthCard } from "@office/shared/auth-ui/components";
 import { pageTitle } from "@office/shared/lib/page-title";
 
 import { SetupPanel } from "./setup-panel";
@@ -44,15 +43,8 @@ export default async function TwoFactorSetupPage({
   if (session.hasMfa) redirectTo(next, locale);
 
   return (
-    <Card className="w-full max-w-md">
-      <AuthCardHeader>
-        <h1 className="text-xl font-semibold">{t("setupTitle")}</h1>
-        <p className="text-sm text-white/80">{t("setupSubtitle")}</p>
-      </AuthCardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-muted-foreground text-sm">{t("setupIntro")}</p>
-        <SetupPanel next={next} />
-      </CardContent>
-    </Card>
+    <AuthCard title={t("setupTitle")} subtitle={t("setupIntro")}>
+      <SetupPanel next={next} />
+    </AuthCard>
   );
 }

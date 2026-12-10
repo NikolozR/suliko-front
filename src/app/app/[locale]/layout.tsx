@@ -1,4 +1,4 @@
-// Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
+// Moved from Suliko (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
 import type { Metadata, Viewport } from "next";
 import { hasLocale } from "next-intl";
@@ -43,8 +43,8 @@ const displayFont = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Suliko Office",
-    template: "%s · Suliko Office",
+    default: "Suliko",
+    template: "%s · Suliko",
   },
   description: "Translation bureau management.",
   // This is an internal tool behind auth — keep it out of every index.
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   // What makes Chrome offer "Install app" instead of only "Create shortcut".
   manifest: withBasePath("/manifest.webmanifest"),
   icons: { apple: withBasePath("/icons/apple-touch-icon.png") },
-  appleWebApp: { capable: true, title: "Suliko Office" },
+  appleWebApp: { capable: true, title: "Suliko" },
 };
 
 export const viewport: Viewport = { themeColor: "#3b59f3" };

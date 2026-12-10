@@ -10,6 +10,8 @@ import {
   isDragLikelyUnsupported,
 } from "../constants/uploadLimits";
 
+const DISPLAY_FORMATS = ["PDF", "DOCX", "DOC", "TXT", "MD", "SRT", "JPG", "PNG"] as const;
+
 interface FileUploadAreaProps {
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onFileClick?: () => boolean;
@@ -96,8 +98,8 @@ const FileUploadArea: React.FC<FileUploadAreaProps> = ({ onFileChange, onFileCli
           >
             {isRejected ? t('dropRejected') : isDragOver ? t('dropFiles') : t('dragAndDrop')}
           </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('supportedFormats', { max: formatBytes(MAX_DOCUMENT_UPLOAD_BYTES) })}
+          <p className="mt-2 text-xs text-muted-foreground" title={DISPLAY_FORMATS.join(", ")}>
+            {t('formatsShort', { max: formatBytes(MAX_DOCUMENT_UPLOAD_BYTES) })}
           </p>
           <p className="mt-2 text-xs text-muted-foreground/60">
             {t('pasteFromClipboard')}

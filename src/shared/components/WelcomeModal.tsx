@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/ui/components/ui/dialog';
 import { Button } from '@/features/ui/components/ui/button';
-import { Copy, CheckCircle, Briefcase } from 'lucide-react';
-import { useLocale } from 'next-intl';
-import { useHasOffice } from '@/features/onboarding/components/FirstRunCard';
-import { OFFICE_URL, officeLocale } from '@/features/sulikoOffice/lib/officeLinks';
+import { Copy, CheckCircle, Upload, Type } from 'lucide-react';
+import Image from 'next/image';
+import { Link } from '@/i18n/navigation';
+import WelcomeAnimation from './WelcomeAnimation';
 
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -15,8 +15,6 @@ interface WelcomeModalProps {
 
 const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
   const t = useTranslations('WelcomeModal');
-  const locale = useLocale();
-  const hasOffice = useHasOffice();
   const [emailCopied, setEmailCopied] = useState(false);
 
   const copyEmail = async () => {
@@ -32,35 +30,26 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-6">
+        <div className="flex justify-center">
+          <Image src="/Suliko_logo_black.svg" alt="Suliko" width={148} height={38} priority className="h-9 w-auto dark:hidden" />
+          <Image src="/Suliko_logo_white.svg" alt="Suliko" width={148} height={38} priority className="hidden h-9 w-auto dark:block" />
+        </div>
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-center text-accent-text mb-4">
+          <DialogTitle className="text-xl font-semibold text-center text-accent-text mb-2">
             {t('title')}
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4 text-foreground leading-relaxed">
-          <p>{t('thankYou')}</p>
-          
-          <p className="font-semibold text-green-600 dark:text-green-400">{t('freePages')}</p>
+          <WelcomeAnimation />
 
-          {!hasOffice && (
-            <div className="border-border rounded-lg border p-3">
-              <p className="mb-2 text-sm">{t('officeIntro')}</p>
-              <Button asChild variant="outline" size="sm">
-                <a href={`${OFFICE_URL}/${officeLocale(locale)}/dashboard`}>
-                  <Briefcase className="h-4 w-4" />
-                  {t('openOffice')}
-                </a>
-              </Button>
-            </div>
-          )}
-          
-          <p>{t('betaNotice')}</p>
-          
-          <p>{t('workingOnIssues')}</p>
+          <p className="text-center text-sm text-muted-foreground">{t('howItWorks')}</p>
+
+          <p className="text-center font-semibold text-green-700 dark:text-green-400">{t('freePages')}</p>
+
           
           <div>
-            <p className="mb-2">{t('reportIssues')}</p>
+            <p className="mb-2 text-sm">{t('reportIssues')}</p>
             <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border">
               <span className="flex-1 font-mono text-sm">{t('email')}</span>
               <Button
@@ -85,17 +74,20 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
               </Button>
             </div>
           </div>
-          
-          <p className="text-center font-medium">{t('thankYouEnd')}</p>
         </div>
         
-        <div className="flex justify-center mt-6">
-          <Button
-            type="button"
-            onClick={onClose}
-            className="px-8"
-          >
-            {t('close')}
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button asChild onClick={onClose} className="sm:px-6">
+            <Link href="/document">
+              <Upload className="h-4 w-4" />
+              {t('ctaDocument')}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" onClick={onClose} className="sm:px-6">
+            <Link href="/text">
+              <Type className="h-4 w-4" />
+              {t('ctaText')}
+            </Link>
           </Button>
         </div>
       </DialogContent>

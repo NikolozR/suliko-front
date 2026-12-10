@@ -1,7 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import {routing} from './i18n/routing';
 import {NextRequest, NextResponse} from 'next/server';
-import {HOME_PRODUCT, PRODUCTS, hasLandingPage} from './shared/constants/products';
+import {PRODUCTS, hasLandingPage} from './shared/constants/products';
 import {isOfficeRequest, officeZone} from './office-zone';
 
 // Helper function to get default locale based on domain (server-side)
@@ -59,7 +59,7 @@ export default function middleware(request: NextRequest) {
   // (`[locale]/page.tsx`), so a request for it falls through to the
   // locale-prefixing logic and intlMiddleware below, same as any other page.
   //
-  // Polish has none: its bare address hands the visitor on to HOME_PRODUCT. A
+  // Polish has none: its bare address hands the visitor on to the English landing. A
   // temporary redirect (307), so the choice can change without browsers or
   // search engines holding on to the old one. The query string stays, so UTM
   // tags and ad click ids reach the page.
@@ -67,7 +67,7 @@ export default function middleware(request: NextRequest) {
   const rootLocale = localeRoot ?? (pathname === '/' ? defaultLocale : undefined);
   if (rootLocale && !hasLandingPage(rootLocale)) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${rootLocale}/${HOME_PRODUCT}`;
+    url.pathname = '/en';
     return NextResponse.redirect(url, 307);
   }
 

@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { HOME_PRODUCT, hasLandingPage } from "@/shared/constants/products";
+import { hasLandingPage } from "@/shared/constants/products";
 import { canonicalFor } from "@/shared/utils/legalPageMeta";
 import MerchantHeader from "@/shared/components/merchant/MerchantHeader";
 import MerchantHero from "@/shared/components/merchant/MerchantHero";
 import MerchantSameDesign from "@/shared/components/merchant/MerchantSameDesign";
 import MerchantHowItWorks from "@/shared/components/merchant/MerchantHowItWorks";
 import MerchantFeatures from "@/shared/components/merchant/MerchantFeatures";
-// import MerchantOfficeSection from "@/shared/components/merchant/MerchantOfficeSection"; // Office is not shown on the landing page
 import MerchantDevelopers from "@/shared/components/merchant/MerchantDevelopers";
 import MerchantClosingCta from "@/shared/components/merchant/MerchantClosingCta";
 import MerchantFooter from "@/shared/components/merchant/MerchantFooter";
-import PricingSection from "@/shared/components/PricingSection";
-import LandingClientExtras from "./translate/_LandingClientExtras";
+import MerchantTiers from "@/shared/components/merchant/MerchantTiers";
+import LandingClientExtras from "./_LandingClientExtras";
 import OfficeMetaPixel from "@/features/sulikoOffice/components/OfficeMetaPixel";
 
 export async function generateMetadata({
@@ -77,7 +76,7 @@ export default async function LocaleRoot({ params }: { params: Promise<{ locale:
   const { locale } = await params;
 
   if (!hasLandingPage(locale)) {
-    redirect({ href: `/${HOME_PRODUCT}`, locale });
+    redirect({ href: "/", locale: "en" });
     return null;
   }
   setRequestLocale(locale);
@@ -92,9 +91,8 @@ export default async function LocaleRoot({ params }: { params: Promise<{ locale:
         <MerchantSameDesign />
         <MerchantHowItWorks />
         <MerchantFeatures />
-        {/* <MerchantOfficeSection /> */}
         <MerchantDevelopers />
-        <PricingSection />
+        <MerchantTiers />
         <MerchantClosingCta />
       </main>
       <MerchantFooter />

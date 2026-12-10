@@ -1,4 +1,5 @@
 // Owned by suliko-front: requireSession keeps the page to come back to.
+import { can, tierFromOfficePlan, type Feature } from "@/shared/entitlements";
 import "server-only";
 
 import { headers } from "next/headers";
@@ -53,12 +54,29 @@ export async function signInAgain(locale: string): Promise<never> {
  * user lands somewhere useful instead of a dead end. Reaching here at all
  * usually means a stale link or a bookmark from a former role.
  */
+/** The tier-gated module a permission belongs to, by the permission's prefix. */
+const PERMISSION_FEATURE: Record<string, Feature> = {
+  orders: "translations",
+  clients: "clients",
+  finance: "finances",
+  translators: "translators",
+  notaries: "notaries",
+  reports: "reports",
+  users: "users",
+};
+
 export async function requirePermission(
   permission: Permission,
   locale: string,
 ): Promise<Session> {
   const session = await requireSession(locale);
   if (!session.permissions.includes(permission)) {
+    // The person's tier does not include this module: Billing, where the
+    // plans are compared, rather than a bounce to the dashboard.
+    const feature = PERMISSION_FEATURE[permission.split(".")[0]];
+    if (feature && !can(tierFromOfficePlan(session.plan), feature)) {
+      redirectTo(`/billing?locked=${feature}`, locale);
+    }
     // Say why on arrival, instead of a silent bounce (audit F17). On the
     // Freelancer plan the owner has every permission their role allows, so
     // a refusal there is the plan's; on the Bureau plan it is the role's.
