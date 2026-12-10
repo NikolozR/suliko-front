@@ -149,10 +149,10 @@ html[lang="ka"] .sl .hd nav { font-size: 13.5px; }
   position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 24px 48px; align-items: end; max-width: 1320px; width: 100%; margin: 0 auto;
 }
-.sl .hero h1 { font-size: clamp(42px, 6.4vw, 92px); line-height: 1; letter-spacing: -.035em; max-width: 13ch; }
-html[lang="ka"] .sl .hero h1 { font-size: clamp(30px, 4.2vw, 60px); line-height: 1.12; max-width: 18ch; letter-spacing: 0; }
+.sl .hero h1 { font-size: clamp(36px, min(4.6vw, 7.6vh), 72px); line-height: 1; letter-spacing: -.035em; max-width: 18ch; }
+html[lang="ka"] .sl .hero h1 { font-size: clamp(26px, min(3vw, 5.4vh), 46px); line-height: 1.12; max-width: 18ch; letter-spacing: 0; }
 .sl .hero .hside { display: grid; gap: 22px; padding-bottom: 8px; max-width: 440px; justify-self: end; }
-.sl .hero .sub { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; color: #e9ebf0; }
+.sl .hero .sub { font-size: clamp(15px, min(1.15vw, 2.1vh), 18px); line-height: 1.5; color: #e9ebf0; }
 .sl .hero .meta {
   position: relative; max-width: 1320px; width: 100%; margin: 28px auto 0;
   display: flex; justify-content: space-between; align-items: center; gap: 14px;
