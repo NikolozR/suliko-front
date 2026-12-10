@@ -2508,7 +2508,19 @@
     "fillHint": "Fill in the fields, then download the document.",
     "download": "Download",
     "generating": "Preparing...",
-    "generateFailed": "The document could not be created."
+    "generateFailed": "The document could not be created.",
+    "translateDownload": "Translate & download",
+    "translateTitle": "Translate this document",
+    "translateHint": "Choose the languages. You will see the cost before anything is charged.",
+    "translateConfirmHint": "Nothing has been charged yet. Confirm to start the translation.",
+    "prepareFailed": "The document could not be prepared for translation. Nothing was charged. Try again, or just download it.",
+    "preparing": "Preparing...",
+    "continue": "Continue",
+    "starting": "Starting...",
+    "pagesCharged": "{count, plural, one {page will be charged} other {pages will be charged}}",
+    "yourBalance": "Your balance",
+    "balanceAfter": "Left after",
+    "confirmTranslate": "{count, plural, one {Translate (# page)} other {Translate (# pages)}}"
   },
   "AdminTiers": {
     "title": "Tiers",
