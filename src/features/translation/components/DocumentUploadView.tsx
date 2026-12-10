@@ -58,8 +58,8 @@ const DocumentUploadView: React.FC<DocumentUploadViewProps> = ({
     <div
       className={
         hasFile
-          ? "h-[800px] max-h-[800px] flex flex-col w-full"
-          : "h-[400px] max-h-[400px] flex flex-col w-full"
+          ? "h-[70svh] max-h-[800px] sm:h-[800px] flex flex-col w-full"
+          : "sm:h-[400px] sm:max-h-[400px] flex flex-col w-full"
       }
     >
       {!hasFile ? (

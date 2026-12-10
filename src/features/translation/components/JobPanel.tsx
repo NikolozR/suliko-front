@@ -69,7 +69,7 @@ function DeliverablePreview({ format }: { format: number }) {
 
 function PanelCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-border bg-background p-5", className)}>
+    <div className={cn("rounded-xl border border-border bg-background p-4 sm:p-5", className)}>
       {children}
     </div>
   );
@@ -100,9 +100,9 @@ export function DeliverableSelect({ value, onChange, cloneAvailable }: Deliverab
   const current = DELIVERABLES.find((d) => d.format === value) ?? DELIVERABLES[0];
 
   return (
-    <PanelCard className="p-4">
+    <PanelCard className="p-3 sm:p-4">
       <MicroLabel>{t("label")}</MicroLabel>
-      <div role="radiogroup" aria-label={t("label")} className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label={t("label")} className="grid grid-cols-3 gap-1 sm:gap-2">
         {DELIVERABLES.map(({ format, titleKey, shortKey }) => {
           const selected = value === format;
           const disabled = format === CLONE_FORMAT && !cloneAvailable;
@@ -116,7 +116,7 @@ export function DeliverableSelect({ value, onChange, cloneAvailable }: Deliverab
               disabled={disabled}
               onClick={() => onChange(format)}
               className={cn(
-                "min-w-0 rounded-[10px] border px-1 py-3 text-center transition-[border-color,background-color] duration-150",
+                "min-w-0 rounded-[10px] border px-0.5 py-3 text-center sm:px-1 transition-[border-color,background-color] duration-150",
                 "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/40",
                 "disabled:cursor-not-allowed disabled:opacity-50",
                 selected
@@ -127,8 +127,8 @@ export function DeliverableSelect({ value, onChange, cloneAvailable }: Deliverab
               <DeliverablePreview format={format} />
               <span
                 className={cn(
-                  // 11px keeps the longest Georgian label ("ფორმატირებული") on one line in a ~113px tile.
-                  "block text-[11px] leading-snug",
+                  // 11px (10px on phones) keeps the longest Georgian label ("ფორმატირებული") on one line in a ~113px tile.
+                  "block text-[10px] leading-snug tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[11px] sm:tracking-normal",
                   selected ? "font-medium text-foreground" : "text-foreground/85"
                 )}
               >
