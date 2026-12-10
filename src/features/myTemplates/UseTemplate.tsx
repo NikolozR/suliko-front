@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Languages, Loader2 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/features/ui/components/ui/button";
@@ -12,6 +12,7 @@ import { Skeleton } from "@/features/ui/components/ui/skeleton";
 import { LoadError } from "@/shared/components/LoadError";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { generateFromTemplate, getMyTemplate } from "./service";
+import TranslateTemplateDialog from "./TranslateTemplateDialog";
 import type { MyTemplate } from "./types";
 
 /** Fill a template in: one input per field, then Download the finished .docx. */
@@ -22,6 +23,7 @@ export default function UseTemplate({ templateId }: { templateId: string }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [translating, setTranslating] = useState(false);
   useDocumentTitle(template?.name ?? t("use"));
 
   function load() {
@@ -78,13 +80,18 @@ export default function UseTemplate({ templateId }: { templateId: string }) {
             </label>
           ))}
         </Card>
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => setTranslating(true)}>
+            <Languages className="size-4" />{t("translateDownload")}
+          </Button>
           <Button type="submit" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
             {busy ? t("generating") : t("download")}
           </Button>
         </div>
       </form>
+
+      <TranslateTemplateDialog template={template} values={values} open={translating} onOpenChange={setTranslating} />
     </div>
   );
 }
