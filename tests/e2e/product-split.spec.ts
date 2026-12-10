@@ -48,11 +48,11 @@ test.describe('One Suliko landing', () => {
     }
   });
 
-  test('the landing page has one tier table, with five plans', async ({ page }) => {
+  test('the landing page has one tier table: the gift pages and four plans', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toBeAttached();
-    for (const plan of [/Pay as you go/, /Starter\s*20/, /Starter\s*50/, /Freelancer/, /Bureau/]) {
+    for (const plan of [/pages are our gift/, /Starter/, /Professional/, /Freelancer/, /Bureau/]) {
       await expect(pricing, String(plan)).toContainText(plan);
     }
   });
