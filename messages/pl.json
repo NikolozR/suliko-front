@@ -2617,5 +2617,214 @@
         "c": "Dostęp"
       }
     }
+  },
+  "Landing": {
+    "nav": {
+      "product": "Product",
+      "how": "How it works",
+      "developers": "Developers",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "gift": "Get 10 free pages",
+      "language": "Language",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "hero": {
+      "title": "Here, translators get the work done.",
+      "subtitle": "AI translation that keeps your layout and speeds translators up.",
+      "small": "Georgian, English and 50+ more languages.",
+      "cta": "Try Suliko",
+      "pause": "Pause background video",
+      "play": "Play background video"
+    },
+    "logos": {
+      "line": "Translation agencies, legal teams and tech companies in Georgia use Suliko.",
+      "label": "Customers"
+    },
+    "same": {
+      "t1": "The language changes.",
+      "t2": "The design doesn't.",
+      "body": "Upload a designed PDF (a brochure, a menu, a price list) and get it back in another language with the images, colours and layout exactly where you left them. Only the words change.",
+      "slider": "Drag to compare",
+      "sbs": "Side by side",
+      "view": "View",
+      "from": "Georgian",
+      "to": "English",
+      "orig": "Original",
+      "tr": "Translation",
+      "compare": "Compare original and translation",
+      "c1": "Layout stays",
+      "p1": "Images, colours and layout stay exactly as designed",
+      "c2": "Compare",
+      "p2": "Compare with the original, side by side",
+      "c3": "Fix in place",
+      "p3": "Not happy with a phrase? Fix it right there",
+      "days": "days"
+    },
+    "run": {
+      "title": "A 4-page contract, from upload to client",
+      "lead": "Here is what one job looks like in Suliko, step by step.",
+      "s1t": "Upload",
+      "s1": "A 4-page PDF, layout read.",
+      "s2t": "Translated",
+      "s2": "Translation beside the original.",
+      "s3t": "You review",
+      "s3": "Edit and format.",
+      "s4t": "Download",
+      "s4": "Word or PDF, same layout.",
+      "big": "Most of the time is you checking the work.",
+      "cta": "Try it on your own document"
+    },
+    "features": {
+      "title": "An assistant for translators, not a replacement",
+      "copilotTitle": "Translator's Copilot",
+      "copilot": "Suggestions on every segment, so the work you already do goes faster. You stay the translator; Suliko does the typing.",
+      "copilotAlt": "A translator reading a document closely",
+      "accept": "accept",
+      "colFrom": "Georgian",
+      "colTo": "English",
+      "langsTitle": "50+ languages",
+      "langs": "Georgian, English, French, Turkish, Polish, Ukrainian, Arabic and more, fine-tuned on legal, medical and business text.",
+      "formatTitle": "Format in Suliko",
+      "format": "Bold, headings, lists: edit and format the translation right in Suliko. No round-trip through Word to make it presentable.",
+      "formatAlt": "Formatting a translated service agreement in Suliko",
+      "officeTitle": "Run your translation business here too",
+      "office": "Orders, clients, translators and notaries in one place, with the status of every document at a glance.",
+      "officeAlt": "Suliko Office orders list with statuses and translators"
+    },
+    "privacy": {
+      "title": "What happens to your documents",
+      "lead": "In plain words, with the standard behind each promise.",
+      "t1": "Locked on the way",
+      "p1": "Your file travels over an encrypted connection, the same kind your online bank uses.",
+      "s1": "TLS 1.3",
+      "t2": "Deleted on a schedule",
+      "p2": "We remove the original file about a month after upload.",
+      "s2": "30 days",
+      "t3": "Not used to train AI",
+      "p3": "Your documents are used only to make your translation, never to teach a model.",
+      "s3": "No training on your data",
+      "t4": "Your card stays with the bank",
+      "p4": "You pay on the bank's own checkout page. Suliko never sees or stores your card number.",
+      "s4": "Bank checkout"
+    },
+    "dev": {
+      "title": "Translation API for developers",
+      "body": "Add AI translation to your app with one request.",
+      "docs": "Read the docs",
+      "codeLang": "Code language"
+    },
+    "pricing": {
+      "giftTitle": "pages are our gift",
+      "giftBody": "Translate 10 pages before you pay and judge the quality on your own documents.",
+      "giftCta": "Get your 10 pages",
+      "title": "Then pick what fits your work",
+      "perMonth": "/ month",
+      "popular": "Most popular",
+      "pagesMonth": "pages a month",
+      "perPage": "₾ a page",
+      "pagesOnRequest": "Page allowance on request",
+      "bureauName": "Bureau",
+      "bureau": "For translation bureaus: team management, translators, orders, notaries and more.",
+      "bureauAll": "All in one place.",
+      "talk": "Talk to us",
+      "plans": {
+        "starter": {
+          "name": "Starter",
+          "desc": "For regular translation work.",
+          "features": [
+            "Projects to keep your documents organised",
+            "Translation history and basic tools"
+          ],
+          "cta": "Choose Starter"
+        },
+        "professional": {
+          "name": "Professional",
+          "desc": "More room for busy months.",
+          "features": [
+            "Everything in Starter",
+            "5 times the pages of Starter",
+            "Priority processing for big files"
+          ],
+          "cta": "Choose Professional"
+        },
+        "freelancer": {
+          "name": "Freelancer",
+          "desc": "Run your translation work as a business.",
+          "features": [
+            "Everything in Professional",
+            "Dashboard, orders and clients",
+            "Price calculator",
+            "Finances"
+          ],
+          "cta": "Choose Freelancer"
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "sub": "Can't find your answer? Write to info@suliko.ge.",
+      "cap": "This is the screen you land on after you sign up.",
+      "shotAlt": "The Suliko workspace with the upload box and language pickers",
+      "items": [
+        [
+          "How accurate are the translations?",
+          "Suliko uses AI models trained on professional translation texts. Every segment appears next to the original, so you can review and correct the translation before you download the document."
+        ],
+        [
+          "What file formats can I upload?",
+          "You can upload PNG, JPG, JPEG, PDF, DOCX and TXT files. The document is read automatically and shown in a side-by-side editor next to the original."
+        ],
+        [
+          "Can I try it before I pay?",
+          "Yes. Every new account gets 10 pages as a gift, so you can translate your own documents and judge the quality. After that, pay per page or choose a monthly plan."
+        ],
+        [
+          "What happens to my documents?",
+          "They travel encrypted, the original file is deleted about a month after upload, and nothing you upload is used to train AI models. You can ask us to delete your data at any time."
+        ],
+        [
+          "Why is Suliko especially good for Georgian?",
+          "Georgian is a morphologically complex language that most general-purpose AI systems handle poorly. Suliko's models are fine-tuned on Georgian legal, medical and business texts, so contracts and certificates read the way they should."
+        ],
+        [
+          "Can I get a certified or notarised translation?",
+          "The translation you download from the editor is not certified. If an office or a court needs a certified or notarised translation, order it from our notary service."
+        ]
+      ]
+    },
+    "close": {
+      "title": "Your first 10 pages are on us",
+      "body": "Upload a document now and see the translation next to the original in a couple of minutes.",
+      "alt": "Prefer a walkthrough?",
+      "demo": "Book a demo",
+      "drop": "Drop a document here, or choose a file"
+    },
+    "footer": {
+      "tagline": "AI document translation, where translators get the work done.",
+      "product": "Product",
+      "translate": "Translate",
+      "developers": "Developers",
+      "pricing": "Pricing",
+      "company": "Company",
+      "about": "About",
+      "blog": "Blog",
+      "support": "Support",
+      "help": "Help center",
+      "contact": "Contact",
+      "legal": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "refund": "Refund policy",
+      "details": "Company details",
+      "coName": "Company",
+      "coId": "Identification code",
+      "coAddr": "Registered address",
+      "coMail": "Email",
+      "coPhone": "Phone",
+      "copyright": "© 2026 Suliko. All rights reserved."
+    }
   }
 }

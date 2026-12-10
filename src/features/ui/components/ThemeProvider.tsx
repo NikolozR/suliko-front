@@ -11,7 +11,9 @@ import { ThemeProvider as NextThemesProvider, type ThemeProviderProps } from 'ne
  * so there is no flash of dark on load.
  *
  * The bare locale root is included because that's the landing page
- * ([locale]/page.tsx) - light-only, same as /office. Polish never actually
+ * ([locale]/page.tsx). It draws its own light and dark from the visitor's
+ * system setting (components/landing/landing.css), so the site theme stays
+ * out of it. Polish never actually
  * renders it (middleware redirects its bare root to /office first), so
  * matching it there too is harmless.
  */
