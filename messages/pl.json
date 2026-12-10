@@ -2509,6 +2509,7 @@
     "download": "Download",
     "generating": "Preparing...",
     "generateFailed": "The document could not be created."
+  },
   "AdminTiers": {
     "title": "Tiers",
     "hint": "Each person's tier decides what they see after signing in. Changes apply at once. Bank subscriptions are not live yet, so tiers are set here by hand.",
