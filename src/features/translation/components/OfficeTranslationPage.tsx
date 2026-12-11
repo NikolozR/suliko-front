@@ -90,6 +90,11 @@ const OfficeTranslationPage = ({ kind }: { kind: OfficeKind }) => {
       setError(t("errors.unsupportedFile"));
       return null;
     }
+    // An empty file (a download that never finished, a cloud file not synced) would only fail on the server.
+    if (chosen.size === 0) {
+      setError(t("errors.empty"));
+      return null;
+    }
     if (chosen.size > MAX_OFFICE_BYTES) {
       setError(t("errors.tooLarge", { mb: MAX_OFFICE_BYTES / (1024 * 1024) }));
       return null;
@@ -154,7 +159,9 @@ const OfficeTranslationPage = ({ kind }: { kind: OfficeKind }) => {
       link.href = URL.createObjectURL(blob);
       link.download = displayFileName(job.fileName).replace(/\.(xlsx|pptx)$/i, "") + ` - translated${extension}`;
       link.click();
-      URL.revokeObjectURL(link.href);
+      // Revoked later: a browser still writing the file from the address would save an empty one.
+      const href = link.href;
+      setTimeout(() => URL.revokeObjectURL(href), 60_000);
     } catch {
       setError(t("errors.downloadFailed"));
     } finally {

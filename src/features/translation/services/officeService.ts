@@ -86,7 +86,8 @@ export const shortFileName = (name: string, max = 40): string => {
 
 /** What the API refuses with, in the words the page has for it. Nothing was charged for any of them. */
 const REASONS = {
-  NO_FILE: "unknown",
+  NO_FILE: "empty",
+  EMPTY: "empty",
   TOO_LARGE: "tooLarge",
   UNSUPPORTED_FILE: "unsupportedFile",
   SOURCE_REQUIRED: "sourceRequired",
