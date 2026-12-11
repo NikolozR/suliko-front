@@ -10,7 +10,7 @@ import {
   isDragLikelyUnsupported,
 } from "../constants/uploadLimits";
 
-const DISPLAY_FORMATS = ["PDF", "DOCX", "DOC", "TXT", "MD", "SRT", "JPG", "PNG"] as const;
+const DISPLAY_FORMATS = ["PDF", "DOCX", "DOC", "XLSX", "PPTX", "TXT", "MD", "SRT", "JPG", "PNG"] as const;
 
 interface FileUploadAreaProps {
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
