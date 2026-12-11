@@ -34,7 +34,7 @@ export const formatBytes = (bytes: number): string =>
  * no longer get in by being dragged.
  */
 export const ACCEPTED_DOCUMENT_EXTENSIONS = [
-  "pdf", "docx", "doc", "xlsx", "txt", "md", "markdown", "srt", "jpg", "jpeg", "png",
+  "pdf", "docx", "doc", "xlsx", "pptx", "txt", "md", "markdown", "srt", "jpg", "jpeg", "png",
 ] as const;
 
 export const DOCUMENT_ACCEPT_ATTRIBUTE = ACCEPTED_DOCUMENT_EXTENSIONS.map((e) => `.${e}`).join(",");
@@ -53,6 +53,7 @@ const ACCEPTED_DRAG_TYPES = new Set([
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "text/plain",
   "text/markdown",

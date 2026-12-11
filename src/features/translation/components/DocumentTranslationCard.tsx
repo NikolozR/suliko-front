@@ -30,7 +30,7 @@ import { EmailPromptModal } from "@/shared/components/EmailPromptModal";
 import { startTranslationProject } from "../utils/startTranslationProject";
 import { DocumentTranslateError } from "../services/translationService";
 import { canClone, CLONE_FORMAT, CloneError } from "../services/cloneService";
-import { handOverXlsx, isXlsxName } from "../services/xlsxService";
+import { handOverOffice, OFFICE_FORMATS, officeKindOf } from "../services/officeService";
 import ScannedPdfDialog from "./ScannedPdfDialog";
 
 /** The "formatted document" deliverable (see DELIVERABLES in JobPanel). */
@@ -559,14 +559,16 @@ const DocumentTranslationCard = () => {
   const takeFiles = async (files: FileList) => {
     const file = files[0];
 
-    // A spreadsheet has its own translation: go straight to it, with the languages chosen here.
-    if (isXlsxName(file.name)) {
-      handOverXlsx({
+    // A spreadsheet or a deck has its own translation: go straight to it, with the languages chosen here.
+    const officeKind = officeKindOf(file.name);
+    if (officeKind) {
+      handOverOffice({
+        kind: officeKind,
         file,
         sourceLanguageId: currentSourceLanguageId,
         targetLanguageId: currentTargetLanguageId,
       });
-      router.push("/excel");
+      router.push(OFFICE_FORMATS[officeKind].route);
       return;
     }
     const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";

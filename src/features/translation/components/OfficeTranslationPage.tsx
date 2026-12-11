@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRightLeft, Check, Download, FileSpreadsheet, Languages as LanguagesIcon, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowRightLeft, Check, Download, FileSpreadsheet, Languages as LanguagesIcon, Plus, Presentation, RotateCcw, X } from "lucide-react";
 import { PageHeader } from "@office/shared/components/page-header";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/shared/lib/utils";
@@ -15,23 +15,43 @@ import { estimateDurationMs } from "../utils/translationEta";
 import { AuthModal, useAuthStore } from "@/features/auth";
 import {
   displayFileName,
-  downloadXlsx,
-  isXlsxName,
-  MAX_XLSX_BYTES,
+  downloadOffice,
+  MAX_OFFICE_BYTES,
+  OFFICE_CHARACTERS_PER_PAGE,
+  OFFICE_FORMATS,
+  OfficeError,
+  officeKindOf,
+  type OfficeKind,
   shortFileName,
-  takePendingXlsx,
-  translateXlsx,
-  XLSX_CHARACTERS_PER_PAGE,
-  XlsxError,
-} from "../services/xlsxService";
+  takePendingOffice,
+  translateOffice,
+} from "../services/officeService";
+
+/** What differs between the two pages: the words, the icon and the little picture while it works. */
+const LOOK = {
+  xlsx: {
+    namespace: "XlsxTranslation",
+    icon: FileSpreadsheet,
+    before: ["Total", "Итого", "Name", "Имя", "Price", "Цена"],
+    after: ["ჯამი", "Total", "სახელი", "Name", "ფასი", "Price"],
+  },
+  pptx: {
+    namespace: "PptxTranslation",
+    icon: Presentation,
+    before: ["Annual report", "Goals", "Итоги", "Next steps"],
+    after: ["წლიური ანგარიში", "მიზნები", "Results", "შემდეგი ნაბიჯები"],
+  },
+} as const;
 
 /**
- * Translate an Excel workbook into another language and get the same workbook back: sheets, formats,
- * formulas and pictures stay where they were, the text cells change language. The job is the API's
- * Document/xlsx and is followed like any other translation.
+ * Translate an Excel workbook or a PowerPoint deck into another language and get the same file back:
+ * sheets, slides, formats, formulas, pictures and animations stay where they were, the text changes
+ * language. The job is the API's Document/xlsx or Document/pptx and is followed like any other translation.
  */
-const XlsxTranslationPage = () => {
-  const t = useTranslations("XlsxTranslation");
+const OfficeTranslationPage = ({ kind }: { kind: OfficeKind }) => {
+  const look = LOOK[kind];
+  const Icon = look.icon;
+  const t = useTranslations(look.namespace);
   const fetchUserProfile = useUserStore((s) => s.fetchUserProfileWithRetry);
   const balance = useUserStore((s) => s.userProfile?.balance);
 
@@ -67,12 +87,12 @@ const XlsxTranslationPage = () => {
     setError(null);
     setJob(null);
     if (!chosen) return null;
-    if (!isXlsxName(chosen.name)) {
+    if (officeKindOf(chosen.name) !== kind) {
       setError(t("errors.unsupportedFile"));
       return null;
     }
-    if (chosen.size > MAX_XLSX_BYTES) {
-      setError(t("errors.tooLarge", { mb: MAX_XLSX_BYTES / (1024 * 1024) }));
+    if (chosen.size > MAX_OFFICE_BYTES) {
+      setError(t("errors.tooLarge", { mb: MAX_OFFICE_BYTES / (1024 * 1024) }));
       return null;
     }
     return chosen;
@@ -93,7 +113,7 @@ const XlsxTranslationPage = () => {
     setJob(null);
     setUploading(0);
     try {
-      const started = await translateXlsx({
+      const started = await translateOffice(kind, {
         file: chosen,
         sourceLanguageId: source,
         targetLanguageId: target,
@@ -103,19 +123,19 @@ const XlsxTranslationPage = () => {
       });
       setJob({ jobId: started.jobId, pages: started.pageCount, fileName: chosen.name });
     } catch (err) {
-      setError(err instanceof XlsxError && err.reason !== "unknown" ? t(`errors.${err.reason}`) : t("errors.unknown"));
+      setError(err instanceof OfficeError && err.reason !== "unknown" ? t(`errors.${err.reason}`) : t("errors.unknown"));
     } finally {
       setUploading(null);
     }
   };
 
-  // A spreadsheet chosen on the document screen arrives here with the languages picked there. It is
+  // A file chosen on the document screen arrives here with the languages picked there. It is
   // only filled in: the person may want other languages, so it starts when they press Translate.
   const taken = useRef(false);
   useEffect(() => {
     if (taken.current) return;
     taken.current = true;
-    const arrived = takePendingXlsx();
+    const arrived = takePendingOffice(kind);
     if (!arrived) return;
     const ok = check(arrived.file);
     if (!ok) return;
@@ -129,10 +149,11 @@ const XlsxTranslationPage = () => {
     if (!job) return;
     setDownloading(true);
     try {
-      const blob = await downloadXlsx(job.jobId);
+      const blob = await downloadOffice(job.jobId);
+      const { extension } = OFFICE_FORMATS[kind];
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = displayFileName(job.fileName).replace(/\.xlsx$/i, "") + " - translated.xlsx";
+      link.download = displayFileName(job.fileName).replace(/\.(xlsx|pptx)$/i, "") + ` - translated${extension}`;
       link.click();
       URL.revokeObjectURL(link.href);
     } catch {
@@ -207,19 +228,30 @@ const XlsxTranslationPage = () => {
   return (
     <div className="min-h-screen px-4 py-6 md:px-6 bg-suliko-main-content-bg-color">
       <div className="mx-auto max-w-xl">
-        <PageHeader icon={FileSpreadsheet} hue="blue" title={t("title")} description={t("description")} />
+        <PageHeader icon={Icon} hue="blue" title={t("title")} description={t("description")} />
 
         <div className="rounded-2xl border border-border/60 bg-background p-5 shadow-sm md:p-7">
           {busy ? (
             <div role="status" aria-live="polite" className="space-y-6">
-              <div className="xlsx-sheet" aria-hidden="true">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <span key={i} className="xlsx-cell" style={{ ["--i" as string]: i }}>
-                    <span className="xlsx-cell-a">{["Total", "Итого", "Name", "Имя", "Price", "Цена"][i % 6]}</span>
-                    <span className="xlsx-cell-b">{["ჯამი", "Total", "სახელი", "Name", "ფასი", "Price"][i % 6]}</span>
-                  </span>
-                ))}
-              </div>
+              {kind === "pptx" ? (
+                <div className="xlsx-sheet pptx-slide" aria-hidden="true">
+                  {look.before.map((word, i) => (
+                    <span key={i} className={cn("xlsx-cell", i === 0 ? "pptx-title" : "pptx-bullet")} style={{ ["--i" as string]: i }}>
+                      <span className="xlsx-cell-a">{word}</span>
+                      <span className="xlsx-cell-b">{look.after[i]}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="xlsx-sheet" aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <span key={i} className="xlsx-cell" style={{ ["--i" as string]: i }}>
+                      <span className="xlsx-cell-a">{look.before[i % 6]}</span>
+                      <span className="xlsx-cell-b">{look.after[i % 6]}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <ol className="space-y-2.5">
                 {stages.map((label, i) => (
@@ -305,7 +337,7 @@ const XlsxTranslationPage = () => {
               {file ? (
                 <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-600/15 text-emerald-500">
-                    <FileSpreadsheet className="h-5 w-5" />
+                    <Icon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium" title={displayFileName(file.name)}>
@@ -333,17 +365,17 @@ const XlsxTranslationPage = () => {
                   }}
                   className="group w-full rounded-xl border border-dashed border-border p-9 text-center transition-colors hover:border-suliko-default-color/60 hover:bg-muted/30"
                 >
-                  <FileSpreadsheet className="mx-auto mb-2 h-8 w-8 text-muted-foreground transition-colors group-hover:text-suliko-default-color" />
+                  <Icon className="mx-auto mb-2 h-8 w-8 text-muted-foreground transition-colors group-hover:text-suliko-default-color" />
                   <span className="block text-sm font-medium">{t("choose")}</span>
-                  <span className="block text-xs text-muted-foreground">{t("hint", { mb: MAX_XLSX_BYTES / (1024 * 1024) })}</span>
+                  <span className="block text-xs text-muted-foreground">{t("hint", { mb: MAX_OFFICE_BYTES / (1024 * 1024) })}</span>
                 </button>
               )}
               <input
                 ref={input}
                 type="file"
-                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                accept={OFFICE_FORMATS[kind].accept}
                 className="hidden"
-                data-testid="xlsx-input"
+                data-testid={`${kind}-input`}
                 onChange={(e) => {
                   pick(e.target.files?.[0]);
                   e.target.value = "";
@@ -372,7 +404,7 @@ const XlsxTranslationPage = () => {
 
               {showNotes ? (
                 <textarea
-                  id="xlsx-notes"
+                  id={`${kind}-notes`}
                   autoFocus
                   value={notes}
                   maxLength={4000}
@@ -415,7 +447,7 @@ const XlsxTranslationPage = () => {
               </button>
 
               <p className="text-center text-xs text-muted-foreground">
-                {t("price", { chars: XLSX_CHARACTERS_PER_PAGE })}
+                {t("price", { chars: OFFICE_CHARACTERS_PER_PAGE })}
                 {typeof balance === "number" && <> · {t("balance", { n: balance })}</>}
               </p>
             </div>
@@ -433,4 +465,4 @@ const XlsxTranslationPage = () => {
   );
 };
 
-export default XlsxTranslationPage;
+export default OfficeTranslationPage;

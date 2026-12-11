@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import XlsxTranslationPage from "@/features/translation/components/XlsxTranslationPage";
+import OfficeTranslationPage from "@/features/translation/components/OfficeTranslationPage";
 
 export async function generateMetadata({
   params,
@@ -13,5 +13,5 @@ export async function generateMetadata({
 }
 
 export default function ExcelPage() {
-  return <XlsxTranslationPage />;
+  return <OfficeTranslationPage kind="xlsx" />;
 }
