@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { TRANSLATION_MODEL } from "@/shared/constants/translationModel";
 import { useUserStore } from "@/features/auth";
 import LanguageSelect from "./LanguageSelect";
+import { PptxWorkingAnimation } from "./PptxWorkingAnimation";
 import { useJobStage } from "../hooks/useJobStage";
 import { computeProgress, isRunningLong } from "../utils/jobProgress";
 import { estimateDurationMs } from "../utils/translationEta";
@@ -27,7 +28,7 @@ import {
   translateOffice,
 } from "../services/officeService";
 
-/** What differs between the two pages: the words, the icon and the little picture while it works. */
+/** What differs between the two pages: the words and the icon (and, for Excel, the words in its picture). */
 const LOOK = {
   xlsx: {
     namespace: "XlsxTranslation",
@@ -38,8 +39,6 @@ const LOOK = {
   pptx: {
     namespace: "PptxTranslation",
     icon: Presentation,
-    before: ["Annual report", "Goals", "Итоги", "Next steps"],
-    after: ["წლიური ანგარიში", "მიზნები", "Results", "შემდეგი ნაბიჯები"],
   },
 } as const;
 
@@ -234,20 +233,13 @@ const OfficeTranslationPage = ({ kind }: { kind: OfficeKind }) => {
           {busy ? (
             <div role="status" aria-live="polite" className="space-y-6">
               {kind === "pptx" ? (
-                <div className="xlsx-sheet pptx-slide" aria-hidden="true">
-                  {look.before.map((word, i) => (
-                    <span key={i} className={cn("xlsx-cell", i === 0 ? "pptx-title" : "pptx-bullet")} style={{ ["--i" as string]: i }}>
-                      <span className="xlsx-cell-a">{word}</span>
-                      <span className="xlsx-cell-b">{look.after[i]}</span>
-                    </span>
-                  ))}
-                </div>
+                <PptxWorkingAnimation />
               ) : (
                 <div className="xlsx-sheet" aria-hidden="true">
                   {Array.from({ length: 12 }).map((_, i) => (
                     <span key={i} className="xlsx-cell" style={{ ["--i" as string]: i }}>
-                      <span className="xlsx-cell-a">{look.before[i % 6]}</span>
-                      <span className="xlsx-cell-b">{look.after[i % 6]}</span>
+                      <span className="xlsx-cell-a">{LOOK.xlsx.before[i % 6]}</span>
+                      <span className="xlsx-cell-b">{LOOK.xlsx.after[i % 6]}</span>
                     </span>
                   ))}
                 </div>
