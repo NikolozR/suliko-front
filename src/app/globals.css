@@ -1392,14 +1392,31 @@ html.dark .sidebar-main {
 @keyframes xlsx-flow{to{background-position:-200% 0}}
 @keyframes xlsx-pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.55)}50%{box-shadow:0 0 0 6px rgba(59,130,246,0)}}
 @keyframes xlsx-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-/* PowerPoint page: the same animation on a slide (a title and bullets) */
-.pptx-slide{grid-template-columns:1fr;aspect-ratio:16/9;align-content:start;gap:8px;padding:16px 18px}
-.pptx-slide .xlsx-cell{text-align:left}
-.pptx-title{height:36px;font-size:15px;font-weight:600;line-height:36px;margin-bottom:4px}
-.pptx-title .xlsx-cell-a,.pptx-title .xlsx-cell-b{padding-left:12px}
-.pptx-bullet{width:78%;height:24px;font-size:12px;line-height:24px}
-.pptx-bullet .xlsx-cell-a,.pptx-bullet .xlsx-cell-b{padding-left:24px}
-.pptx-bullet::before{content:"";position:absolute;left:11px;top:10px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+/* PowerPoint page: a small editor whose slides are rebuilt and translated box by box */
+.pptx-stage{animation:pptx-stage .45s cubic-bezier(.2,.8,.2,1) both}
+.pptx-piece{animation:pptx-piece .5s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--e,0s)}
+.pptx-box{position:relative;display:inline-grid;justify-items:start;max-width:100%;line-height:1.25;animation:pptx-fit .5s ease both;animation-delay:calc(var(--d) + .15s)}
+.pptx-box>span{grid-area:1/1}
+.pptx-from{animation:pptx-out .3s ease forwards;animation-delay:calc(var(--d) + .12s)}
+.pptx-to{opacity:0;animation:pptx-in .4s ease forwards;animation-delay:calc(var(--d) + .22s)}
+.pptx-box::before{content:"";position:absolute;inset:-3px -5px;border:1.5px solid #0ea5e9;border-radius:2px;opacity:0;pointer-events:none;animation:pptx-select .7s ease both;animation-delay:var(--d)}
+.pptx-box::after{content:"";position:absolute;inset:-6px -8px;opacity:0;pointer-events:none;background:linear-gradient(#fff,#fff) left 1px top 1px/5px 5px no-repeat,linear-gradient(#fff,#fff) right 1px top 1px/5px 5px no-repeat,linear-gradient(#fff,#fff) left 1px bottom 1px/5px 5px no-repeat,linear-gradient(#fff,#fff) right 1px bottom 1px/5px 5px no-repeat,linear-gradient(#0ea5e9,#0ea5e9) left top/7px 7px no-repeat,linear-gradient(#0ea5e9,#0ea5e9) right top/7px 7px no-repeat,linear-gradient(#0ea5e9,#0ea5e9) left bottom/7px 7px no-repeat,linear-gradient(#0ea5e9,#0ea5e9) right bottom/7px 7px no-repeat;animation:pptx-select .7s ease both;animation-delay:var(--d)}
+.pptx-picture{background:linear-gradient(160deg,#38bdf8 0%,#818cf8 55%,#34d399 100%);position:relative;overflow:hidden}
+.pptx-picture::after{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:55%;background:rgba(255,255,255,.35);clip-path:polygon(0 100%,30% 30%,48% 62%,70% 10%,100% 100%)}
+.pptx-bar{height:var(--h);background:linear-gradient(180deg,#38bdf8,#0ea5e9);transform-origin:bottom;animation:pptx-bar .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:var(--e)}
+.pptx-bar:last-child{background:linear-gradient(180deg,#34d399,#10b981)}
+.pptx-done{animation:xlsx-pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pptx-stage{from{opacity:0;transform:translateX(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pptx-piece{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pptx-out{to{opacity:0;filter:blur(3px);transform:translateY(-5px)}}
+@keyframes pptx-in{from{opacity:0;filter:blur(3px);transform:translateY(5px)}to{opacity:1;filter:none;transform:none}}
+@keyframes pptx-select{0%{opacity:0;transform:scale(1.06)}18%,70%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes pptx-fit{0%,100%{transform:none}45%{transform:scaleX(.97)}}
+@keyframes pptx-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pptx-still *,.pptx-still *::before,.pptx-still *::after{animation:none!important}
+.pptx-still .pptx-from{display:none}
+.pptx-still .pptx-to{opacity:1}
+@media (prefers-reduced-motion: reduce){.pptx-window *,.pptx-window *::before,.pptx-window *::after{animation:none!important}.pptx-window .pptx-from{display:none}.pptx-window .pptx-to{opacity:1}}
 
 /* Scrolls, but shows no scrollbar (sidebar) */
 .no-scrollbar {
