@@ -15,7 +15,7 @@ test.describe('Buying credits (stubbed backend)', () => {
     );
   });
 
-  for (const [plan, index, amount] of [['Starter', 0, 20], ['Professional', 1, 50]] as const) {
+  for (const [plan, pages, amount] of [['Starter', 100, 20], ['Professional', 500, 50]] as const) {
     test(`${plan} sends ${amount} to the API and continues to the bank`, async ({ page, context, baseURL }) => {
       await signInAs(page, context, baseURL!);
       const calls = await stubApi(page, {
@@ -24,7 +24,7 @@ test.describe('Buying credits (stubbed backend)', () => {
       });
 
       await page.goto('/en/price');
-      await page.getByRole('button', { name: 'Buy Credits' }).nth(index).click();
+      await page.getByRole('button', { name: `Buy ${pages} pages` }).click();
 
       await expect(page).toHaveURL(BANK, { timeout: 15_000 });
       await expect(page.getByRole('heading', { name: 'Bank checkout' })).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('Buying credits (stubbed backend)', () => {
     const calls = await stubApi(page);
 
     await page.goto('/en/price');
-    await page.getByRole('button', { name: 'Buy Credits' }).first().click();
+    await page.getByRole('button', { name: 'Buy 500 pages' }).click();
 
     await expect(page).toHaveURL(/\/sign-in/, { timeout: 15_000 });
     expect(calls.filter((c) => c.path === '/Payment/bog-create')).toHaveLength(0);
@@ -58,7 +58,7 @@ test.describe('Buying credits (stubbed backend)', () => {
     });
 
     await page.goto('/en/price');
-    await page.getByRole('button', { name: 'Buy Credits' }).first().click();
+    await page.getByRole('button', { name: 'Buy 500 pages' }).click();
 
     await expect(page.getByText('Purchase failed. Please try again.')).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/\/en\/price/);

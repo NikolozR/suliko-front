@@ -11,16 +11,23 @@ test.describe('Pricing page', () => {
     await expect(page.locator('h1').first()).toHaveText('Pricing Packages');
   });
 
-  test('all three plans are listed', async ({ page }) => {
-    for (const plan of ['Starter', 'Professional', 'Pay as you go']) {
+  test('the plans are listed', async ({ page }) => {
+    for (const plan of ['Starter', 'Professional', 'Freelancer', 'Pay by the page']) {
       await expect(page.getByRole('heading', { name: plan }), plan).toBeVisible({ timeout: 8_000 });
     }
   });
 
-  test('every plan has a Buy Credits button', async ({ page }) => {
-    const buttons = page.getByRole('button', { name: 'Buy Credits' });
-    await expect(buttons).toHaveCount(3);
-    await expect(buttons.first()).toBeEnabled();
+  // A wide screen has a button on each card; a phone has one, for the picked plan.
+  test('the plan the page recommends can be bought', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Buy 500 pages' })).toBeEnabled();
+  });
+
+  test('the page fits the screen without scrolling', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones differ in height; the layout is checked by hand there');
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight))
+      .toBeLessThanOrEqual(0);
   });
 
 });
