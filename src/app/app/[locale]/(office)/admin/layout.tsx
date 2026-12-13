@@ -1,7 +1,8 @@
-// Owned by suliko-front: the one admin console's navigation above Office's admin screens.
+// Owned by suliko-front: the one admin console around Office's admin screens.
 import { ClientMessages } from "@office/i18n/client-messages";
 import { adminAccess, adminNavLabels } from "@/features/admin/access";
-import { AdminSectionNav } from "@/features/admin/components/AdminSectionNav";
+import { ConsoleShell } from "@/features/admin/console/ConsoleShell";
+import { consoleInternal } from "@/features/admin/console/server";
 
 /** This section's client components need platform on top of the shared set. */
 export default async function PlatformLayout({
@@ -12,11 +13,12 @@ export default async function PlatformLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [access, labels] = await Promise.all([adminAccess(), adminNavLabels(locale)]);
+  const [access, labels, internal] = await Promise.all([adminAccess(), adminNavLabels(locale), consoleInternal()]);
   return (
     <ClientMessages locale={locale} extra={["platform"]}>
-      <AdminSectionNav locale={locale} access={access} labels={labels} />
-      {children}
+      <ConsoleShell locale={locale} zone="office" access={access} internal={internal} labels={labels}>
+        {children}
+      </ConsoleShell>
     </ClientMessages>
   );
 }

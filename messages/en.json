@@ -2419,7 +2419,7 @@
   },
   "AdminNav": {
     "nav": "Admin sections",
-    "users": "Users and payments",
+    "users": "Users",
     "tiers": "Tiers",
     "referrals": "Referrals",
     "revenue": "Revenue",
@@ -2428,7 +2428,15 @@
     "blog": "Blog",
     "passportTemplates": "Passport templates",
     "workspaces": "Workspaces",
-    "platformBilling": "Platform billing"
+    "platformBilling": "Platform billing",
+    "home": "Home",
+    "payments": "Payments",
+    "translations": "Translations",
+    "groupTranslate": "Translate",
+    "groupOffice": "Office",
+    "groupContent": "Content",
+    "search": "Search phone, name, email, order id, bureau",
+    "includeOurs": "Include our accounts"
   },
   "Merchant": {
     "meta": {

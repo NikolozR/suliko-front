@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { User } from "./users-table";
+import type { User } from "./referral-types";
 import ReferralTree, { buildReferralForest, displayName, fmt, matchesQuery } from "./referral-tree";
 
 type View = "tree" | "list";

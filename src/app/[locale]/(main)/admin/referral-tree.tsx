@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { User } from "./users-table";
+import type { User } from "./referral-types";
 
 export function fmt(date?: string) {
   if (!date) return "–";

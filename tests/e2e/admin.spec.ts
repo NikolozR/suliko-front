@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// The tab bar is plain <button>s (no role="tab"), inside <main>; the sidebar has its own links.
-const tabButton = (page: Page, name: string) =>
-  page.getByRole('main').getByRole('button', { name, exact: true });
+// The console's sections: links in the "Admin sections" navigation (behind ☰ below 1280 px).
+const section = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Admin sections' }).getByRole('link', { name, exact: true });
 
 // Uses storageState set by tests/admin.setup.ts, which is skipped (and writes no
 // state file) when the admin credentials are not provided.
@@ -32,20 +32,31 @@ test.describe('Admin dashboard', () => {
     await expect(page.locator('body')).not.toContainText('Application error');
   });
 
-  test('/en/admin — dashboard content is visible', async ({ page }) => {
+  test('/en/admin — the console home shows its figures and what needs attention', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/admin', { waitUntil: 'domcontentloaded' });
-    // AdminTabsWrapper renders a bar of plain buttons: Users, Referrals, Blog
-    await expect(tabButton(page, 'Users')).toBeVisible({ timeout: 10_000 });
+    await expect(section(page, 'Users')).toBeVisible({ timeout: 10_000 });
+    await expect(section(page, 'Referrals')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Revenue/ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: /Needs attention/ })).toBeVisible();
   });
 
-  test('/en/admin — Users tab is present', async ({ page }) => {
-    await page.goto('/en/admin', { waitUntil: 'domcontentloaded' });
-    await expect(tabButton(page, 'Users')).toBeVisible({ timeout: 10_000 });
+  test('/en/admin/users — a page of users, searched on the server', async ({ page }) => {
+    await page.goto('/en/admin/users', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 20_000 });
   });
 
-  test('/en/admin — Referrals tab is present', async ({ page }) => {
+  test('Ctrl K opens the console search', async ({ page }) => {
     await page.goto('/en/admin', { waitUntil: 'domcontentloaded' });
-    await expect(tabButton(page, 'Referrals')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Search' })).toBeVisible();
+  });
+
+  test('the old referrals tab address opens the referrals page', async ({ page }) => {
+    await page.goto('/en/admin?tab=referrals', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/en\/admin\/referrals/, { timeout: 20_000 });
   });
 
 });
