@@ -82,11 +82,7 @@ const DocumentPreviewColumn = React.memo(function DocumentPreviewColumn({
         ref={documentPreviewRef}
       >
         <div className="space-y-4 h-full flex flex-col">
-          <div className="flex-1 min-h-0">
-            {currentFile && (
-              <DocumentPreview key={currentFile.name + currentFile.size} file={currentFile} />
-            )}
-          </div>
+          {/* Above the document: Change and Delete in reach without scrolling past it. */}
           {currentFile && (
             <FileInfoDisplay
               file={currentFile}
@@ -95,6 +91,11 @@ const DocumentPreviewColumn = React.memo(function DocumentPreviewColumn({
               id="file-upload-change-split"
             />
           )}
+          <div className="flex-1 min-h-0">
+            {currentFile && (
+              <DocumentPreview key={currentFile.name + currentFile.size} file={currentFile} />
+            )}
+          </div>
         </div>
       </div>
     </div>

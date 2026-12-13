@@ -355,6 +355,15 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
               ref={documentPreviewRef}
             >
               <div className="space-y-4 h-full flex flex-col">
+                {/* Above the document: Change and Delete in reach without scrolling past it. */}
+                {currentFile && (
+                  <FileInfoDisplay
+                    file={currentFile}
+                    onFileChange={onFileChange as (event: ChangeEvent<HTMLInputElement>) => void}
+                    onRemoveFile={onRemoveFile as () => void}
+                    id="file-upload-change-split"
+                  />
+                )}
                 <div className="flex-1 min-h-0">
                   {currentFile ? (
                     <DocumentPreview file={currentFile} />
@@ -364,14 +373,6 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
                     </p>
                   )}
                 </div>
-                {currentFile && (
-                  <FileInfoDisplay
-                    file={currentFile}
-                    onFileChange={onFileChange as (event: ChangeEvent<HTMLInputElement>) => void}
-                    onRemoveFile={onRemoveFile as () => void}
-                    id="file-upload-change-split"
-                  />
-                )}
               </div>
             </div>
           </div>

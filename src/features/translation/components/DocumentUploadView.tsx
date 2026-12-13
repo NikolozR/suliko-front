@@ -3,6 +3,7 @@ import { ChangeEvent, useEffect } from "react";
 import dynamic from "next/dynamic";
 import FileUploadArea from "./FileUploadArea";
 import FileInfoDisplay from "./FileInfoDisplay";
+import { usePhotoBundle } from "./PhotoBundleDialog";
 import { Skeleton } from "@/features/ui/components/ui/skeleton";
 
 const DocumentPreview = dynamic(() => import("./DocumentPreview"), {
@@ -29,6 +30,7 @@ const DocumentUploadView: React.FC<DocumentUploadViewProps> = ({
   onRemoveFile,
 }) => {
   const hasFile = currentFile !== null;
+  const photos = usePhotoBundle(onFileChange);
 
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
@@ -63,22 +65,24 @@ const DocumentUploadView: React.FC<DocumentUploadViewProps> = ({
       }
     >
       {!hasFile ? (
-        <FileUploadArea onFileChange={onFileChange} onFileClick={onFileClick} />
+        <FileUploadArea onFileChange={photos.handleFiles} onFileClick={onFileClick} />
       ) : (
         <div className="space-y-4 h-full flex flex-col">
+          {/* Above the document, not under it: Change and Delete in reach without scrolling past it. */}
+          <FileInfoDisplay
+            file={currentFile}
+            onFileChange={photos.handleFiles}
+            onFileClick={onFileClick}
+            onRemoveFile={onRemoveFile}
+            onAddPhotos={() => photos.startWith(currentFile)}
+            multiple
+          />
           <div className="flex-1 min-h-0">
             <DocumentPreview file={currentFile} />
           </div>
-          {hasFile && (
-            <FileInfoDisplay
-              file={currentFile}
-              onFileChange={onFileChange}
-              onFileClick={onFileClick}
-              onRemoveFile={onRemoveFile}
-            />
-          )}
         </div>
       )}
+      {photos.dialog}
     </div>
   );
 };

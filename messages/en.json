@@ -770,6 +770,27 @@
     },
     "originalUnavailable": "The original file is no longer available for this translation. You can still read, edit and download the translated text."
   },
+  "PhotoBundle": {
+    "title": "Combine photos into one document",
+    "description": "Each photo becomes one page, in this order. Drag a photo, or use the arrows, to move it.",
+    "listLabel": "Photos, in page order",
+    "photoAlt": "Page {number}: {name}",
+    "page": "Page {number}",
+    "remove": "Remove page {number}",
+    "earlier": "Move page {number} earlier",
+    "later": "Move page {number} later",
+    "rotate": "Turn page {number}",
+    "add": "Add photos",
+    "addHint": "Add more photos to make one document with this one",
+    "hint": "Each photo counts as one page.",
+    "cancel": "Cancel",
+    "combine": "{count, plural, one {Use this photo} other {Combine # photos}}",
+    "combining": "Combining…",
+    "onlyPhotos": "Several files at once only works for photos (JPG, PNG). Choose one document, or only photos.",
+    "tooMany": "Up to {max} photos make one document. The rest were left out.",
+    "tooLarge": "The combined document is {size}, more than the {max} limit. Remove some photos and try again.",
+    "failed": "The photos could not be combined. Try again, or choose fewer photos."
+  },
   "TranslationLoadingOverlay": {
     "progress": "Progress",
     "processingDocument": "Processing document...",
