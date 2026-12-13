@@ -2,6 +2,7 @@
 
 import { registerLicense } from "@syncfusion/ej2-base";
 import {
+  type DocumentEditor,
   DocumentEditorContainerComponent,
   Ribbon,
   Toolbar,
@@ -87,6 +88,23 @@ const COMPACT_ITEMS: ToolbarItem[] = [
   "Find",
 ];
 
+/**
+ * Runs work the page asked of the editor (not the person typing in it) without
+ * the editor taking the keyboard focus. Selecting text makes it focus itself,
+ * and the browser then scrolls the page back to the editor: whoever was further
+ * down, among the suggestions, was thrown back up.
+ */
+function withoutFocus<T>(editor: DocumentEditor, work: () => T): T {
+  const helper = editor.documentHelper;
+  const updateFocus = helper.updateFocus;
+  helper.updateFocus = () => {};
+  try {
+    return work();
+  } finally {
+    helper.updateFocus = updateFocus;
+  }
+}
+
 export interface WordEditorHandle {
   /** The document as it stands now, as a Word file. */
   toDocx(): Promise<Blob>;
@@ -157,23 +175,29 @@ export default function WordEditor({
         getHTML: () => sfdtToHtml(editor().serialize()),
         print: () => editor().print(),
         replaceText: (find, replacement) => {
-          const search = editor().search;
+          const target = editor();
+          const search = target.search;
           if (!search || !find.trim()) return 0;
-          search.findAll(find, "None");
-          const count = search.searchResults?.length ?? 0;
-          if (count > 0) search.searchResults.replaceAll(replacement);
-          search.searchResults?.clear();
-          return count;
+          return withoutFocus(target, () => {
+            search.findAll(find, "None");
+            const count = search.searchResults?.length ?? 0;
+            if (count > 0) search.searchResults.replaceAll(replacement);
+            search.searchResults?.clear();
+            return count;
+          });
         },
         highlight: (text) => {
-          const search = container.current?.documentEditor.search;
-          if (!search) return;
+          const target = container.current?.documentEditor;
+          const search = target?.search;
+          if (!target || !search) return;
           if (!text?.trim()) {
             search.searchResults?.clear();
             return;
           }
-          search.findAll(text.trim(), "None");
-          if ((search.searchResults?.length ?? 0) > 0) search.searchResults.index = 0;
+          withoutFocus(target, () => {
+            search.findAll(text.trim(), "None");
+            if ((search.searchResults?.length ?? 0) > 0) search.searchResults.index = 0;
+          });
         },
       };
     },
@@ -184,14 +208,18 @@ export default function WordEditor({
     const editor = container.current?.documentEditor;
     if (!editor) return;
     opened.current = false;
-    editor.open(sfdt);
-    editor.isReadOnly = readOnly;
+    // It may finish loading after the person has scrolled on to the suggestions.
+    withoutFocus(editor, () => {
+      editor.open(sfdt);
+      editor.isReadOnly = readOnly;
+    });
     // Beside the original there is room for a page's width, not for a page at
     // its size: the page is made to fit.
-    if (mode === "compact") window.setTimeout(() => editor.fitPage("FitPageWidth"), 250);
+    if (mode === "compact") window.setTimeout(() => withoutFocus(editor, () => editor.fitPage("FitPageWidth")), 250);
     // The first change event of a document is its being opened.
     window.setTimeout(() => {
       opened.current = true;
+      editor.enableAutoFocus = true;
       onOpenedRef.current?.();
     }, 300);
   }, [sfdt, readOnly, mode]);
@@ -220,7 +248,10 @@ export default function WordEditor({
     let timer: number | undefined;
     const observer = new ResizeObserver(() => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => container.current?.documentEditor.fitPage("FitPageWidth"), 200);
+      timer = window.setTimeout(() => {
+        const editor = container.current?.documentEditor;
+        if (editor) withoutFocus(editor, () => editor.fitPage("FitPageWidth"));
+      }, 200);
     });
     observer.observe(element);
     return () => {
@@ -241,6 +272,9 @@ export default function WordEditor({
       // Long key names: `sfdtToHtml` reads those.
       documentEditorSettings={{ showRuler: mode === "full", optimizeSfdt: false }}
       locale="en-US"
+      // Off while it is created, where there is nothing to intercept yet; on once
+      // the document is open (see `open`). A click in the page focuses it as ever.
+      enableAutoFocus={false}
       created={() => {
         created.current = true;
         open();
