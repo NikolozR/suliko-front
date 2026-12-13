@@ -2464,6 +2464,28 @@
     "pictures": "{count, plural, one {Page {pages} has} other {Pages {pages} have}} no text, only pictures. Left as in the original.",
     "rotated": "{count, plural, one {# line is} other {# lines are}} set at an angle. Left in the original language."
   },
+  "SentencePairs": {
+    "open": "Sentence by sentence",
+    "openHint": "Check the translation sentence by sentence, each under the original it translates",
+    "title": "Sentence by sentence",
+    "count": "{count, plural, one {# sentence} other {# sentences}}",
+    "hint": "Original in grey, translation below it. A correction goes into the document when you leave the field.",
+    "close": "Close",
+    "loading": "Pairing each sentence with the original…",
+    "noOriginal": "No matching passage in the original",
+    "updated": "Updated",
+    "undo": "Undo",
+    "translationOf": "Translation of: {text}",
+    "retry": "Try again",
+    "notFound": "This sentence was not found as one piece in the document (it may run across formatting). Change it in the editor.",
+    "error": {
+      "no_original": "The original file is no longer stored, so the sentences cannot be paired.",
+      "not_found": "This translation was not found.",
+      "rate_limited": "Too many requests in a short time. Try again in a few minutes.",
+      "failed": "The sentences could not be paired. Try again.",
+      "empty": "There is no text in the translation to pair."
+    }
+  },
   "CloneEdit": {
     "open": "Edit text",
     "title": "Edit the translation",
