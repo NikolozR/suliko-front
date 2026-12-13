@@ -22,6 +22,8 @@ export interface AdminPaymentRow {
   description: string | null;
   /** Pages put on the balance; only for a confirmed payment. */
   pages: number | null;
+  /** The bank's words for a failed payment. */
+  reason?: string | null;
   userId: string | null;
   userName: string;
   email: string | null;

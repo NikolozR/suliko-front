@@ -2419,7 +2419,7 @@
   },
   "AdminNav": {
     "nav": "Sekcje administracji",
-    "users": "Użytkownicy i płatności",
+    "users": "Użytkownicy",
     "tiers": "Tiers",
     "referrals": "Polecenia",
     "revenue": "Przychody",
@@ -2428,7 +2428,15 @@
     "blog": "Blog",
     "passportTemplates": "Szablony paszportów",
     "workspaces": "Przestrzenie robocze",
-    "platformBilling": "Rozliczenia platformy"
+    "platformBilling": "Rozliczenia platformy",
+    "home": "Start",
+    "payments": "Płatności",
+    "translations": "Tłumaczenia",
+    "groupTranslate": "Tłumaczenie",
+    "groupOffice": "Biuro",
+    "groupContent": "Treści",
+    "search": "Szukaj: telefon, imię, e-mail, numer zamówienia, biuro",
+    "includeOurs": "Z naszymi kontami"
   },
   "CloneResult": {
     "sourceNote": "Silnik układu, który utworzył ten PDF, to wolne oprogramowanie (AGPL).",

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { useConsole } from "@/features/admin/console/store";
 import {
   getRevenueTrend,
   listAllPayments,
@@ -198,8 +199,9 @@ const STATUS_OPTIONS = [
 ];
 
 /** Revenue: what has come in over time, and every payment behind it. */
-export default function RevenueView({ includeInternal }: { includeInternal: boolean }) {
-  const [status, setStatus] = useState("confirmed");
+export default function RevenueView({ includeInternal, initialStatus }: { includeInternal: boolean; initialStatus?: string }) {
+  const [status, setStatus] = useState(initialStatus ?? "confirmed");
+  const openUser = useConsole((s) => s.openUser);
   const [currency, setCurrency] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -277,13 +279,11 @@ export default function RevenueView({ includeInternal }: { includeInternal: bool
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 30, color: "var(--foreground)", letterSpacing: "-0.02em", margin: 0 }}>Revenue</h1>
+        <h1 style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 30, color: "var(--foreground)", letterSpacing: "-0.02em", margin: 0 }}>Payments</h1>
         <p style={{ color: "var(--muted-foreground)", marginTop: 6, fontSize: 14 }}>
           Card payments the bank confirmed, and every attempt behind them.{" "}
           {includeInternal ? "Our own accounts are included." : "Our own accounts are left out."}{" "}
-          <a href={includeInternal ? "?" : "?internal=show"} style={{ color: "var(--accent-text)" }}>
-            {includeInternal ? "Hide our accounts" : "Show our accounts"}
-          </a>
+          A row opens the person who paid.
         </p>
       </div>
 
@@ -358,7 +358,14 @@ export default function RevenueView({ includeInternal }: { includeInternal: bool
                   {data.items.map((p) => {
                     const s = STATUS[p.status] ?? { label: p.status, color: "var(--muted-foreground)" };
                     return (
-                      <tr key={p.orderId} style={{ borderTop: "1px solid var(--muted)" }}>
+                      <tr
+                        key={p.orderId}
+                        data-row
+                        tabIndex={p.userId ? 0 : undefined}
+                        onClick={() => p.userId && openUser(p.userId)}
+                        className={p.userId ? "hover:bg-accent/60 focus:bg-accent/60 cursor-pointer outline-none" : undefined}
+                        style={{ borderTop: "1px solid var(--muted)" }}
+                      >
                         <td style={{ ...td, ...mono, color: "var(--muted-foreground)" }}>{when(p.createdAt)}</td>
                         <td style={td}>
                           {p.userName || p.email || "–"}
@@ -368,6 +375,7 @@ export default function RevenueView({ includeInternal }: { includeInternal: bool
                         <td style={{ ...td, ...mono, textAlign: "right" }}>{p.pages !== null ? p.pages.toLocaleString("en-US") : "–"}</td>
                         <td style={td}>
                           <span style={{ background: `color-mix(in srgb, ${s.color} 12%, transparent)`, color: s.color, borderRadius: 4, padding: "2px 7px", fontSize: 11, fontWeight: 600 }}>{s.label}</span>
+                          {p.reason && <div style={{ fontSize: 12, color: "var(--destructive)", marginTop: 3 }}>{p.reason}</div>}
                         </td>
                         <td style={{ ...td, ...mono, fontSize: 11, color: "var(--muted-foreground)", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis" }} title={p.orderId}>{p.orderId}</td>
                         <td style={{ ...td, color: "var(--muted-foreground)", fontSize: 12 }}>{p.provider}</td>

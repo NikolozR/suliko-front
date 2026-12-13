@@ -2419,7 +2419,7 @@
   },
   "AdminNav": {
     "nav": "Ադմինի բաժիններ",
-    "users": "Օգտատերեր և վճարումներ",
+    "users": "Օգտատերեր",
     "tiers": "Tiers",
     "referrals": "Հրավերներ",
     "revenue": "Եկամուտ",
@@ -2428,7 +2428,15 @@
     "blog": "Բլոգ",
     "passportTemplates": "Անձնագրի ձևանմուշներ",
     "workspaces": "Աշխատանքային տարածքներ",
-    "platformBilling": "Հարթակի վճարումներ"
+    "platformBilling": "Հարթակի վճարումներ",
+    "home": "Գլխավոր",
+    "payments": "Վճարումներ",
+    "translations": "Թարգմանություններ",
+    "groupTranslate": "Թարգմանություն",
+    "groupOffice": "Գրասենյակ",
+    "groupContent": "Բովանդակություն",
+    "search": "Որոնում՝ հեռախոս, անուն, էլ. փոստ, պատվերի համար, բյուրո",
+    "includeOurs": "Մեր հաշիվներն էլ"
   },
   "Merchant": {
     "nav": {

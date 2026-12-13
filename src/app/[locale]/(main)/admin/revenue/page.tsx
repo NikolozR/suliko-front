@@ -1,4 +1,5 @@
 import { requireAdminPage } from "@/features/admin/access";
+import { consoleInternal } from "@/features/admin/console/server";
 import RevenueView from "./revenue-view";
 
 /**
@@ -12,5 +13,6 @@ export default async function AdminRevenuePage({
 }) {
   await requireAdminPage("/admin/revenue");
   const query = await searchParams;
-  return <RevenueView includeInternal={query.internal === "show"} />;
+  const status = typeof query.status === "string" ? query.status : undefined;
+  return <RevenueView includeInternal={await consoleInternal(query)} initialStatus={status} />;
 }
