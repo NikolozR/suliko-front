@@ -16,7 +16,8 @@ import { OrganisationSwitcher } from "@office/shared/components/shell/organisati
 import { UserMenu } from "@office/shared/components/shell/user-menu";
 
 interface TopbarProps {
-  onToggleSidebar: () => void;
+  /** Left out where there is no sidebar to fold (the admin console). */
+  onToggleSidebar?: () => void;
   onOpenSearch: () => void;
   /** Hides the notifications bell on a plan that has no notifications. */
   plan: Plan;
@@ -57,15 +58,17 @@ export function Topbar({
 
   return (
     <header className="suliko-default-bg fixed inset-x-0 top-0 z-50 flex h-14 items-center gap-2 px-3 text-white print:hidden">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onToggleSidebar}
-        aria-label={t("toggleSidebar")}
-        className="text-white hover:bg-white/15 hover:text-white"
-      >
-        <PanelLeft className="size-[1.1rem]" />
-      </Button>
+      {onToggleSidebar && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggleSidebar}
+          aria-label={t("toggleSidebar")}
+          className="text-white hover:bg-white/15 hover:text-white"
+        >
+          <PanelLeft className="size-[1.1rem]" />
+        </Button>
+      )}
 
       {/* The product's own mark, home to the dashboard. Left off a phone,
           where the organisation's name needs the room. */}

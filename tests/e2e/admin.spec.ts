@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// The console's sections: links in the "Admin sections" navigation (behind ☰ below 1280 px).
+// The console's sections: links in the "Admin sections" navigation (behind ☰ below 1024 px).
 const section = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Admin sections' }).getByRole('link', { name, exact: true });
 

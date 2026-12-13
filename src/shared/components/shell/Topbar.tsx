@@ -7,6 +7,8 @@ import { useTheme } from "next-themes";
 import { Keyboard, LogOut, MessageCircle, Moon, PanelLeft, Sun, User } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
+import { usePathname } from "next/navigation";
+import { isAdminPath } from "@/shared/nav/admin-path";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUser } from "@/features/auth/hooks/useUser";
 import { signOutEverywhere } from "@/features/auth/services/signOut";
@@ -58,6 +60,8 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
   // As the sidebar does: until the browser has read its own token, go by what
   // the server saw, or every load would paint Sign in first and then swap it.
   const signedIn = Boolean(token) || (!isClient && initiallySignedIn);
+  // No workspace sidebar to fold on the admin console's pages.
+  const admin = isAdminPath(usePathname());
 
   return (
     <header className="suliko-default-bg fixed inset-x-0 top-0 z-50 flex h-14 items-center gap-2 px-3 text-white print:hidden">
@@ -71,7 +75,7 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
         }}
         aria-label={t("toggleSidebar")}
         aria-pressed={!isCollapsed}
-        className={`${BAR_BUTTON} ${signedIn ? "inline-flex" : "hidden md:inline-flex"} size-9 pointer-coarse:size-11`}
+        className={`${BAR_BUTTON} ${admin ? "hidden" : signedIn ? "inline-flex" : "hidden md:inline-flex"} size-9 pointer-coarse:size-11`}
       >
         <PanelLeft className="size-[1.1rem]" aria-hidden />
       </button>
