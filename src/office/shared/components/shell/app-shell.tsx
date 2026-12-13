@@ -2,6 +2,7 @@
 // Owned by suliko-front: the search box also finds Translate's pages and translations.
 
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { useTranslateSearchTexts } from "@/features/notifications/components/OfficeScreenBell";
@@ -18,6 +19,7 @@ import { TimezoneProvider } from "@office/shared/components/timezone-context";
 import { Topbar } from "@office/shared/components/shell/topbar";
 import { UsageBanner, type ShellUsage } from "@office/shared/components/shell/usage-banner";
 import { cn } from "@office/shared/lib/utils";
+import { isAdminPath } from "@/shared/nav/admin-path";
 
 const COLLAPSE_KEY = "sidebarCollapsed";
 
@@ -96,6 +98,8 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  // The admin console has its own sections: no workspace sidebar or phone bar there.
+  const admin = isAdminPath(usePathname());
 
   useEffect(() => {
     // Someone who has chosen keeps their choice. Without one, a laptop or
@@ -178,7 +182,7 @@ export function AppShell({
 
       <Topbar
         plan={plan}
-        onToggleSidebar={toggle}
+        onToggleSidebar={admin ? undefined : toggle}
         onOpenSearch={() => setSearchOpen(true)}
         unreadCount={unreadCount}
         userName={userName}
@@ -199,7 +203,7 @@ export function AppShell({
       />
 
       {/* Scrim. Only below `md`, where the panel covers the page. */}
-      {drawerOpen && (
+      {drawerOpen && !admin && (
         <button
           type="button"
           aria-label={tShell("closeNavigation")}
@@ -208,6 +212,7 @@ export function AppShell({
         />
       )}
 
+      {!admin && (
       <div className={cn(!hydrated && "invisible")}>
         <Sidebar
           plan={plan}
@@ -221,6 +226,7 @@ export function AppShell({
           assignedOrdersUrl={assignedOrdersUrl}
         />
       </div>
+      )}
 
       <main
         id="content"
@@ -231,15 +237,15 @@ export function AppShell({
           "min-h-screen pt-14 outline-none transition-[padding] duration-300 ease-out",
           // Room for the phone's bottom bar, so the end of a page is not
           // hidden behind it. Zero from `md` up.
-          "pb-[var(--bottom-bar)]",
+          !admin && "pb-[var(--bottom-bar)]",
           // No left padding below `md`: the panel is off-canvas there, so
           // reserving space for it would push the page off the screen.
-          collapsed ? "md:pl-16" : "md:pl-56 lg:pl-64",
+          admin ? "" : collapsed ? "md:pl-16" : "md:pl-56 lg:pl-64",
           // On paper there is no chrome to make room for.
           "print:min-h-0 print:p-0",
         )}
       >
-        <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 print:max-w-none print:p-0">
+        <div className={admin ? "print:p-0" : "mx-auto max-w-[1600px] px-4 py-6 md:px-6 print:max-w-none print:p-0"}>
           {!emailVerified && <EmailVerificationBanner />}
           {usage && <UsageBanner usage={usage} />}
           {children}
@@ -248,12 +254,12 @@ export function AppShell({
 
       {/* The phone's navigation. After `main` in the document, as it is on
           the screen, so the skip link and the reading order stay put. */}
-      <BottomBar
+      {!admin && <BottomBar
         permissions={permissions}
         plan={plan}
         unreadCount={unreadCount}
         hidden={drawerOpen}
-      />
+      />}
     </div>
     </TipsProvider>
     </TimezoneProvider>

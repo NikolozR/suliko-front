@@ -16,6 +16,7 @@ import { officeHref as officeModuleHref } from "@/shared/nav/workspace";
 import { COMPANY_EMAIL } from "@/shared/constants/company";
 import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
 import LockedFeatureDialog from "./LockedFeatureDialog";
+import { isAdminPath } from "@/shared/nav/admin-path";
 import { OfficeBottomBar } from "./shell/OfficeBottomBar";
 
 /** Office's icon and colour for a module, from its own navigation. */
@@ -194,6 +195,9 @@ export default function MobileBottomNav({ office = null, modules = null, current
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [activeHref, token]);
+
+  // The admin console has its own sections and no phone bar.
+  if (isAdminPath(pathname)) return null;
 
   // Signed in to Office: the one phone bar, the same as on Office's screens.
   if (office && token) return <OfficeBottomBar office={office} />;

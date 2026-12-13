@@ -169,16 +169,16 @@ export function ConsoleShell({
   return (
     <InternalContext.Provider value={internal}>
       <style>{STACK_CSS}</style>
-      <div className={cn("grid min-h-[calc(100dvh-3.5rem)] grid-cols-1 xl:grid-cols-[13.5rem_minmax(0,1fr)]", zone === "office" && "-mx-4 -my-6 md:-mx-6")}>
+      <div className={cn("grid min-h-[calc(100dvh-3.5rem)] grid-cols-1 lg:grid-cols-[13.5rem_minmax(0,1fr)]")}>
         <nav
           aria-label={labels.nav ?? "Admin sections"}
           className={cn(
-            "border-border xl:sticky xl:top-14 xl:block xl:h-[calc(100dvh-3.5rem)] xl:overflow-auto xl:border-r xl:px-2 xl:py-3",
+            "border-border lg:sticky lg:top-14 lg:block lg:h-[calc(100dvh-3.5rem)] lg:overflow-auto lg:border-r lg:px-2 lg:py-3",
             navOpen ? "block border-b px-3 pb-3" : "hidden",
           )}
         >
           {nav}
-          <p className="text-muted-foreground mt-6 hidden px-2.5 text-[13px] leading-relaxed xl:block">
+          <p className="text-muted-foreground mt-6 hidden px-2.5 text-[13px] leading-relaxed lg:block">
             <kbd className={KBD}>Ctrl K</kbd> search
             <br />
             <kbd className={KBD}>J</kbd> <kbd className={KBD}>K</kbd> move, <kbd className={KBD}>Enter</kbd> open
@@ -190,7 +190,7 @@ export function ConsoleShell({
           <div className="bg-background/95 border-border z-10 md:sticky md:top-14 flex flex-wrap items-center gap-3 border-b px-4 py-2.5 backdrop-blur md:px-6">
             <button
               type="button"
-              className="border-border hover:bg-accent grid size-9 place-items-center rounded-md border xl:hidden pointer-coarse:size-11"
+              className="border-border hover:bg-accent grid size-9 place-items-center rounded-md border lg:hidden pointer-coarse:size-11"
               aria-label={labels.nav ?? "Admin sections"}
               aria-expanded={navOpen}
               onClick={() => setNavOpen((v) => !v)}

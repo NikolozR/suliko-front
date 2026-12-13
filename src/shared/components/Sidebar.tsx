@@ -204,6 +204,9 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
   //   return null;
   // };
 
+  // The admin console has its own sections (shared/nav/admin-path.ts).
+  if (/^\/admin(\/|$)/.test(pathname ?? "")) return null;
+
   return (
     <>
       {/* {renderOverlay()} */}
