@@ -505,6 +505,16 @@
     "longerThanExpected": "Przetwarzanie dokumentu trwa dłużej niż zwykle",
     "thankYou": "Dziękujemy za cierpliwość"
   },
+  "NameMarks": {
+    "banner": "{count, plural, one {Nie odczytano # nazwiska} few {Nie odczytano # nazwisk} many {Nie odczytano # nazwisk} other {Nie odczytano # nazwiska}}. Uzupełnij każde czerwone {label} przed oddaniem tłumaczenia.",
+    "show": "Pokaż",
+    "hide": "Ukryj",
+    "warningTitle": "Nazwiska do uzupełnienia",
+    "warningText": "{count, plural, one {# nazwisko jest} few {# nazwiska są} many {# nazwisk jest} other {# nazwiska są}} nadal oznaczone na czerwono jako {label}. Pobrać mimo to?",
+    "downloadAnyway": "Pobierz mimo to",
+    "goBack": "Wróć i uzupełnij",
+    "pieceBadge": "Nazwisko do uzupełnienia"
+  },
   "NameReviewModal": {
     "title": "Potwierdź tłumaczenia nazw",
     "description": "Wykryliśmy te nazwy w dokumencie i zaproponowaliśmy ich zapis. Popraw błędne, usuń te, których nie chcesz blokować, a następnie kontynuuj.",
@@ -519,7 +529,10 @@
     "projectTitle": "Nowe nazwy dla tego projektu",
     "projectDescription": "Tych nazw nie ma jeszcze w słowniku projektu. Potwierdź, aby je dodać. Zostaną zapisane i automatycznie użyte w przyszłych tłumaczeniach tego projektu.",
     "projectSkip": "Pomiń (użyj tylko zapisanych)",
-    "projectConfirm": "Dodaj i przetłumacz"
+    "projectConfirm": "Dodaj i przetłumacz",
+    "unsureHint": "Nie udało się wyraźnie odczytać tego nazwiska. Zostaw pole puste, a w tłumaczeniu pojawi się w jego miejscu czerwone {label}, albo wpisz je.",
+    "unsureGuess": "Nasz najlepszy odczyt: {guess}",
+    "unsurePlaceholder": "Puste pole = czerwone {label}"
   },
   "ProjectNames": {
     "title": "Nazwy projektu",

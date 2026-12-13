@@ -485,6 +485,16 @@
     "addFavorite": "Add to favourites",
     "removeFavorite": "Remove from favourites"
   },
+  "NameMarks": {
+    "banner": "{count, plural, one {# name} other {# names}} could not be read. Fill in each red {label} before you deliver the translation.",
+    "show": "Show",
+    "hide": "Hide",
+    "warningTitle": "Names still to fill in",
+    "warningText": "{count, plural, one {# name is} other {# names are}} still marked red as {label}. Download anyway?",
+    "downloadAnyway": "Download anyway",
+    "goBack": "Go back and fill in",
+    "pieceBadge": "Name to fill in"
+  },
   "NameReviewModal": {
     "title": "Confirm name translations",
     "description": "We detected these names in your document and suggested how to render them. Edit any that look wrong, remove ones you don't want locked, then continue.",
@@ -499,7 +509,10 @@
     "projectTitle": "New names for this project",
     "projectDescription": "These names aren't in your project glossary yet. Confirm to add them. They'll be saved and reused automatically in this project's future translations.",
     "projectSkip": "Skip (use saved only)",
-    "projectConfirm": "Add & Translate"
+    "projectConfirm": "Add & Translate",
+    "unsureHint": "We couldn't read this name clearly. Leave it empty and the translation shows a red {label} in its place, or type the name.",
+    "unsureGuess": "Our best reading: {guess}",
+    "unsurePlaceholder": "Leave empty to mark it {label}"
   },
   "ProjectNames": {
     "title": "Project names",

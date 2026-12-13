@@ -15,6 +15,7 @@ import { generateLocalizedFilename, useTranslatedSuffix } from "@/shared/utils/f
 import { cn } from "@/shared/lib/utils";
 import { getClonedPdf, getLayoutEngineSource } from "../services/chatService";
 import type { CloneReport } from "../types/types.Chat";
+import { NAME_LABEL } from "@/features/translation/utils/nameMarks";
 
 interface Props {
   chatId: string;
@@ -47,6 +48,9 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
   const [editing, setEditing] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  // Names the translation could not read are red on the PDF until the translator fills them in.
+  const [namesWarning, setNamesWarning] = useState(false);
+  const tNames = useTranslations("NameMarks");
   // The piece being corrected, marked on the translated PDF. A new PDF marks it again.
   const [activePiece, setActivePiece] = useState<ActivePiece | null>(null);
   // Where the translated PDF was last clicked while correcting: the editor opens the piece there.
@@ -147,7 +151,7 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
           )}
           <Button
             type="button"
-            onClick={() => pdf && save(pdf, fileName)}
+            onClick={() => pdf && ((report?.nameMarks ?? 0) > 0 ? setNamesWarning(true) : save(pdf, fileName))}
             disabled={!pdf}
             className="suliko-default-bg text-white hover:opacity-90"
           >
@@ -157,6 +161,18 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
         </div>
       </div>
 
+      <ConfirmDialog
+        open={namesWarning}
+        onOpenChange={setNamesWarning}
+        title={tNames("warningTitle")}
+        description={tNames("warningText", { count: report?.nameMarks ?? 0, label: NAME_LABEL })}
+        confirmLabel={tNames("downloadAnyway")}
+        cancelLabel={tNames("goBack")}
+        onConfirm={() => {
+          setNamesWarning(false);
+          if (pdf) save(pdf, fileName);
+        }}
+      />
       <ConfirmDialog
         open={confirmClose}
         onOpenChange={setConfirmClose}

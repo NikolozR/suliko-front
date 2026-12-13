@@ -1023,8 +1023,10 @@ const DocumentTranslationCard = () => {
       const saved = pendingSavedNames;
       setPendingSavedNames([]);
       // Persist the newly confirmed names into the project glossary (non-blocking).
-      if (editedItems.length > 0) {
-        saveProjectNames(projectId, editedItems).catch((err) =>
+      // A name left out on purpose has no rendering to keep for the next document.
+      const toSave = editedItems.filter((item) => item.translation.trim());
+      if (toSave.length > 0) {
+        saveProjectNames(projectId, toSave).catch((err) =>
           console.error("Failed to save project names:", err)
         );
       }

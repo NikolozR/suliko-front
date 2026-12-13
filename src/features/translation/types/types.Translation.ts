@@ -126,6 +126,13 @@ export interface NameTranslationItem {
   original: string;
   translation: string;
   type: NameTranslationType;
+  /**
+   * The name search could not read it with confidence. Left empty, the translation shows a red
+   * "[სახელი]" in its place instead of a guess.
+   */
+  unsure?: boolean;
+  /** The name search's best reading of an unsure name, shown as a hint only. Never sent as the rendering. */
+  suggestion?: string;
 }
 
 export interface DocumentTranslateWithUriParams {

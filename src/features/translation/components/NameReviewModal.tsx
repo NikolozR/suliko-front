@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, User, X } from "lucide-react";
+import { AlertTriangle, Building2, User, X } from "lucide-react";
 
 import {
   Dialog,
@@ -15,6 +15,8 @@ import {
 import { Input } from "@/features/ui/components/ui/input";
 import { Button } from "@/features/ui/components/ui/button";
 import { NameTranslationItem } from "@/features/translation/types/types.Translation";
+import { NAME_LABEL } from "@/features/translation/utils/nameMarks";
+import { cn } from "@/shared/lib/utils";
 
 interface NameReviewModalProps {
   open: boolean;
@@ -64,8 +66,9 @@ const NameReviewModal: React.FC<NameReviewModalProps> = ({
   };
 
   const handleConfirm = () => {
+    // An unsure name left empty still goes: the translation marks it red instead of guessing.
     const confirmed = rows.filter(
-      (row) => row.original.trim() && row.translation.trim()
+      (row) => row.original.trim() && (row.translation.trim() || row.unsure)
     );
 
     onConfirm(confirmed);
@@ -88,11 +91,15 @@ const NameReviewModal: React.FC<NameReviewModalProps> = ({
             <div className="space-y-3">
               {rows.map((row, index) => {
                 const isOrg = row.type === "Organization";
+                const leftOut = !!row.unsure && !row.translation.trim();
 
                 return (
                   <div
                     key={`${row.original}-${index}`}
-                    className="rounded-lg border border-border/60 bg-card p-3"
+                    className={cn(
+                      "rounded-lg border bg-card p-3",
+                      row.unsure ? "border-red-300 bg-red-50/60 dark:border-red-900 dark:bg-red-950/20" : "border-border/60"
+                    )}
                   >
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
                       <div className="flex min-w-0 flex-1 items-start gap-2">
@@ -122,6 +129,19 @@ const NameReviewModal: React.FC<NameReviewModalProps> = ({
                           >
                             {row.original}
                           </p>
+                          {row.unsure && (
+                            <p className="mt-1.5 flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300">
+                              <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>
+                                {t("unsureHint", { label: NAME_LABEL })}
+                                {row.suggestion && (
+                                  <span className="block text-muted-foreground">
+                                    {t("unsureGuess", { guess: row.suggestion })}
+                                  </span>
+                                )}
+                              </span>
+                            </p>
+                          )}
                         </div>
                       </div>
 
@@ -138,10 +158,13 @@ const NameReviewModal: React.FC<NameReviewModalProps> = ({
                               e.target.value
                             )
                           }
-                          placeholder={t(
-                            "translationPlaceholder"
-                          )}
-                          className="min-w-0"
+                          placeholder={
+                            row.unsure
+                              ? t("unsurePlaceholder", { label: NAME_LABEL })
+                              : t("translationPlaceholder")
+                          }
+                          aria-invalid={leftOut || undefined}
+                          className={cn("min-w-0", leftOut && "border-red-300 placeholder:text-red-600/70 dark:border-red-900")}
                         />
 
                         <Button

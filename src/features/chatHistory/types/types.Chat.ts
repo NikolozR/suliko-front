@@ -97,6 +97,8 @@ export interface CloneReport {
     pagesWithoutText: number[];
     /** Lines set at an angle: left as they are. */
     rotatedLines: number;
+    /** Red "[სახელი]" marks on the PDF: names the translation could not read. Absent on older clones. */
+    nameMarks?: number;
 }
 
 export interface ChatHistoryResponse {

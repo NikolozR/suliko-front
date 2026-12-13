@@ -15,6 +15,7 @@ interface RawItem {
   original?: string;
   translation?: string;
   type?: string;
+  unsure?: boolean;
 }
 
 interface FindNamesResponse {
@@ -69,11 +70,13 @@ export async function findNames(params: FindNamesParams): Promise<NameTranslatio
 
     return data.items
       .filter((item): item is RawItem => !!item && !!item.original)
-      .map((item) => ({
-        original: (item.original ?? "").trim(),
-        translation: (item.translation ?? "").trim(),
-        type: normalizeType(item.type),
-      }))
+      .map((item) => {
+        const translation = (item.translation ?? "").trim();
+        // An unsure name starts empty: left so, it becomes a red mark, not a guess on a certified page.
+        return item.unsure === true
+          ? { original: (item.original ?? "").trim(), translation: "", type: normalizeType(item.type), unsure: true, suggestion: translation || undefined }
+          : { original: (item.original ?? "").trim(), translation, type: normalizeType(item.type) };
+      })
       .filter((item) => item.original.length > 0);
   } catch (err) {
     if ((err as Error)?.name !== "AbortError") {

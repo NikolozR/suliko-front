@@ -6,6 +6,7 @@ import { ArrowDownRight, Check, Loader2, RotateCcw, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { cn } from "@/shared/lib/utils";
+import { countNameMarks, labelToToken, tokenToLabel } from "@/features/translation/utils/nameMarks";
 import { CloneRebuildError, getCloneText, rebuildClone } from "../services/chatService";
 import type { CloneReport, CloneUnitText } from "../types/types.Chat";
 import { joinMarks, plainText, splitMarks } from "../utils/cloneMarks";
@@ -124,7 +125,8 @@ export default function CloneTextEditor({ chatId, report, onRebuilt, onDirtyChan
       onActiveRef.current?.(null);
       return;
     }
-    const now = plainText(unit.translation);
+    // The PDF shows a name mark as its label, not as the token.
+    const now = tokenToLabel(plainText(unit.translation));
     const occurrence = units.filter(
       (u) => u.page === unit.page && units.indexOf(u) < units.indexOf(unit) && plainText(u.translation) === now,
     ).length;
@@ -375,12 +377,15 @@ function Piece({
   onUndo: () => void;
 }) {
   const t = useTranslations("CloneEdit");
+  const tNames = useTranslations("NameMarks");
   const parts = useMemo(() => splitMarks(value), [value]);
   const edited = value !== unit.translation;
   const original = plainText(unit.text);
   // A mark typed by hand would be taken for a style.
+  // A name the translation could not read is read here as the PDF shows it, and goes back as the token.
   const setPart = (index: number, text: string) =>
-    onChange(joinMarks(parts.map((p, i) => (i === index ? { ...p, text: text.replace(/<\/?s\d+>/g, "") } : p))));
+    onChange(joinMarks(parts.map((p, i) => (i === index ? { ...p, text: labelToToken(text.replace(/<\/?s\d+>/g, "")) } : p))));
+  const nameToFill = countNameMarks(value) > 0;
 
   return (
     <div
@@ -403,7 +408,7 @@ function Piece({
         aria-hidden
         className={cn(
           "absolute bottom-2.5 left-1.5 top-2.5 w-[3px] rounded-full transition-colors",
-          active ? "bg-sky-500" : edited ? "bg-emerald-500" : shrunkTo !== undefined ? "bg-amber-400" : "bg-transparent",
+          active ? "bg-sky-500" : nameToFill ? "bg-red-500" : edited ? "bg-emerald-500" : shrunkTo !== undefined ? "bg-amber-400" : "bg-transparent",
         )}
       />
       <div className="mb-1 flex items-start gap-2">
@@ -411,6 +416,11 @@ function Piece({
           {original}
         </p>
         <div className="flex h-5 shrink-0 items-center gap-1">
+          {nameToFill && (
+            <span className="rounded-full bg-red-500/10 px-1.5 text-[10px] font-medium text-red-700 dark:text-red-300">
+              {tNames("pieceBadge")}
+            </span>
+          )}
           {justUpdated && (
             <span className="flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
               <Check className="h-3 w-3" aria-hidden />
@@ -444,7 +454,7 @@ function Piece({
       </div>
       {parts.length === 1 ? (
         <Field
-          value={parts[0].text}
+          value={tokenToLabel(parts[0].text)}
           onChange={(text) => setPart(0, text)}
           label={t("translationOf", { text: original.slice(0, 80) })}
         />
@@ -454,7 +464,7 @@ function Piece({
             <div key={index} className="flex items-start gap-2">
               <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/20" aria-hidden />
               <Field
-                value={part.text}
+                value={tokenToLabel(part.text)}
                 onChange={(text) => setPart(index, text)}
                 label={t("part", { number: index + 1, text: original.slice(0, 60) })}
               />
