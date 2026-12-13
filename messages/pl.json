@@ -1255,7 +1255,55 @@
     },
     "billedMonthly": "Rozliczane miesięcznie · Anuluj w dowolnym momencie",
     "select": "Wybierz",
-    "needCustomSolution": "Potrzebujesz niestandardowego rozwiązania? Skontaktuj się z nami"
+    "needCustomSolution": "Potrzebujesz niestandardowego rozwiązania? Skontaktuj się z nami",
+    "validity": "Kupione strony są ważne przez 1 miesiąc.",
+    "perMonth": "/ mies.",
+    "popular": "Popularny",
+    "pagesCount": "{count} stron",
+    "perPage": "{price} ₾ za stronę",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "description": "Do regularnych tłumaczeń",
+        "features": [
+          "Projekty na dokumenty",
+          "Historia i podstawowe narzędzia"
+        ],
+        "cta": "Kup 100 stron"
+      },
+      "professional": {
+        "name": "Professional",
+        "description": "Więcej miejsca na pracowite miesiące",
+        "features": [
+          "Wszystko z planu Starter",
+          "5 razy więcej stron",
+          "Priorytetowe przetwarzanie dużych plików"
+        ],
+        "cta": "Kup 500 stron"
+      },
+      "freelancer": {
+        "name": "Freelancer",
+        "description": "Prowadź tłumaczenia jak firmę",
+        "features": [
+          "Wszystko z planu Professional",
+          "Pulpit, zlecenia i klienci",
+          "Kalkulator cen i finanse"
+        ],
+        "cta": "Napisz do nas",
+        "pages": "Limit stron na życzenie"
+      }
+    },
+    "byPage": {
+      "title": "Kupno na strony",
+      "rate": "1 ₾ = 1 strona",
+      "buy": "Kup · {amount} ₾",
+      "less": "O stronę mniej",
+      "more": "O stronę więcej"
+    },
+    "bureau": {
+      "body": "Dla biur tłumaczeń: zespół, zlecenia, notariusze",
+      "question": "Masz biuro?"
+    }
   },
   "WelcomeModal": {
     "title": "Witamy w Suliko",

@@ -1255,7 +1255,55 @@
     },
     "billedMonthly": "Billed monthly · Cancel any time",
     "select": "Select",
-    "needCustomSolution": "Need a custom solution? Contact us at"
+    "needCustomSolution": "Need a custom solution? Contact us at",
+    "validity": "Pages you buy are valid for 1 month.",
+    "perMonth": "/ month",
+    "popular": "Popular",
+    "pagesCount": "{count} pages",
+    "perPage": "{price} ₾ per page",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "description": "For regular translation work",
+        "features": [
+          "Projects for your documents",
+          "History and the basic tools"
+        ],
+        "cta": "Buy 100 pages"
+      },
+      "professional": {
+        "name": "Professional",
+        "description": "More room for busy months",
+        "features": [
+          "Everything in Starter",
+          "5 times more pages",
+          "Priority processing of large files"
+        ],
+        "cta": "Buy 500 pages"
+      },
+      "freelancer": {
+        "name": "Freelancer",
+        "description": "Run your translation work as a business",
+        "features": [
+          "Everything in Professional",
+          "Dashboard, orders and clients",
+          "Price calculator and finances"
+        ],
+        "cta": "Contact us",
+        "pages": "Page limit on request"
+      }
+    },
+    "byPage": {
+      "title": "Pay by the page",
+      "rate": "1 ₾ = 1 page",
+      "buy": "Buy · {amount} ₾",
+      "less": "One page fewer",
+      "more": "One page more"
+    },
+    "bureau": {
+      "body": "For translation bureaus: team, orders, notaries",
+      "question": "Run a bureau?"
+    }
   },
   "WelcomeModal": {
     "title": "Welcome to Suliko",
