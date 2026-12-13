@@ -57,6 +57,8 @@ interface TranslationEditorProps {
   /** Called with the document as HTML after the person edits it. */
   onChange?: (html: string) => void;
   hoveredText?: string | null;
+  /** Changes when the same text is to be shown again (a suggestion card chosen twice). */
+  highlightKey?: number;
   /** The file that was translated: its paper is the paper the translation is laid out on. */
   file?: File | null;
   /** Subtitles and the like have no pages: the simple editor. */
@@ -123,6 +125,7 @@ const TranslationEditor = forwardRef<TranslationEditorHandle, TranslationEditorP
       translatedMarkdown,
       onChange,
       hoveredText,
+      highlightKey,
       file,
       forceSimple = false,
       onScroller,
@@ -214,6 +217,9 @@ const TranslationEditor = forwardRef<TranslationEditorHandle, TranslationEditorP
       }
 
       loaded.current = translatedMarkdown;
+      // What the editor wrote before no longer stands: the same text coming back (an undone
+      // suggestion) has to be opened again.
+      emitted.current = null;
       const html = translatedMarkdown ? translationAsHtml(translatedMarkdown) : "";
       latestHtml.current = html;
       const mine = ++request.current;
@@ -293,9 +299,14 @@ const TranslationEditor = forwardRef<TranslationEditorHandle, TranslationEditorP
           return normalize(quote).length > 0 && plain.current.text.includes(normalize(quote));
         },
         replace: (find, replacement) => {
-          const count = wordRef.current?.replaceText(find, replacement) ?? 0;
-          if (count > 0) edited();
-          return count;
+          const undo = wordRef.current?.replaceText(find, replacement);
+          if (!undo) return null;
+          edited();
+          return () => {
+            const undone = undo();
+            if (undone) edited();
+            return undone;
+          };
         },
       });
     }, [engine, edited]);
@@ -303,7 +314,7 @@ const TranslationEditor = forwardRef<TranslationEditorHandle, TranslationEditorP
     // A suggestion pointed at with the mouse is shown in the document.
     useEffect(() => {
       if (engine === "word") wordRef.current?.highlight(hoveredText ?? null);
-    }, [engine, hoveredText, sfdt]);
+    }, [engine, hoveredText, highlightKey, sfdt]);
 
     // Full screen is a different toolbar, so the editor is built again: from the document as it is now.
     const toggleFullScreen = () => {
@@ -413,6 +424,7 @@ const TranslationEditor = forwardRef<TranslationEditorHandle, TranslationEditorP
             translatedMarkdown={translatedMarkdown}
             onChange={onChange}
             hoveredText={hoveredText}
+            highlightKey={highlightKey}
           />
         </>
       );

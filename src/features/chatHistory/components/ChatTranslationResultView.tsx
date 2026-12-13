@@ -9,6 +9,7 @@ import DownloadButton from "@/features/translation/components/DownloadButton";
 import ChatSuggestionsPanel from './ChatSuggestionsPanel';
 import SuggestionsJumpButton from "@/features/translation/components/SuggestionsJumpButton";
 import TranslationEditor, { type TranslationEditorHandle } from "@/features/editor/TranslationEditor";
+import { useRevealInEditor } from "@/features/translation/hooks/useRevealInEditor";
 import { useChatSuggestionsStore } from "../store/chatSuggestionsStore";
 import { Button } from "@/features/ui/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
@@ -72,8 +73,12 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
   // Saved as the person works: a moment after an edit, with no time limit. What the header says.
   const [saveState, setSaveState] = useState<"idle" | "pending" | "saving" | "saved" | "failed">("idle");
   const [savedAt, setSavedAt] = useState<Date | null>(null);
-  const { hoveredSuggestionOriginalText, suggestions } = useChatSuggestionsStore();
+  const { hoveredSuggestionOriginalText, suggestions, focusedSuggestionId, revealCount } = useChatSuggestionsStore();
+  // What the editor marks: the card pointed at, or else the one last chosen.
+  const markedText =
+    hoveredSuggestionOriginalText ?? suggestions.find((s) => s.id === focusedSuggestionId)?.originalText ?? null;
   const suggestionsPanelRef = useRef<HTMLDivElement>(null);
+  useRevealInEditor(markdownPreviewRef, revealCount);
 
   const isOriginalFileSrt = () => {
     const fileExtension = currentFile?.name.split('.').pop()?.toLowerCase();
@@ -460,12 +465,13 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
               )}
             </div>
           </div>
-          <div className="min-h-[300px] h-[70dvh] md:h-[calc(100vh-256px)] md:max-h-[calc(100vh-256px)] overflow-y-auto" ref={markdownPreviewRef}>
+          <div className="min-h-[300px] h-[70dvh] md:h-[calc(100vh-256px)] md:max-h-[calc(100vh-256px)] overflow-y-auto scroll-mt-20" ref={markdownPreviewRef}>
             <TranslationEditor
               ref={editorRef}
               translatedMarkdown={translatedMarkdown}
               onChange={onEdit}
-              hoveredText={hoveredSuggestionOriginalText}
+              hoveredText={markedText}
+              highlightKey={revealCount}
               file={currentFile}
               forceSimple={isOriginalFileSrt()}
               onScroller={setWordScroller}

@@ -9,6 +9,7 @@ import DownloadButton from "./DownloadButton";
 import SuggestionsPanel from './SuggestionsPanel';
 import SuggestionsJumpButton from './SuggestionsJumpButton';
 import TranslationEditor, { type TranslationEditorHandle } from "@/features/editor/TranslationEditor";
+import { useRevealInEditor } from "@/features/translation/hooks/useRevealInEditor";
 import { useSuggestionsStore } from "../store/suggestionsStore";
 import { Button } from "@/features/ui/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
@@ -138,8 +139,12 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
   const [downloadedFormat, setDownloadedFormat] = useState<DownloadFormatOption | null>(null);
   const [editorDeadline, setEditorDeadline] = useState<number | null>(null);
   // const [remainingSeconds, setRemainingSeconds] = useState<number>(600);
-  const { hoveredSuggestionOriginalText, suggestions } = useSuggestionsStore();
+  const { hoveredSuggestionOriginalText, suggestions, focusedSuggestionId, revealCount } = useSuggestionsStore();
+  // What the editor marks: the card pointed at, or else the one last chosen.
+  const markedText =
+    hoveredSuggestionOriginalText ?? suggestions.find((s) => s.id === focusedSuggestionId)?.originalText ?? null;
   const suggestionsPanelRef = useRef<HTMLDivElement>(null);
+  useRevealInEditor(markdownPreviewRef, revealCount);
 
   const onFileChangeRef = useRef(onFileChange);
   const onRemoveFileRef = useRef(onRemoveFile);
@@ -411,12 +416,13 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
               </div>
             </div>
           </div>
-          <div className="h-full max-h-[400px] md:max-h-[600px] lg:max-h-[800px] overflow-y-auto" ref={markdownPreviewRef}>
+          <div className="h-full max-h-[400px] md:max-h-[600px] lg:max-h-[800px] overflow-y-auto scroll-mt-20" ref={markdownPreviewRef}>
             <TranslationEditor
               ref={editorRef}
               translatedMarkdown={translatedMarkdown}
               onChange={onEdit}
-              hoveredText={hoveredSuggestionOriginalText}
+              hoveredText={markedText}
+              highlightKey={revealCount}
               file={currentFile}
               forceSimple={isOriginalFileSrt()}
               onScroller={setWordScroller}

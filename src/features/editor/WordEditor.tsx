@@ -113,8 +113,11 @@ export interface WordEditorHandle {
   /** The document as the plain HTML the rest of the site works on (see `sfdtToHtml`). */
   getHTML(): string;
   print(): void;
-  /** Replaces every occurrence of the text; answers how many there were. */
-  replaceText(find: string, replacement: string): number;
+  /**
+   * Replaces every occurrence of the text. Answers with a function that takes the change back
+   * (false once something else has been edited since), or null when there was none.
+   */
+  replaceText(find: string, replacement: string): (() => boolean) | null;
   /** Selects the first occurrence and scrolls to it, or clears the mark with null. */
   highlight(text: string | null): void;
 }
@@ -177,14 +180,23 @@ export default function WordEditor({
         replaceText: (find, replacement) => {
           const target = editor();
           const search = target.search;
-          if (!search || !find.trim()) return 0;
-          return withoutFocus(target, () => {
+          if (!search || !find.trim()) return null;
+          const count = withoutFocus(target, () => {
             search.findAll(find, "None");
-            const count = search.searchResults?.length ?? 0;
-            if (count > 0) search.searchResults.replaceAll(replacement);
+            const found = search.searchResults?.length ?? 0;
+            if (found > 0) search.searchResults.replaceAll(replacement);
             search.searchResults?.clear();
-            return count;
+            return found;
           });
+          if (count === 0) return null;
+          // All the replacements are one step of the editor's history.
+          const step = target.editorHistory?.undoStack.at(-1);
+          return () => {
+            const now = container.current?.documentEditor;
+            if (!step || !now || now.editorHistory?.undoStack.at(-1) !== step) return false;
+            withoutFocus(now, () => now.editorHistory.undo());
+            return true;
+          };
         },
         highlight: (text) => {
           const target = container.current?.documentEditor;
@@ -196,7 +208,17 @@ export default function WordEditor({
           }
           withoutFocus(target, () => {
             search.findAll(text.trim(), "None");
-            if ((search.searchResults?.length ?? 0) > 0) search.searchResults.index = 0;
+            if ((search.searchResults?.length ?? 0) === 0) return;
+            search.searchResults.index = 0;
+            // The editor scrolls only as far as needed, which leaves the words on its bottom
+            // edge, often off the screen. Coming from the end puts them at the top; then they
+            // are eased down to a quarter of the way.
+            const helper = target.documentHelper;
+            const viewer = helper.viewerContainer;
+            viewer.scrollTop = viewer.scrollHeight;
+            const end = viewer.scrollTop;
+            helper.scrollToPosition(target.selection.start, target.selection.end);
+            if (viewer.scrollTop < end) viewer.scrollTop -= viewer.clientHeight / 4;
           });
         },
       };
