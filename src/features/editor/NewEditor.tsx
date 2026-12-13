@@ -58,10 +58,11 @@ interface NewEditorProps {
   /** Fired on every edit with the current HTML — identical to the previous editor. */
   onChange?: (html: string) => void;
   hoveredText?: string | null;
+  highlightKey?: number;
 }
 
 const NewEditor = forwardRef<NewEditorHandle, NewEditorProps>(function NewEditor(
-  { translatedMarkdown, onChange, hoveredText },
+  { translatedMarkdown, onChange, hoveredText, highlightKey },
   ref
 ) {
   const isSettingDataRef = useRef(false);
@@ -156,14 +157,14 @@ const NewEditor = forwardRef<NewEditorHandle, NewEditorProps>(function NewEditor
         const container = (editorEl as HTMLElement).closest(".overflow-y-auto") || editorEl;
         const containerEl = container as HTMLElement;
         const containerRect = containerEl.getBoundingClientRect();
-        if (rect.top < containerRect.top || rect.bottom > containerRect.bottom) {
-          containerEl.scrollTop += rect.top - containerRect.top - containerRect.height / 4;
-        }
+        // A quarter of the way down, so the words are on screen even where the box is taller
+        // than the window.
+        containerEl.scrollTop += rect.top - containerRect.top - containerRect.height / 4;
         break;
       }
       node = walker.nextNode();
     }
-  }, [hoveredText]);
+  }, [hoveredText, highlightKey]);
 
   return (
     <div className="main-container" ref={containerRef}>

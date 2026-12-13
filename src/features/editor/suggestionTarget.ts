@@ -11,8 +11,11 @@ import { useSyncExternalStore } from "react";
 export interface SuggestionTarget {
   /** Whether the quote is in the document as it stands. */
   has(text: string): boolean;
-  /** Replaces the quote everywhere it is; answers how many places. */
-  replace(find: string, replacement: string): number;
+  /**
+   * Replaces the quote everywhere it is. Answers with a function that takes the change back
+   * (false once something else has been edited since), or null when the quote was not found.
+   */
+  replace(find: string, replacement: string): (() => boolean) | null;
 }
 
 let target: SuggestionTarget | null = null;
