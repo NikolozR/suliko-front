@@ -344,7 +344,8 @@
     "themeLight": "Jasny motyw",
     "themeDark": "Ciemny motyw",
     "chat": "Napisz do nas",
-    "myTemplates": "My templates"
+    "myTemplates": "My templates",
+    "myLibrary": "Moja biblioteka"
   },
   "Passport": {
     "title": "Tłumaczenie paszportu",
@@ -2559,7 +2560,31 @@
     "pictures": "Strony bez tekstu, tylko z obrazami: {pages}. Pozostawione jak w oryginale.",
     "rotated": "Wiersze ustawione pod kątem: {count}. Pozostawione w języku oryginału."
   },
+  "Library": {
+    "title": "Moja biblioteka",
+    "intro": "Zdania i terminy zapisane wraz z tłumaczeniem. Gdy to samo sformułowanie pojawi się w kolejnym tłumaczeniu na ten język, zostanie przetłumaczone tak, jak tu zapisano. Zapisz je z widoku „Zdanie po zdaniu” gotowego tłumaczenia albo dodaj poniżej.",
+    "addTitle": "Dodaj tłumaczenie",
+    "original": "Oryginał",
+    "translation": "Tłumaczenie",
+    "language": "Język tłumaczenia",
+    "chooseLanguage": "Wybierz język",
+    "add": "Dodaj",
+    "listTitle": "Zapisane tłumaczenia",
+    "allLanguages": "Wszystkie języki",
+    "sentence": "Zdanie",
+    "term": "Termin",
+    "empty": "Nic jeszcze nie zapisano.",
+    "remove": "Usuń: {text}",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
+    "loadFailed": "Nie udało się wczytać biblioteki.",
+    "retry": "Spróbuj ponownie",
+    "signedOut": "Jesteś wylogowany. Zaloguj się ponownie, aby zobaczyć bibliotekę."
+  },
   "SentencePairs": {
+    "saveToLibrary": "Zapisz w mojej bibliotece",
+    "savedToLibrary": "Zapisano w bibliotece",
+    "saveToLibraryFailed": "Nie udało się zapisać w bibliotece. Spróbuj ponownie.",
     "open": "Zdanie po zdaniu",
     "openHint": "Sprawdź tłumaczenie zdanie po zdaniu, każde pod fragmentem oryginału, który tłumaczy",
     "title": "Zdanie po zdaniu",

@@ -47,6 +47,8 @@ interface ChatTranslationResultViewProps {
   isSuggestionsLoading: boolean;
   /** The Word editor has saved a Word file for this translation that is still current: it opens from that. */
   hasSavedDocument?: boolean;
+  /** The translation's language, for saving sentences to the library. */
+  targetLanguageId?: number;
 }
 
 const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
@@ -58,6 +60,7 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
   onEdit,
   isSuggestionsLoading,
   hasSavedDocument = false,
+  targetLanguageId,
 }) => {
   const tButton = useTranslations('TranslationButton');
   const t = useTranslations('DocumentTranslationCard');
@@ -347,7 +350,7 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
     (find: string, replacement: string) => {
       // The Word editor changes its own document; the simple editor's document is the HTML.
       const word = getSuggestionTarget();
-      if (word) return word.replace(find, replacement) > 0;
+      if (word) return word.replace(find, replacement) !== null;
       const html = translationHtml(editorRef.current, translatedMarkdown);
       const from = asHtmlText(find);
       if (!html.includes(from)) return false;
@@ -398,6 +401,7 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
             {pairsOpen && (
               <SentencePairsPanel
                 chatId={chatId}
+                targetLanguageId={targetLanguageId}
                 getHtml={() => translationHtml(editorRef.current, translatedMarkdown)}
                 apply={applySentence}
                 onClose={() => setPairsOpen(false)}

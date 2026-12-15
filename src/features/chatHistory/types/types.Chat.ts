@@ -9,6 +9,7 @@ export interface Chat {
     originalFileName: string;
     fileType: string;
     targetLanguageName: string;
+    targetLanguageId?: number;
     status: ChatStatus;
     createdAt: string;
     lastActivityAt: string;
@@ -24,6 +25,7 @@ export interface ChatDetailed {
     originalFileName: string;
     fileType: string;
     targetLanguageName: string;
+    targetLanguageId?: number;
     sourceLanguageName?: string;
     status: ChatStatus;
     createdAt: string;

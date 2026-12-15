@@ -344,7 +344,8 @@
     "themeLight": "Light theme",
     "themeDark": "Dark theme",
     "chat": "Chat with us",
-    "myTemplates": "My templates"
+    "myTemplates": "My templates",
+    "myLibrary": "My library"
   },
   "Passport": {
     "title": "Passport Translation",
@@ -2565,7 +2566,31 @@
     "pictures": "{count, plural, one {Page {pages} has} other {Pages {pages} have}} no text, only pictures. Left as in the original.",
     "rotated": "{count, plural, one {# line is} other {# lines are}} set at an angle. Left in the original language."
   },
+  "Library": {
+    "title": "My library",
+    "intro": "Sentences and terms saved with their translation. Whenever the same wording turns up in a later translation into that language, it is translated the way it is saved here. Save one from \"Sentence by sentence\" on a finished translation, or add it below.",
+    "addTitle": "Add a translation",
+    "original": "Original",
+    "translation": "Translation",
+    "language": "Translation language",
+    "chooseLanguage": "Choose a language",
+    "add": "Add",
+    "listTitle": "Saved translations",
+    "allLanguages": "All languages",
+    "sentence": "Sentence",
+    "term": "Term",
+    "empty": "Nothing saved yet.",
+    "remove": "Remove: {text}",
+    "saveFailed": "Could not save. Try again.",
+    "deleteFailed": "Could not remove. Try again.",
+    "loadFailed": "The library could not be loaded.",
+    "retry": "Try again",
+    "signedOut": "You are signed out. Sign in again to see your library."
+  },
   "SentencePairs": {
+    "saveToLibrary": "Save to my library",
+    "savedToLibrary": "Saved to your library",
+    "saveToLibraryFailed": "Could not save to the library. Try again.",
     "open": "Sentence by sentence",
     "openHint": "Check the translation sentence by sentence, each under the original it translates",
     "title": "Sentence by sentence",
