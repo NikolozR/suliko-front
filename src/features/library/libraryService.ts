@@ -4,6 +4,10 @@ export interface LibraryItem {
   id: string;
   targetLanguageId: number;
   kind: "Sentence" | "Term";
+  /** "team": from the shared library of the person's team. */
+  scope: "personal" | "team";
+  /** One's own entry, or any entry of a team one owns. */
+  canDelete: boolean;
   original: string;
   translation: string;
   updatedAt: string;
@@ -24,12 +28,12 @@ export async function listLibrary(targetLanguageId?: number): Promise<LibraryIte
 }
 
 /** Saves a pair; the same original in the same language is updated. */
-export async function saveToLibrary(targetLanguageId: number, original: string, translation: string): Promise<LibraryItem> {
+export async function saveToLibrary(targetLanguageId: number, original: string, translation: string, scope: "personal" | "team" = "personal"): Promise<LibraryItem> {
   const data = await read<{ item: LibraryItem }>(
     await fetchWithAuth("/library", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetLanguageId, original, translation }),
+      body: JSON.stringify({ targetLanguageId, original, translation, scope }),
     }),
     "failed",
   );
@@ -47,12 +51,12 @@ export interface ImportResult {
 }
 
 /** An imported glossary: up to 1000 pairs a time, for one language. */
-export async function importToLibrary(targetLanguageId: number, items: { original: string; translation: string }[]): Promise<ImportResult> {
+export async function importToLibrary(targetLanguageId: number, items: { original: string; translation: string }[], scope: "personal" | "team" = "personal"): Promise<ImportResult> {
   return read<ImportResult>(
     await fetchWithAuth("/library/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetLanguageId, items }),
+      body: JSON.stringify({ targetLanguageId, items, scope }),
     }),
     "failed",
   );
