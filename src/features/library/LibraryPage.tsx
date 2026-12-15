@@ -10,6 +10,8 @@ import { Skeleton } from "@/features/ui/components/ui/skeleton";
 import { getAllLanguages } from "@/features/translation/services/languageService";
 import { IMPORT_BATCH, deleteFromLibrary, importToLibrary, listLibrary, saveToLibrary, type LibraryItem } from "./libraryService";
 import { parseGlossary, toCsv, type GlossaryPair } from "./glossaryFile";
+import LibraryTeam from "./LibraryTeam";
+import { getMyTeam, type MyTeam } from "./teamService";
 
 interface Lang {
   id: number;
@@ -24,6 +26,9 @@ interface Lang {
 export default function LibraryPage() {
   const t = useTranslations("Library");
   const [items, setItems] = useState<LibraryItem[] | null>(null);
+  const [mine, setMine] = useState<MyTeam | null>(null);
+  // Where a new pair goes: the person's own library, or the team's shared one.
+  const [scope, setScope] = useState<"personal" | "team">("personal");
   const [languages, setLanguages] = useState<Lang[]>([]);
   const [error, setError] = useState<"signedOut" | "failed" | null>(null);
   const [filter, setFilter] = useState(0);
@@ -35,6 +40,8 @@ export default function LibraryPage() {
   const [importLanguage, setImportLanguage] = useState(0);
   const [file, setFile] = useState<{ name: string; pairs: GlossaryPair[]; skipped: number } | null>(null);
   const [importing, setImporting] = useState(false);
+  const [importScope, setImportScope] = useState<"personal" | "team">("personal");
+  const team = mine?.team ?? null;
 
   const readFile = async (picked: File | undefined) => {
     if (!picked) return;
@@ -52,7 +59,7 @@ export default function LibraryPage() {
     let skipped = file.skipped;
     try {
       for (let i = 0; i < file.pairs.length; i += IMPORT_BATCH) {
-        const result = await importToLibrary(importLanguage, file.pairs.slice(i, i + IMPORT_BATCH));
+        const result = await importToLibrary(importLanguage, file.pairs.slice(i, i + IMPORT_BATCH), importScope);
         added += result.added;
         updated += result.updated;
         skipped += result.skipped;
@@ -79,6 +86,12 @@ export default function LibraryPage() {
   };
 
   const load = useCallback(() => {
+    getMyTeam()
+      .then((m) => {
+        setMine(m);
+        if (!m.team) setScope("personal");
+      })
+      .catch(() => undefined);
     listLibrary()
       .then((list) => {
         setItems(list);
@@ -102,12 +115,12 @@ export default function LibraryPage() {
     if (!original.trim() || !translation.trim() || !language) return;
     setSaving(true);
     try {
-      await saveToLibrary(language, original, translation);
+      await saveToLibrary(language, original, translation, scope);
       setOriginal("");
       setTranslation("");
       load();
-    } catch {
-      toast.error(t("saveFailed"));
+    } catch (error) {
+      toast.error(t(error instanceof Error && error.message === "exists" ? "teamExists" : "saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -138,6 +151,8 @@ export default function LibraryPage() {
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t("intro")}</p>
       </header>
 
+      {mine && <LibraryTeam mine={mine} onChanged={load} />}
+
       <section aria-label={t("addTitle")} className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="text-sm font-semibold">{t("addTitle")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -166,6 +181,19 @@ export default function LibraryPage() {
               ))}
             </select>
           </label>
+          {team && (
+            <label className="space-y-1 text-xs text-muted-foreground">
+              {t("saveTo")}
+              <select
+                value={scope}
+                onChange={(e) => setScope(e.target.value as "personal" | "team")}
+                className="block h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+              >
+                <option value="personal">{t("scopePersonal")}</option>
+                <option value="team">{t("scopeTeam", { team: team.name })}</option>
+              </select>
+            </label>
+          )}
           <Button type="button" onClick={add} disabled={saving || !original.trim() || !translation.trim() || !language}>
             {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : <Plus className="mr-1.5 h-4 w-4" aria-hidden />}
             {t("add")}
@@ -192,6 +220,19 @@ export default function LibraryPage() {
               ))}
             </select>
           </label>
+          {team?.isOwner && (
+            <label className="space-y-1 text-xs text-muted-foreground">
+              {t("saveTo")}
+              <select
+                value={importScope}
+                onChange={(e) => setImportScope(e.target.value as "personal" | "team")}
+                className="block h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+              >
+                <option value="personal">{t("scopePersonal")}</option>
+                <option value="team">{t("scopeTeam", { team: team.name })}</option>
+              </select>
+            </label>
+          )}
           <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-muted">
             <Upload className="h-4 w-4" aria-hidden />
             {t("chooseFile")}
@@ -269,8 +310,10 @@ export default function LibraryPage() {
                   <p className="mt-0.5 break-words text-sm">{item.translation}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground/80">
                     {nameOf.get(item.targetLanguageId) ?? `#${item.targetLanguageId}`} · {t(item.kind === "Sentence" ? "sentence" : "term")}
+                    {item.scope === "team" && <span className="ml-1.5 rounded-full bg-sky-500/10 px-1.5 text-sky-700 dark:text-sky-300">{team?.name ?? t("scopeTeamShort")}</span>}
                   </p>
                 </div>
+                {item.canDelete && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -282,6 +325,7 @@ export default function LibraryPage() {
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </Button>
+                )}
               </li>
             ))}
           </ul>
