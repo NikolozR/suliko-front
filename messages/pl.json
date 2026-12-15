@@ -485,6 +485,27 @@
     "addFavorite": "Dodaj do ulubionych",
     "removeFavorite": "Usuń z ulubionych"
   },
+  "PhotoBundle": {
+    "title": "Połącz zdjęcia w jeden dokument",
+    "description": "Każde zdjęcie będzie jedną stroną, w tej kolejności. Przeciągnij zdjęcie albo użyj strzałek, aby je przesunąć.",
+    "listLabel": "Zdjęcia w kolejności stron",
+    "photoAlt": "Strona {number}: {name}",
+    "page": "Str. {number}",
+    "remove": "Usuń stronę {number}",
+    "earlier": "Przesuń stronę {number} wcześniej",
+    "later": "Przesuń stronę {number} później",
+    "rotate": "Obróć stronę {number}",
+    "add": "Dodaj zdjęcia",
+    "addHint": "Dodaj więcej zdjęć, aby razem z tym tworzyły jeden dokument",
+    "hint": "Każde zdjęcie liczy się jako jedna strona.",
+    "cancel": "Anuluj",
+    "combine": "{count, plural, one {Użyj tego zdjęcia} few {Połącz # zdjęcia} many {Połącz # zdjęć} other {Połącz # zdjęcia}}",
+    "combining": "Łączenie…",
+    "onlyPhotos": "Kilka plików naraz można wybrać tylko dla zdjęć (JPG, PNG). Wybierz jeden dokument albo same zdjęcia.",
+    "tooMany": "Jeden dokument może mieć najwyżej {max} zdjęć. Pozostałe pominięto.",
+    "tooLarge": "Połączony dokument ma {size}, więcej niż limit {max}. Usuń kilka zdjęć i spróbuj ponownie.",
+    "failed": "Nie udało się połączyć zdjęć. Spróbuj ponownie albo wybierz mniej zdjęć."
+  },
   "TranslationLoadingOverlay": {
     "progress": "Postęp",
     "processingDocument": "Przetwarzanie dokumentu...",

@@ -122,6 +122,8 @@ const FileUploadArea: React.FC<FileUploadAreaProps> = ({ onFileChange, onFileCli
             className="hidden"
             id={id}
             accept={DOCUMENT_ACCEPT_ATTRIBUTE}
+            // Several photos make one document; anything else is still one file at a time.
+            multiple
             onChange={onFileChange}
             onClick={(e) => {
               if (onFileClick && !onFileClick()) {
