@@ -14,6 +14,8 @@ import { useSuggestionsStore } from "../store/suggestionsStore";
 import { Button } from "@/features/ui/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
 import { FileText, File, Download, X, Eye, EyeOff, FileDown, Pencil, Maximize2 } from "lucide-react";
+import { NameMarksBanner, NameMarksWarning } from "./NameMarks";
+import { NAME_LABEL, countNameMarks } from "@/features/translation/utils/nameMarks";
 import React from "react";
 import { toast } from "react-hot-toast";
 import DocumentPreview from "./DocumentPreview";
@@ -135,6 +137,15 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
   // The Word editor scrolls its own pages; the simple editor is scrolled by the box around it.
   const [wordScroller, setWordScroller] = useState<HTMLElement | null>(null);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  // Names the translation could not read: red marks the translator fills in before delivering.
+  const nameMarks = countNameMarks(translatedMarkdown);
+  const [showNameMarks, setShowNameMarks] = useState(false);
+  const [namesWarning, setNamesWarning] = useState(false);
+  // The editor's own text is the latest; the prop can lag behind a keystroke.
+  const openDownload = useCallback(() => {
+    if (countNameMarks(editorRef.current?.getHTML() ?? translatedMarkdown) > 0) setNamesWarning(true);
+    else setShowDownloadModal(true);
+  }, [translatedMarkdown]);
   const [hideOriginalDocument, setHideOriginalDocument] = useState(false);
   type DownloadFormatOption = { value: string; label: string; extension: string; icon: React.ReactNode };
   const [downloadedFormat, setDownloadedFormat] = useState<DownloadFormatOption | null>(null);
@@ -385,7 +396,7 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
                       type="button"
                       variant="default"
                       size="sm"
-                      onClick={() => setShowDownloadModal(true)}
+                      onClick={openDownload}
                       className="suliko-default-bg text-white transition-all duration-200 hover:opacity-90"
                       title={tButton('download')}
                       aria-label={tButton('download')}
@@ -417,12 +428,13 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
               </div>
             </div>
           </div>
+          <NameMarksBanner count={nameMarks} shown={showNameMarks} onToggle={() => setShowNameMarks((on) => !on)} />
           <div className="h-full max-h-[400px] md:max-h-[600px] lg:max-h-[800px] overflow-y-auto scroll-mt-20" ref={markdownPreviewRef}>
             <TranslationEditor
               ref={editorRef}
               translatedMarkdown={translatedMarkdown}
               onChange={onEdit}
-              hoveredText={markedText}
+              hoveredText={markedText ?? (showNameMarks && nameMarks > 0 ? NAME_LABEL : null)}
               highlightKey={revealCount}
               file={currentFile}
               forceSimple={isOriginalFileSrt()}
@@ -436,7 +448,7 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => setShowDownloadModal(true)}
+                  onClick={openDownload}
                   className="suliko-default-bg text-white hover:opacity-90"
                   aria-label={tButton('download')}
                 >
@@ -451,6 +463,12 @@ const TranslationResultView: React.FC<TranslationResultViewProps> = ({
       <div ref={suggestionsPanelRef}>
         <SuggestionsPanel isSuggestionsLoading={isSuggestionsLoading} />
       </div>
+      <NameMarksWarning
+        open={namesWarning}
+        onOpenChange={setNamesWarning}
+        count={namesWarning ? countNameMarks(editorRef.current?.getHTML() ?? translatedMarkdown) : 0}
+        onDownload={() => setShowDownloadModal(true)}
+      />
       <Dialog open={showDownloadModal} onOpenChange={setShowDownloadModal}>
         <DialogContent className="max-w-xs mx-4 rounded-2xl">
           <DialogHeader>
