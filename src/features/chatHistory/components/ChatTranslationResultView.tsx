@@ -11,6 +11,10 @@ import SuggestionsJumpButton from "@/features/translation/components/Suggestions
 import TranslationEditor, { type TranslationEditorHandle } from "@/features/editor/TranslationEditor";
 import { useRevealInEditor } from "@/features/translation/hooks/useRevealInEditor";
 import { useChatSuggestionsStore } from "../store/chatSuggestionsStore";
+import SentencePairsPanel from "./SentencePairsPanel";
+import { Rows3 } from "lucide-react";
+import { asHtmlText } from "../utils/sentences";
+import { getSuggestionTarget } from "@/features/editor/suggestionTarget";
 import { Button } from "@/features/ui/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/ui/components/ui/dialog";
 import { FileText, File, Download, X, Eye, EyeOff,  FileDown, Maximize2, Check, Loader2, AlertCircle } from "lucide-react";
@@ -327,18 +331,49 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
     triggerDownload();
   }, [downloadedFormat, translatedMarkdown, currentFile, translatedSuffix]);
 
+  // "Sentence by sentence": the translation's sentences under the original's, over the original's column.
+  const [pairsOpen, setPairsOpen] = useState(false);
+  const tPairs = useTranslations('SentencePairs');
+  const applySentence = useCallback(
+    (find: string, replacement: string) => {
+      // The Word editor changes its own document; the simple editor's document is the HTML.
+      const word = getSuggestionTarget();
+      if (word) return word.replace(find, replacement) > 0;
+      const html = translationHtml(editorRef.current, translatedMarkdown);
+      const from = asHtmlText(find);
+      if (!html.includes(from)) return false;
+      onEdit(html.replaceAll(from, asHtmlText(replacement)));
+      return true;
+    },
+    [translatedMarkdown, onEdit],
+  );
 
   return (
     <>
       <SendToOrder chatId={chatId} build={buildForOrder} />
       <div className={hideOriginalDocument ? "relative" : "relative md:flex gap-4 lg:gap-6 xl:gap-8"}>
         {!hideOriginalDocument && (
-          <div className="w-full mb-6 md:mb-0 md:flex-[0.95] min-w-0">
+          <div className="relative w-full mb-6 md:mb-0 md:flex-[0.95] min-w-0">
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-border/40">
               <div className="font-semibold text-foreground text-sm md:text-base flex items-center gap-2">
                 <FileText className="h-4 w-4 text-muted-foreground" />
                 {t('originalDocument')}
               </div>
+              <div className="flex items-center gap-2">
+                {!isOriginalFileSrt() && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPairsOpen(true)}
+                    aria-pressed={pairsOpen}
+                    title={tPairs('openHint')}
+                  >
+                    <Rows3 className="h-4 w-4 sm:mr-1.5" aria-hidden />
+                    <span className="hidden sm:inline">{tPairs('open')}</span>
+                    <span className="sr-only sm:hidden">{tPairs('open')}</span>
+                  </Button>
+                )}
               <Button
                 type="button"
                 variant="outline"
@@ -349,7 +384,16 @@ const ChatTranslationResultView: React.FC<ChatTranslationResultViewProps> = ({
               >
                 <EyeOff className="h-4 w-4" />
               </Button>
+              </div>
             </div>
+            {pairsOpen && (
+              <SentencePairsPanel
+                chatId={chatId}
+                getHtml={() => translationHtml(editorRef.current, translatedMarkdown)}
+                apply={applySentence}
+                onClose={() => setPairsOpen(false)}
+              />
+            )}
             <div
               className="min-h-[300px] h-[50vh] md:h-[calc(100vh-256px)] md:max-h-[calc(100vh-256px)] flex flex-col w-full"
               ref={documentPreviewRef}

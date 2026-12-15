@@ -2525,6 +2525,28 @@
     "pictures": "Strony bez tekstu, tylko z obrazami: {pages}. Pozostawione jak w oryginale.",
     "rotated": "Wiersze ustawione pod kątem: {count}. Pozostawione w języku oryginału."
   },
+  "SentencePairs": {
+    "open": "Zdanie po zdaniu",
+    "openHint": "Sprawdź tłumaczenie zdanie po zdaniu, każde pod fragmentem oryginału, który tłumaczy",
+    "title": "Zdanie po zdaniu",
+    "count": "{count, plural, one {# zdanie} few {# zdania} many {# zdań} other {# zdania}}",
+    "hint": "Oryginał na szaro, tłumaczenie pod nim. Poprawka trafia do dokumentu, gdy opuścisz pole.",
+    "close": "Zamknij",
+    "loading": "Dopasowywanie zdań do oryginału…",
+    "noOriginal": "Brak pasującego fragmentu w oryginale",
+    "updated": "Zaktualizowano",
+    "undo": "Cofnij",
+    "translationOf": "Tłumaczenie: {text}",
+    "retry": "Spróbuj ponownie",
+    "notFound": "Tego zdania nie znaleziono w dokumencie jako jednego fragmentu (może przechodzić przez formatowanie). Zmień je w edytorze.",
+    "error": {
+      "no_original": "Oryginalny plik nie jest już przechowywany, więc nie można dopasować zdań.",
+      "not_found": "Nie znaleziono tego tłumaczenia.",
+      "rate_limited": "Zbyt wiele próśb w krótkim czasie. Spróbuj za kilka minut.",
+      "failed": "Nie udało się dopasować zdań. Spróbuj ponownie.",
+      "empty": "W tłumaczeniu nie ma tekstu do dopasowania."
+    }
+  },
   "CloneEdit": {
     "open": "Edytuj tekst",
     "title": "Edycja tłumaczenia",
