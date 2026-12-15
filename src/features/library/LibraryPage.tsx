@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { Input } from "@/features/ui/components/ui/input";
 import { Skeleton } from "@/features/ui/components/ui/skeleton";
 import { getAllLanguages } from "@/features/translation/services/languageService";
-import { deleteFromLibrary, listLibrary, saveToLibrary, type LibraryItem } from "./libraryService";
+import { IMPORT_BATCH, deleteFromLibrary, importToLibrary, listLibrary, saveToLibrary, type LibraryItem } from "./libraryService";
+import { parseGlossary, toCsv, type GlossaryPair } from "./glossaryFile";
 
 interface Lang {
   id: number;
@@ -30,6 +31,52 @@ export default function LibraryPage() {
   const [translation, setTranslation] = useState("");
   const [language, setLanguage] = useState(0);
   const [saving, setSaving] = useState(false);
+  // An imported glossary: read from the file, shown as a count, sent when the person says so.
+  const [importLanguage, setImportLanguage] = useState(0);
+  const [file, setFile] = useState<{ name: string; pairs: GlossaryPair[]; skipped: number } | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  const readFile = async (picked: File | undefined) => {
+    if (!picked) return;
+    if (picked.size > 2 * 1024 * 1024) return toast.error(t("importTooBig"));
+    const { pairs, skipped } = parseGlossary(await picked.text());
+    if (pairs.length === 0) return toast.error(t("importEmpty"));
+    setFile({ name: picked.name, pairs, skipped });
+  };
+
+  const runImport = async () => {
+    if (!file || !importLanguage) return;
+    setImporting(true);
+    let added = 0;
+    let updated = 0;
+    let skipped = file.skipped;
+    try {
+      for (let i = 0; i < file.pairs.length; i += IMPORT_BATCH) {
+        const result = await importToLibrary(importLanguage, file.pairs.slice(i, i + IMPORT_BATCH));
+        added += result.added;
+        updated += result.updated;
+        skipped += result.skipped;
+      }
+      toast.success(t("imported", { added, updated, skipped }));
+      setFile(null);
+      load();
+    } catch {
+      toast.error(t("importFailed"));
+      load();
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const exportCsv = () => {
+    const rows = shown.map((i) => ({ original: i.original, translation: i.translation }));
+    const url = URL.createObjectURL(new Blob([toCsv(rows, [t("original"), t("translation")])], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "suliko-library.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const load = useCallback(() => {
     listLibrary()
@@ -126,11 +173,62 @@ export default function LibraryPage() {
         </div>
       </section>
 
+      <section aria-label={t("importTitle")} className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="text-sm font-semibold">{t("importTitle")}</h2>
+        <p className="text-xs text-muted-foreground">{t("importHint")}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="space-y-1 text-xs text-muted-foreground">
+            {t("language")}
+            <select
+              value={importLanguage}
+              onChange={(e) => setImportLanguage(Number(e.target.value))}
+              className="block h-9 min-w-48 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            >
+              <option value={0}>{t("chooseLanguage")}</option>
+              {languages.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-muted">
+            <Upload className="h-4 w-4" aria-hidden />
+            {t("chooseFile")}
+            <input
+              type="file"
+              accept=".csv,.tsv,.txt,text/csv,text/plain"
+              className="sr-only"
+              onChange={(e) => {
+                void readFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {file && (
+            <Button type="button" onClick={runImport} disabled={importing || !importLanguage}>
+              {importing && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
+              {t("importNow", { count: file.pairs.length })}
+            </Button>
+          )}
+        </div>
+        {file && (
+          <p className="text-xs text-muted-foreground" role="status">
+            {t("fileRead", { name: file.name, count: file.pairs.length, skipped: file.skipped })}
+            {!importLanguage && ` ${t("chooseLanguageFirst")}`}
+          </p>
+        )}
+      </section>
+
       <section aria-label={t("listTitle")} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
             {t("listTitle")} {items ? `(${shown.length})` : ""}
           </h2>
+          <Button type="button" variant="outline" size="sm" onClick={exportCsv} disabled={shown.length === 0}>
+            <Download className="mr-1.5 h-4 w-4" aria-hidden />
+            {t("export")}
+          </Button>
           {usedLanguages.length > 1 && (
             <select
               value={filter}

@@ -2581,7 +2581,18 @@
     "deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
     "loadFailed": "Nie udało się wczytać biblioteki.",
     "retry": "Spróbuj ponownie",
-    "signedOut": "Jesteś wylogowany. Zaloguj się ponownie, aby zobaczyć bibliotekę."
+    "signedOut": "Jesteś wylogowany. Zaloguj się ponownie, aby zobaczyć bibliotekę.",
+    "importTitle": "Importuj glosariusz",
+    "importHint": "Plik CSV lub TSV (Excel: Zapisz jako CSV UTF-8): oryginał w pierwszej kolumnie, tłumaczenie w drugiej. Wiersz nagłówka jest pomijany. Łącznie zapisuje się do 2000.",
+    "chooseFile": "Wybierz plik",
+    "importNow": "Importuj {count, plural, one {# parę} few {# pary} many {# par} other {# pary}}",
+    "fileRead": "{name}: wczytano {count}, pominięto {skipped} (pusta komórka).",
+    "chooseLanguageFirst": "Najpierw wybierz język tłumaczenia.",
+    "imported": "Zaimportowano: dodano {added}, zaktualizowano {updated}, pominięto {skipped}.",
+    "importFailed": "Import nie został zakończony. Spróbuj ponownie.",
+    "importTooBig": "Plik jest większy niż 2 MB.",
+    "importEmpty": "Nie znaleziono par. Wpisz oryginał w pierwszej kolumnie, a tłumaczenie w drugiej.",
+    "export": "Eksportuj CSV"
   },
   "SentencePairs": {
     "saveToLibrary": "Zapisz w mojej bibliotece",

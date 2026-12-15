@@ -2587,7 +2587,18 @@
     "deleteFailed": "Could not remove. Try again.",
     "loadFailed": "The library could not be loaded.",
     "retry": "Try again",
-    "signedOut": "You are signed out. Sign in again to see your library."
+    "signedOut": "You are signed out. Sign in again to see your library.",
+    "importTitle": "Import a glossary",
+    "importHint": "A CSV or TSV file (Excel: Save as CSV UTF-8) with the original in the first column and its translation in the second. A header row is skipped. Up to 2000 saved in total.",
+    "chooseFile": "Choose a file",
+    "importNow": "Import {count, plural, one {# pair} other {# pairs}}",
+    "fileRead": "{name}: {count, plural, one {# pair} other {# pairs}} read, {skipped} left out (empty cell).",
+    "chooseLanguageFirst": "Choose the translation language first.",
+    "imported": "Imported: {added} added, {updated} updated, {skipped} left out.",
+    "importFailed": "The import did not finish. Try again.",
+    "importTooBig": "The file is larger than 2 MB.",
+    "importEmpty": "No pairs found. Put the original in the first column and the translation in the second.",
+    "export": "Export CSV"
   },
   "SentencePairs": {
     "saveToLibrary": "Save to my library",
