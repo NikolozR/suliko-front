@@ -39,3 +39,23 @@ export async function saveToLibrary(targetLanguageId: number, original: string, 
 export async function deleteFromLibrary(id: string): Promise<void> {
   await read<unknown>(await fetchWithAuth(`/library/${encodeURIComponent(id)}`, { method: "DELETE" }), "failed");
 }
+
+export interface ImportResult {
+  added: number;
+  updated: number;
+  skipped: number;
+}
+
+/** An imported glossary: up to 1000 pairs a time, for one language. */
+export async function importToLibrary(targetLanguageId: number, items: { original: string; translation: string }[]): Promise<ImportResult> {
+  return read<ImportResult>(
+    await fetchWithAuth("/library/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetLanguageId, items }),
+    }),
+    "failed",
+  );
+}
+
+export const IMPORT_BATCH = 1000;
