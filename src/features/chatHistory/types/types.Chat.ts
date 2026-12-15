@@ -101,6 +101,8 @@ export interface CloneReport {
     rotatedLines: number;
     /** Red "[სახელი]" marks on the PDF: names the translation could not read. Absent on older clones. */
     nameMarks?: number;
+    /** Names left out for a red mark that were not found as text: the original picture still shows them. */
+    namesNotFound?: number;
 }
 
 export interface ChatHistoryResponse {

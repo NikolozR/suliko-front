@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download, Loader2, PencilLine } from "lucide-react";
+import { AlertTriangle, Download, Loader2, PencilLine } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/features/ui/components/ui/button";
 import { ConfirmDialog } from "@/features/ui/components/ui/confirm-dialog";
@@ -50,6 +50,9 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
   const [confirmClose, setConfirmClose] = useState(false);
   // Names the translation could not read are red on the PDF until the translator fills them in.
   const [namesWarning, setNamesWarning] = useState(false);
+  const marks = report?.nameMarks ?? 0;
+  const notFound = report?.namesNotFound ?? 0;
+  const nameTrouble = marks + notFound;
   const tNames = useTranslations("NameMarks");
   // The piece being corrected, marked on the translated PDF. A new PDF marks it again.
   const [activePiece, setActivePiece] = useState<ActivePiece | null>(null);
@@ -133,6 +136,15 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
     <>
       <SendToOrder chatId={chatId} only="pdf" build={buildForOrder} />
 
+      {notFound > 0 && (
+        <div
+          role="status"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{tNames("notFoundBanner", { count: notFound })}</span>
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose text-sm text-muted-foreground">{t("intro")}</p>
         <div className="flex flex-wrap gap-2">
@@ -151,7 +163,7 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
           )}
           <Button
             type="button"
-            onClick={() => pdf && ((report?.nameMarks ?? 0) > 0 ? setNamesWarning(true) : save(pdf, fileName))}
+            onClick={() => pdf && (nameTrouble > 0 ? setNamesWarning(true) : save(pdf, fileName))}
             disabled={!pdf}
             className="suliko-default-bg text-white hover:opacity-90"
           >
@@ -165,7 +177,11 @@ export default function CloneResultView({ chatId, original, fileName, report: fi
         open={namesWarning}
         onOpenChange={setNamesWarning}
         title={tNames("warningTitle")}
-        description={tNames("warningText", { count: report?.nameMarks ?? 0, label: NAME_LABEL })}
+        description={
+          (marks > 0 ? tNames("warningText", { count: marks, label: NAME_LABEL }) : "") +
+          (marks > 0 && notFound > 0 ? " " : "") +
+          (notFound > 0 ? tNames("notFoundWarning", { count: notFound }) : "")
+        }
         confirmLabel={tNames("downloadAnyway")}
         cancelLabel={tNames("goBack")}
         onConfirm={() => {

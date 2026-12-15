@@ -535,7 +535,9 @@
     "warningText": "{count, plural, one {# nazwisko jest} few {# nazwiska są} many {# nazwisk jest} other {# nazwiska są}} nadal oznaczone na czerwono jako {label}. Pobrać mimo to?",
     "downloadAnyway": "Pobierz mimo to",
     "goBack": "Wróć i uzupełnij",
-    "pieceBadge": "Nazwisko do uzupełnienia"
+    "pieceBadge": "Nazwisko do uzupełnienia",
+    "notFoundBanner": "{count, plural, one {Pominiętego nazwiska nie znaleziono jako tekstu} few {Pominiętych # nazwisk nie znaleziono jako tekstu} many {Pominiętych # nazwisk nie znaleziono jako tekstu} other {Pominiętych # nazwiska nie znaleziono jako tekstu}}, więc nie dodano czerwonego znaku. Oryginalny obraz nadal je pokazuje. Zakryj je lub przepisz przed oddaniem PDF.",
+    "notFoundWarning": "{count, plural, one {Pominiętego nazwiska nie znaleziono jako tekstu, więc oryginalny obraz nadal je pokazuje.} few {Pominiętych # nazwisk nie znaleziono jako tekstu, więc oryginalny obraz nadal je pokazuje.} many {Pominiętych # nazwisk nie znaleziono jako tekstu, więc oryginalny obraz nadal je pokazuje.} other {Pominiętych # nazwiska nie znaleziono jako tekstu, więc oryginalny obraz nadal je pokazuje.}}"
   },
   "NameReviewModal": {
     "title": "Potwierdź tłumaczenia nazw",

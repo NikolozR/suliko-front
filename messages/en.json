@@ -494,7 +494,9 @@
     "warningText": "{count, plural, one {# name is} other {# names are}} still marked red as {label}. Download anyway?",
     "downloadAnyway": "Download anyway",
     "goBack": "Go back and fill in",
-    "pieceBadge": "Name to fill in"
+    "pieceBadge": "Name to fill in",
+    "notFoundBanner": "{count, plural, one {A name you left out could not be found as text} other {# names you left out could not be found as text}}, so no red mark was added. The original picture still shows {count, plural, one {it} other {them}}. Cover or retype {count, plural, one {it} other {them}} before you deliver the PDF.",
+    "notFoundWarning": "{count, plural, one {A name you left out was not found as text, so the original picture still shows it.} other {# names you left out were not found as text, so the original picture still shows them.}}"
   },
   "NameReviewModal": {
     "title": "Confirm name translations",
