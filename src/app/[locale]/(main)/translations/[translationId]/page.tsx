@@ -708,6 +708,7 @@ export default function TranslationDetailPage() {
           isSuggestionsLoading={isSuggestionsLoading}
           chatId={chat.chatId}
           hasSavedDocument={chat.translationResult?.hasEditedDocument === true}
+          targetLanguageId={chat.targetLanguageId}
         />
       </div>
     );

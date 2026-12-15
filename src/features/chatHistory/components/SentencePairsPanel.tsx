@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Loader2, RotateCcw, X } from "lucide-react";
+import { BookmarkPlus, Check, Loader2, RotateCcw, X } from "lucide-react";
+import toast from "react-hot-toast";
+import { saveToLibrary } from "@/features/library/libraryService";
 import { Button } from "@/features/ui/components/ui/button";
 import { Skeleton } from "@/features/ui/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
@@ -15,10 +17,13 @@ interface Pair {
   translation: string;
   draft: string;
   state: "idle" | "updated" | "not_found";
+  saved?: boolean;
 }
 
 interface Props {
   chatId: string;
+  /** The translation's language: saving to the library needs it. */
+  targetLanguageId?: number;
   /** The translation as the editor has it now. */
   getHtml: () => string;
   /** Puts the corrected sentence in the document; false when it is not found there. */
@@ -31,7 +36,7 @@ interface Props {
  * of the translation under the passage of the original it translates. A correction goes into the
  * document when the field is left.
  */
-export default function SentencePairsPanel({ chatId, getHtml, apply, onClose }: Props) {
+export default function SentencePairsPanel({ chatId, targetLanguageId, getHtml, apply, onClose }: Props) {
   const t = useTranslations("SentencePairs");
   const [pairs, setPairs] = useState<Pair[] | null>(null);
   const [error, setError] = useState<SentencePairsError | "empty" | null>(null);
@@ -76,6 +81,18 @@ export default function SentencePairsPanel({ chatId, getHtml, apply, onClose }: 
     },
     [pairs, apply],
   );
+
+  const keep = async (index: number) => {
+    const pair = pairs?.[index];
+    if (!pair || !targetLanguageId || !pair.original) return;
+    try {
+      await saveToLibrary(targetLanguageId, pair.original, pair.draft);
+      update(index, { saved: true });
+      toast.success(t("savedToLibrary"));
+    } catch {
+      toast.error(t("saveToLibraryFailed"));
+    }
+  };
 
   return (
     <section
@@ -146,6 +163,21 @@ export default function SentencePairsPanel({ chatId, getHtml, apply, onClose }: 
                           <Check className="h-3 w-3" aria-hidden />
                           {t("updated")}
                         </span>
+                      )}
+                      {targetLanguageId && pair.original && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => keep(index)}
+                          aria-label={t("saveToLibrary")}
+                          title={pair.saved ? t("savedToLibrary") : t("saveToLibrary")}
+                          className={cn(
+                            "rounded-full p-1 hover:bg-muted",
+                            pair.saved ? "text-emerald-600" : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {pair.saved ? <Check className="h-3 w-3" aria-hidden /> : <BookmarkPlus className="h-3 w-3" aria-hidden />}
+                        </button>
                       )}
                       {edited && (
                         <button
