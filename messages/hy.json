@@ -1099,8 +1099,8 @@
       "professionalCta": "Ստանալ 500 էջ",
       "payAsYouGoCta": "Գնել էջեր",
       "businessCta": "Ստանալ Business",
-      "starterPerPage": "0.20 ₾ մեկ էջի համար",
-      "professionalPerPage": "0.10 ₾ մեկ էջի համար",
+      "starterPerPage": "0.30 ₾ մեկ էջի համար",
+      "professionalPerPage": "0.25 ₾ մեկ էջի համար",
       "professionalDescription": "Իդեալական է կանոնավոր թարգմանչական աշխատանքի համար",
       "includedAll": "Յուրաքանչյուր փաթեթ ներառում է բոլոր 50+ լեզուները և PNG, JPG, JPEG, PDF, DOCX ու TXT ֆայլային ձևաչափերը։",
       "savesVsPayAsYouGo": "Խնայում է {amount} ₾՝ {plan}-ի համեմատ",
@@ -1115,6 +1115,7 @@
       "payAsYouGoPagesLabel": "Քանի՞ էջ",
       "payAsYouGoTotal": "Ընդամենը՝ {amount} ₾",
       "payAsYouGoBuy": "{count, plural, one {Գնել # էջ} other {Գնել # էջ}}",
+      "longDocuments": "Երկար փաստաթղթերն ավելի թանկ են մեկ էջի համար. 101–250-րդ էջերը արժեն 2 կրեդիտ, 251-րդից սկսած՝ 3 կրեդիտ յուրաքանչյուրը։",
       "cheaperHint": "{plan}-ն ավելի էժան է՝ {pages} էջ {price} ₾-ով։"
     },
     "paymentModal": {
@@ -1158,7 +1159,7 @@
     },
     "starter": {
       "title": "Սկսնակ",
-      "price": "20 ₾",
+      "price": "30 ₾",
       "period": " մեկանգամյա",
       "documents": "100 էջ",
       "description": "Հիանալի է անհատների և փոքր նախագծերի համար",
@@ -1171,7 +1172,7 @@
     },
     "professional": {
       "title": "Պրոֆեսիոնալ",
-      "price": "50 ₾",
+      "price": "125 ₾",
       "period": " մեկանգամյա",
       "documents": "500 էջ",
       "description": "Իդեալական է աճող ընկերությունների և թիմերի համար",
@@ -1946,7 +1947,7 @@
       "back": "Հետ",
       "close": "Փակել",
       "skip": "Ոչ հիմա",
-      "priceBadge": "20₾/էջից",
+      "priceBadge": "0.30₾/էջից",
       "stepOf": "Քայլ {current}՝ {total}-ից",
       "callbackContact": "Ձեր հեռախոսահամարը կամ էլ. փոստը"
     },

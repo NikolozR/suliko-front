@@ -10,7 +10,7 @@ import { PayAsYouGoModal } from "@/features/pricing/components/PayAsYouGoModal";
 import { formatPriceFromString } from "@/shared/utils/domainUtils";
 import { NOTARY_PHONE, NOTARY_WHATSAPP } from "@/shared/constants/notary";
 import { BOOK_DEMO_URL } from "@/shared/constants/booking";
-import { PACKAGES, PAY_AS_YOU_GO_PER_PAGE, savingsGel, type PlanKey } from "@/features/pricing/packages";
+import { PACKAGES, PAY_AS_YOU_GO_PER_PAGE, creditsForPages, savingsGel, type PlanKey } from "@/features/pricing/packages";
 import { approxPrice } from "@/shared/utils/approxPrice";
 
 /** What a plan's CTA does, independent of its translated label. */
@@ -388,14 +388,15 @@ export default function PricingSection() {
                       </Button>
                     </div>
                     <p className="text-center text-sm font-semibold text-foreground">
-                      {toEuro(t("landing.payAsYouGoTotal", { amount: payPages * PAY_AS_YOU_GO_PER_PAGE }))}
+                      {toEuro(t("landing.payAsYouGoTotal", { amount: creditsForPages(payPages) * PAY_AS_YOU_GO_PER_PAGE }))}
                     </p>
-                    {payPages > PACKAGES.starter.price && (
+                    <p className="text-center text-xs text-muted-foreground">{toEuro(t("landing.longDocuments"))}</p>
+                    {creditsForPages(payPages) * PAY_AS_YOU_GO_PER_PAGE > PACKAGES.starter.price && (
                       <p className="text-center text-sm text-green-600 dark:text-green-400">
                         {toEuro(t("landing.cheaperHint", {
-                          plan: payPages <= PACKAGES.starter.pages ? t("starter.title") : t("professional.title"),
-                          pages: payPages <= PACKAGES.starter.pages ? PACKAGES.starter.pages : PACKAGES.professional.pages,
-                          price: payPages <= PACKAGES.starter.pages ? PACKAGES.starter.price : PACKAGES.professional.price,
+                          plan: creditsForPages(payPages) <= PACKAGES.starter.pages ? t("starter.title") : t("professional.title"),
+                          pages: creditsForPages(payPages) <= PACKAGES.starter.pages ? PACKAGES.starter.pages : PACKAGES.professional.pages,
+                          price: creditsForPages(payPages) <= PACKAGES.starter.pages ? PACKAGES.starter.price : PACKAGES.professional.price,
                         }))}
                       </p>
                     )}

@@ -13,7 +13,7 @@ import CompanyLegalInfo from "@/shared/components/CompanyLegalInfo";
 import { COMPANY_EMAIL } from "@/shared/constants/company";
 import { TIER_PRICE_GEL } from "@/shared/entitlements";
 import { cn } from "@/shared/lib/utils";
-import { PACKAGES, PAY_AS_YOU_GO_PER_PAGE, isPlanKey } from "../packages";
+import { PACKAGES, PAY_AS_YOU_GO_PER_PAGE, creditsForPages, isPlanKey } from "../packages";
 import { createBogPayment } from "../services/paymentService";
 
 /**
@@ -63,8 +63,10 @@ export function PricingGrid() {
   useEffect(() => setMounted(true), []);
 
   const amount = clampPages(typed);
+  // What a document of that many pages costs: long documents cost more per page.
+  const payTotal = creditsForPages(amount) * PAY_AS_YOU_GO_PER_PAGE;
   const cheaper = [PACKAGES.professional, PACKAGES.starter].find(
-    (bundle) => amount * PAY_AS_YOU_GO_PER_PAGE >= bundle.price,
+    (bundle) => payTotal >= bundle.price,
   );
   const picking = PLANS.find((plan) => plan.key === picked)!;
 
@@ -212,11 +214,12 @@ export function PricingGrid() {
           <button
             type="button"
             disabled={paying}
-            onClick={() => startCheckout(amount * PAY_AS_YOU_GO_PER_PAGE)}
+            onClick={() => startCheckout(payTotal)}
             className={cn(BUTTON, OUTLINE, "h-10 min-w-28 px-4")}
           >
-            {t("byPage.buy", { amount: amount * PAY_AS_YOU_GO_PER_PAGE })}
+            {t("byPage.buy", { amount: payTotal })}
           </button>
+          <p className="basis-full text-xs text-muted-foreground">{t("landing.longDocuments")}</p>
           {cheaper && (
             <p className="basis-full text-xs text-amber-600 dark:text-amber-400">
               {t("landing.cheaperHint", {
