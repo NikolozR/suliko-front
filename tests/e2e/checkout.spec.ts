@@ -15,7 +15,7 @@ test.describe('Buying credits (stubbed backend)', () => {
     );
   });
 
-  for (const [plan, pages, amount] of [['Starter', 100, 20], ['Professional', 500, 50]] as const) {
+  for (const [plan, pages, amount] of [['Starter', 100, 30], ['Professional', 500, 125]] as const) {
     test(`${plan} sends ${amount} to the API and continues to the bank`, async ({ page, context, baseURL }) => {
       await signInAs(page, context, baseURL!);
       const calls = await stubApi(page, {
