@@ -1062,8 +1062,8 @@
       "professionalCta": "500 გვერდის შეძენა",
       "payAsYouGoCta": "გვერდების შეძენა",
       "businessCta": "აირჩიე Business",
-      "starterPerPage": "0.20 ₾ თითო გვერდზე",
-      "professionalPerPage": "0.10 ₾ თითო გვერდზე",
+      "starterPerPage": "0.30 ₾ თითო გვერდზე",
+      "professionalPerPage": "0.25 ₾ თითო გვერდზე",
       "professionalDescription": "იდეალურია რეგულარული თარგმნისთვის",
       "includedAll": "ყველა პაკეტი მოიცავს 50-ზე მეტ ენას და ფაილის ფორმატებს: PNG, JPG, JPEG, PDF, DOCX, TXT.",
       "savesVsPayAsYouGo": "ზოგავთ {amount} ₾-ს „{plan}“ ტარიფთან შედარებით",
@@ -1078,6 +1078,7 @@
       "payAsYouGoPagesLabel": "რამდენი გვერდი?",
       "payAsYouGoTotal": "ჯამი: {amount} ₾",
       "payAsYouGoBuy": "იყიდე {count} გვერდი",
+      "longDocuments": "გრძელი დოკუმენტი გვერდზე უფრო ძვირია: 101–250-ე გვერდები 2 კრედიტი ღირს თითოეული, 251-ე და მომდევნო გვერდები — 3 კრედიტი თითოეული.",
       "cheaperHint": "„{plan}“ უფრო იაფია: {pages} გვერდი {price} ₾-ად."
     },
     "paymentModal": {
@@ -1121,7 +1122,7 @@
     },
     "starter": {
       "title": "სტარტერი",
-      "price": "20 ₾",
+      "price": "30 ₾",
       "period": " ერთჯერადად",
       "documents": "100 გვერდი",
       "description": "იდეალურია კერძო პირებისა და მცირე პროექტებისთვის",
@@ -1134,7 +1135,7 @@
     },
     "professional": {
       "title": "პროფესიონალი",
-      "price": "50 ₾",
+      "price": "125 ₾",
       "period": " ერთჯერადად",
       "documents": "500 გვერდი",
       "description": "იდეალურია მზარდი ბიზნესებისა და გუნდებისთვის",
@@ -1909,7 +1910,7 @@
       "back": "უკან",
       "close": "დახურვა",
       "skip": "არა, გმადლობ",
-      "priceBadge": "20₾-დან გვერდზე",
+      "priceBadge": "0.30₾-დან გვერდზე",
       "stepOf": "ნაბიჯი {current} / {total}",
       "callbackContact": "თქვენი ტელეფონი ან ელფოსტა"
     },

@@ -1062,8 +1062,8 @@
       "professionalCta": "Get 500 pages",
       "payAsYouGoCta": "Buy pages",
       "businessCta": "Get Business",
-      "starterPerPage": "0.20 ₾ per page",
-      "professionalPerPage": "0.10 ₾ per page",
+      "starterPerPage": "0.30 ₾ per page",
+      "professionalPerPage": "0.25 ₾ per page",
       "professionalDescription": "Ideal for regular translation work",
       "includedAll": "Every package includes all 50+ languages and the file formats PNG, JPG, JPEG, PDF, DOCX and TXT.",
       "savesVsPayAsYouGo": "Saves {amount} ₾ vs {plan}",
@@ -1078,6 +1078,7 @@
       "payAsYouGoPagesLabel": "How many pages?",
       "payAsYouGoTotal": "Total: {amount} ₾",
       "payAsYouGoBuy": "{count, plural, one {Buy # page} other {Buy # pages}}",
+      "longDocuments": "Long documents cost more per page: pages 101–250 cost 2 credits each, and pages 251 and up cost 3 each.",
       "cheaperHint": "{plan} is cheaper: {pages} pages for {price} ₾."
     },
     "paymentModal": {
@@ -1121,7 +1122,7 @@
     },
     "starter": {
       "title": "Starter",
-      "price": "20 ₾",
+      "price": "30 ₾",
       "period": " one-time",
       "documents": "100 pages",
       "description": "Perfect for individuals and small projects",
@@ -1134,7 +1135,7 @@
     },
     "professional": {
       "title": "Professional",
-      "price": "50 ₾",
+      "price": "125 ₾",
       "period": " one-time",
       "documents": "500 pages",
       "description": "Ideal for growing businesses and teams",
@@ -1909,7 +1910,7 @@
       "back": "Back",
       "close": "Close",
       "skip": "Not now",
-      "priceBadge": "from 20₾/page",
+      "priceBadge": "from 0.30₾/page",
       "stepOf": "Step {current} of {total}",
       "callbackContact": "Your phone number or email"
     },
