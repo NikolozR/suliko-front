@@ -90,13 +90,13 @@ export function tierFromOfficePlan(plan: string | null | undefined): Tier {
 
 /**
  * Display prices in GEL per month. Freelancer is final (199: it includes everything in
- * Professional, which is 125 GEL once, plus the office tools); the others are placeholders
+ * Professional, which is 80 GEL once, plus the office tools); the others are placeholders
  * until final pricing is set.
  */
 export const TIER_PRICE_GEL: Record<Tier, number | null> = {
   free: null,
-  starter20: 20,
-  starter50: 50,
+  starter20: 30,
+  starter50: 80,
   freelancer: 199,
   bureau: 299,
 };

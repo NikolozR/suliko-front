@@ -1096,11 +1096,11 @@
     "landing": {
       "individuals": "Dla osób prywatnych",
       "starterCta": "Kup 100 stron",
-      "professionalCta": "Kup 500 stron",
+      "professionalCta": "Kup 300 stron",
       "payAsYouGoCta": "Kup strony",
       "businessCta": "Wybierz Business",
       "starterPerPage": "0,30 ₾ za stronę",
-      "professionalPerPage": "0,25 ₾ za stronę",
+      "professionalPerPage": "0,27 ₾ za stronę",
       "professionalDescription": "Idealny do regularnych tłumaczeń",
       "includedAll": "Każdy pakiet obejmuje ponad 50 języków i formaty plików: PNG, JPG, JPEG, PDF, DOCX, TXT.",
       "savesVsPayAsYouGo": "Oszczędzasz {amount} ₾ w porównaniu z „{plan}”",
@@ -1172,12 +1172,12 @@
     },
     "professional": {
       "title": "Profesjonalny",
-      "price": "125 ₾",
+      "price": "80 ₾",
       "period": " jednorazowo",
-      "documents": "500 stron",
+      "documents": "300 stron",
       "description": "Idealny dla rozwijających się firm i zespołów",
       "features": {
-        "0": "500 stron, bez terminu ważności",
+        "0": "300 stron, bez terminu ważności",
         "1": "Formaty plików graficznych (PNG, JPG, JPEG, PDF, DOCX, TXT)",
         "2": "Wsparcie języków: gruziński, angielski, francuski, turecki, polski, ukraiński, arabski i 50+ języków",
         "3": "Priorytetowe wsparcie e-mailowe i czatowe",
@@ -1314,10 +1314,10 @@
         "description": "Więcej miejsca na pracowite miesiące",
         "features": [
           "Wszystko z planu Starter",
-          "5 razy więcej stron",
+          "3 razy więcej stron",
           "Priorytetowe przetwarzanie dużych plików"
         ],
-        "cta": "Kup 500 stron"
+        "cta": "Kup 300 stron"
       },
       "freelancer": {
         "name": "Freelancer",
@@ -1328,7 +1328,7 @@
           "Kalkulator cen i finanse"
         ],
         "cta": "Napisz do nas",
-        "pages": "Limit stron na życzenie"
+        "pages": "500 stron"
       }
     },
     "byPage": {
@@ -2176,7 +2176,7 @@
     "pageDescription": "Kto prowadzi Suliko, co robi usługa, ile kosztuje i jak się z nami skontaktować.",
     "title": "O nas",
     "intro": "Suliko to usługa tłumaczenia dokumentów i tekstu oparta na sztucznej inteligencji. Na tej stronie opisujemy, kto ją prowadzi, co robi, ile kosztuje i jak się z nami skontaktować.",
-    "body": "1. Firma\n\nSuliko jest prowadzone przez {name}, kod identyfikacyjny {id}, zarejestrowaną w Gruzji. Jesteśmy podmiotem rozliczającym wszystkie płatności dokonywane w serwisach suliko.ge i suliko.ai oraz stroną odpowiedzialną za świadczenie opisanej poniżej usługi.\n\n2. Czym jest usługa\n\nSuliko tłumaczy dokumenty i tekst między ponad 60 językami. Przesyłasz plik (Word, PDF, PowerPoint, Excel, obrazy lub napisy) albo wklejasz tekst bezpośrednio, wybierasz język docelowy i otrzymujesz tłumaczenie zachowujące oryginalny układ, tabele i formatowanie.\n\nUsługa jest wykorzystywana do umów, dokumentacji technicznej, prac naukowych i medycznych, napisów oraz codziennej korespondencji. Język gruziński jest w pełni obsługiwany, w tym gruzińskie paszporty i dokumenty tożsamości.\n\nDostępna jest opcja tłumaczenia poświadczonego notarialnie dla dokumentów wymagających uwierzytelnienia prawnego w Gruzji.\n\n3. Jak to działa\n\nZałóż konto, doładuj saldo, prześlij dokument i wybierz język docelowy. Tłumaczenie zwykłego dokumentu zajmuje zwykle mniej niż minutę; duże pliki proporcjonalnie dłużej. Ukończone tłumaczenia pozostają w historii i można je pobrać ponownie w dowolnym momencie.\n\n4. Ile to kosztuje\n\nWszystkie ceny podane są w larach gruzińskich (GEL, ₾) i to właśnie ta waluta jest pobierana przy płatności, zarówno w suliko.ge, jak i suliko.ai.\n\nPłatność za użycie: 1 ₾ za stronę. Możesz kupić dowolną kwotę od 1 ₾ wzwyż.\n\nPakiet startowy: 20 ₾ za 100 stron.\n\nPakiet profesjonalny: 50 ₾ za 500 stron.\n\nStrona oznacza jedną standardową stronę przetłumaczonego tekstu. Strony nie tracą ważności i możesz z nich korzystać, kiedy chcesz. Nie ma abonamentu ani płatności cyklicznych: płacisz wyłącznie za to, co kupujesz, w momencie zakupu.\n\n5. Kontakt\n\nE-mail: {email}\nTelefon: {phone}\nAdres: {address}\n\nNa zapytania do wsparcia odpowiadamy e-mailem w ciągu jednego dnia roboczego."
+    "body": "1. Firma\n\nSuliko jest prowadzone przez {name}, kod identyfikacyjny {id}, zarejestrowaną w Gruzji. Jesteśmy podmiotem rozliczającym wszystkie płatności dokonywane w serwisach suliko.ge i suliko.ai oraz stroną odpowiedzialną za świadczenie opisanej poniżej usługi.\n\n2. Czym jest usługa\n\nSuliko tłumaczy dokumenty i tekst między ponad 60 językami. Przesyłasz plik (Word, PDF, PowerPoint, Excel, obrazy lub napisy) albo wklejasz tekst bezpośrednio, wybierasz język docelowy i otrzymujesz tłumaczenie zachowujące oryginalny układ, tabele i formatowanie.\n\nUsługa jest wykorzystywana do umów, dokumentacji technicznej, prac naukowych i medycznych, napisów oraz codziennej korespondencji. Język gruziński jest w pełni obsługiwany, w tym gruzińskie paszporty i dokumenty tożsamości.\n\nDostępna jest opcja tłumaczenia poświadczonego notarialnie dla dokumentów wymagających uwierzytelnienia prawnego w Gruzji.\n\n3. Jak to działa\n\nZałóż konto, doładuj saldo, prześlij dokument i wybierz język docelowy. Tłumaczenie zwykłego dokumentu zajmuje zwykle mniej niż minutę; duże pliki proporcjonalnie dłużej. Ukończone tłumaczenia pozostają w historii i można je pobrać ponownie w dowolnym momencie.\n\n4. Ile to kosztuje\n\nWszystkie ceny podane są w larach gruzińskich (GEL, ₾) i to właśnie ta waluta jest pobierana przy płatności, zarówno w suliko.ge, jak i suliko.ai.\n\nPłatność za użycie: 1 ₾ za stronę. Możesz kupić dowolną kwotę od 1 ₾ wzwyż.\n\nPakiet startowy: 30 ₾ za 100 stron.\n\nPakiet profesjonalny: 80 ₾ za 300 stron.\n\nStrona oznacza jedną standardową stronę przetłumaczonego tekstu. Strony nie tracą ważności i możesz z nich korzystać, kiedy chcesz. Nie ma abonamentu ani płatności cyklicznych: płacisz wyłącznie za to, co kupujesz, w momencie zakupu.\n\n5. Kontakt\n\nE-mail: {email}\nTelefon: {phone}\nAdres: {address}\n\nNa zapytania do wsparcia odpowiadamy e-mailem w ciągu jednego dnia roboczego."
   },
   "RefundPolicy": {
     "pageTitle": "Polityka dostawy, anulowania i zwrotów",
@@ -3007,7 +3007,7 @@
           "desc": "More room for busy months.",
           "features": [
             "Everything in Starter",
-            "5 times the pages of Starter",
+            "3 times the pages of Starter",
             "Priority processing for big files"
           ],
           "cta": "Choose Professional"

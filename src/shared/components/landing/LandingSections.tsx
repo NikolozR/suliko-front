@@ -279,13 +279,13 @@ export function LandingApi() {
 
 /**
  * Prices come from shared/entitlements so they cannot drift from checkout.
- * Page allowances per the backend PlanSeeder (starter 100, professional 500);
- * Freelancer's is not set yet.
+ * Page allowances per the backend PlanSeeder (starter 100, professional 300);
+ * Freelancer's is 500.
  */
 const PLANS = [
   { key: "starter", tier: "starter20", pages: 100 },
-  { key: "professional", tier: "starter50", pages: 500, pop: true },
-  { key: "freelancer", tier: "freelancer", pages: null },
+  { key: "professional", tier: "starter50", pages: 300, pop: true },
+  { key: "freelancer", tier: "freelancer", pages: 500 },
 ] as const;
 
 export function LandingPricing() {

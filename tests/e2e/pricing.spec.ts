@@ -19,7 +19,7 @@ test.describe('Pricing page', () => {
 
   // A wide screen has a button on each card; a phone has one, for the picked plan.
   test('the plan the page recommends can be bought', async ({ page }) => {
-    await expect(page.getByRole('button', { name: 'Buy 500 pages' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Buy 300 pages' })).toBeEnabled();
   });
 
   test('the page fits the screen without scrolling', async ({ page, isMobile }) => {

@@ -1,7 +1,7 @@
 /** What each one-time package costs and gives. Pay as you go is 1 GEL a credit. */
 export const PACKAGES = {
   starter: { pages: 100, price: 30 },
-  professional: { pages: 500, price: 125 },
+  professional: { pages: 300, price: 80 },
 } as const;
 
 export const PAY_AS_YOU_GO_PER_PAGE = 1;
