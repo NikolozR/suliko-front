@@ -1096,11 +1096,11 @@
     "landing": {
       "individuals": "For individuals",
       "starterCta": "Get 100 pages",
-      "professionalCta": "Get 500 pages",
+      "professionalCta": "Get 300 pages",
       "payAsYouGoCta": "Buy pages",
       "businessCta": "Get Business",
       "starterPerPage": "0.30 ₾ per page",
-      "professionalPerPage": "0.25 ₾ per page",
+      "professionalPerPage": "0.27 ₾ per page",
       "professionalDescription": "Ideal for regular translation work",
       "includedAll": "Every package includes all 50+ languages and the file formats PNG, JPG, JPEG, PDF, DOCX and TXT.",
       "savesVsPayAsYouGo": "Saves {amount} ₾ vs {plan}",
@@ -1172,12 +1172,12 @@
     },
     "professional": {
       "title": "Professional",
-      "price": "125 ₾",
+      "price": "80 ₾",
       "period": " one-time",
-      "documents": "500 pages",
+      "documents": "300 pages",
       "description": "Ideal for growing businesses and teams",
       "features": {
-        "0": "500 pages, no expiry",
+        "0": "300 pages, no expiry",
         "1": "Photo file formats (PNG, JPG, JPEG, PDF, DOCX, TXT)",
         "2": "Language support: Georgian, English, French, Turkish, Polish, Ukrainian, Arabic and 50+ languages",
         "3": "Priority email & chat support",
@@ -1314,10 +1314,10 @@
         "description": "More room for busy months",
         "features": [
           "Everything in Starter",
-          "5 times more pages",
+          "3 times more pages",
           "Priority processing of large files"
         ],
-        "cta": "Buy 500 pages"
+        "cta": "Buy 300 pages"
       },
       "freelancer": {
         "name": "Freelancer",
@@ -1328,7 +1328,7 @@
           "Price calculator and finances"
         ],
         "cta": "Contact us",
-        "pages": "Page limit on request"
+        "pages": "500 pages"
       }
     },
     "byPage": {
@@ -2176,7 +2176,7 @@
     "pageDescription": "Who runs Suliko, what the service does, what it costs, and how to reach us.",
     "title": "About us",
     "intro": "Suliko is an AI translation service for documents and text. This page sets out who operates it, what it does, what it costs and how to contact us.",
-    "body": "1. The company\n\nSuliko is operated by {name}, identification code {id}, registered in Georgia. We are the merchant of record for every payment made on suliko.ge and suliko.ai, and the party responsible for delivering the service described below.\n\n2. What the service does\n\nSuliko translates documents and text between more than 60 languages. You upload a file (Word, PDF, PowerPoint, Excel, images or subtitles) or paste text directly, choose the target language, and receive a translation that keeps the original layout, tables and formatting.\n\nThe service is used for contracts, technical documentation, academic and medical papers, subtitles and everyday correspondence. Georgian is a first-class language throughout, including Georgian passports and identity documents.\n\nA notarised translation option is available for documents that need legal certification in Georgia.\n\n3. How it works\n\nCreate an account, top up your balance, upload a document and choose the target language. Translation usually completes in under a minute for an ordinary document; large files take proportionally longer. Finished translations stay in your history and can be downloaded again at any time.\n\n4. What it costs\n\nAll prices are in Georgian lari (GEL, ₾), and that is the currency charged at checkout on both suliko.ge and suliko.ai.\n\nPay as you go: 1 ₾ per page. Buy any amount from 1 ₾ upwards.\n\nStarter: 20 ₾ for 100 pages.\n\nProfessional: 50 ₾ for 500 pages.\n\nA page means one standard page of translated text. Pages do not expire and can be used whenever you need them. There is no subscription and no recurring charge: you are billed only for what you buy, at the moment you buy it.\n\n5. Contact\n\nEmail: {email}\nPhone: {phone}\nAddress: {address}\n\nWe answer support enquiries by email within one business day."
+    "body": "1. The company\n\nSuliko is operated by {name}, identification code {id}, registered in Georgia. We are the merchant of record for every payment made on suliko.ge and suliko.ai, and the party responsible for delivering the service described below.\n\n2. What the service does\n\nSuliko translates documents and text between more than 60 languages. You upload a file (Word, PDF, PowerPoint, Excel, images or subtitles) or paste text directly, choose the target language, and receive a translation that keeps the original layout, tables and formatting.\n\nThe service is used for contracts, technical documentation, academic and medical papers, subtitles and everyday correspondence. Georgian is a first-class language throughout, including Georgian passports and identity documents.\n\nA notarised translation option is available for documents that need legal certification in Georgia.\n\n3. How it works\n\nCreate an account, top up your balance, upload a document and choose the target language. Translation usually completes in under a minute for an ordinary document; large files take proportionally longer. Finished translations stay in your history and can be downloaded again at any time.\n\n4. What it costs\n\nAll prices are in Georgian lari (GEL, ₾), and that is the currency charged at checkout on both suliko.ge and suliko.ai.\n\nPay as you go: 1 ₾ per page. Buy any amount from 1 ₾ upwards.\n\nStarter: 30 ₾ for 100 pages.\n\nProfessional: 80 ₾ for 300 pages.\n\nA page means one standard page of translated text. Pages do not expire and can be used whenever you need them. There is no subscription and no recurring charge: you are billed only for what you buy, at the moment you buy it.\n\n5. Contact\n\nEmail: {email}\nPhone: {phone}\nAddress: {address}\n\nWe answer support enquiries by email within one business day."
   },
   "RefundPolicy": {
     "pageTitle": "Delivery, Cancellation and Refund Policy",
@@ -3013,7 +3013,7 @@
           "desc": "More room for busy months.",
           "features": [
             "Everything in Starter",
-            "5 times the pages of Starter",
+            "3 times the pages of Starter",
             "Priority processing for big files"
           ],
           "cta": "Choose Professional"

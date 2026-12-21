@@ -58,7 +58,7 @@ function Stack({ t, current, target, words }: { t: Translate; current: Layer; ta
   const viewTop = T - 88;
   const sub: Record<Layer, string> = {
     free: "",
-    starter: t("fromPrice", { price: TIER_PRICE_GEL.starter20 ?? 20 }),
+    starter: t("fromPrice", { price: TIER_PRICE_GEL.starter20 ?? 30 }),
     freelancer: t("priceMonth", { price: TIER_PRICE_GEL.freelancer ?? 199 }),
     bureau: t("price", { price: TIER_PRICE_GEL.bureau ?? 299 }),
   };
