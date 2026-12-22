@@ -16,6 +16,8 @@ import { SESSION_COOKIE_MARKER } from "@/features/auth/lib/webSession";
  *   adopt     someone signed in the old way, moved over without signing out
  *   refresh   a new access token (and refresh token) from the cookie
  *   sign-out  end this sign-in and forget the cookie
+ *
+ * And one GET, `office`: see below.
  */
 
 const COOKIE = "suliko_rt";
@@ -54,14 +56,7 @@ async function backend(
   return { status: response.status, data };
 }
 
-function withSession(session: BackendSession): NextResponse {
-  const response = NextResponse.json({
-    token: session.token,
-    // The page learns only that a refresh is possible, never the token.
-    refreshToken: SESSION_COOKIE_MARKER,
-    expiresIn: session.expiresIn,
-    hasSeenRegistrationBonus: session.hasSeenRegistrationBonus,
-  });
+function setRefreshCookie(response: NextResponse, session: BackendSession): void {
   const expires = new Date(session.refreshTokenExpiresAt);
   response.cookies.set(COOKIE, session.refreshToken, {
     httpOnly: true,
@@ -70,6 +65,17 @@ function withSession(session: BackendSession): NextResponse {
     path: COOKIE_PATH,
     expires: Number.isNaN(expires.getTime()) ? undefined : expires,
   });
+}
+
+function withSession(session: BackendSession): NextResponse {
+  const response = NextResponse.json({
+    token: session.token,
+    // The page learns only that a refresh is possible, never the token.
+    refreshToken: SESSION_COOKIE_MARKER,
+    expiresIn: session.expiresIn,
+    hasSeenRegistrationBonus: session.hasSeenRegistrationBonus,
+  });
+  setRefreshCookie(response, session);
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
@@ -161,4 +167,51 @@ export async function POST(
     default:
       return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
+}
+
+/**
+ * A stop on the way into Office for someone whose access token has run out:
+ * renew it from the cookie, which only these routes receive, and go back to
+ * Office's sign-in (`/app/api/auth/sso/start`), which then needs no page.
+ *
+ * It goes back whatever happens, marked `renewed=1` so it is not sent here
+ * twice; without a fresh token that route falls back to the sign-in page.
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ action: string }> },
+): Promise<NextResponse> {
+  const { action } = await params;
+  if (action !== "office") return NextResponse.json({ error: "not_found" }, { status: 404 });
+
+  const back = new URLSearchParams({ renewed: "1" });
+  for (const name of ["locale", "next"]) {
+    const value = request.nextUrl.searchParams.get(name);
+    if (value) back.set(name, value);
+  }
+  // A relative Location: behind a proxy this server's own idea of its address is not the browser's.
+  const response = new NextResponse(null, {
+    status: 307,
+    headers: { Location: `/app/api/auth/sso/start?${back}`, "Cache-Control": "no-store" },
+  });
+
+  const refreshToken = request.cookies.get(COOKIE)?.value;
+  // The page's own marker goes when the person signs out. Without it, a cookie
+  // that outlived the sign-out must not sign them back in.
+  const signedIn = request.cookies.get("refreshToken")?.value === SESSION_COOKIE_MARKER;
+  if (!process.env.WEB_SESSION_KEY || !refreshToken || !signedIn) return response;
+
+  const result = await backend("/web-session/refresh", { refreshToken }).catch(() => null);
+  if (result?.status === 200) {
+    const session = result.data as BackendSession;
+    setRefreshCookie(response, session);
+    // As authStore writes it: the page's own code reads and clears this one.
+    response.cookies.set("token", session.token, {
+      secure: true,
+      sameSite: "strict",
+      path: "/",
+      maxAge: 30 * 24 * 60 * 60,
+    });
+  }
+  return response;
 }

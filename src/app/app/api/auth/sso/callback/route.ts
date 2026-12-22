@@ -2,27 +2,13 @@
 // here: app.suliko.ge's copy is frozen.
 import { NextResponse } from "next/server";
 
-import type { LoginOptions } from "@office/shared/auth/actions";
-import {
-  getLastOrganisation,
-  SESSION_MAX_AGE_SECONDS,
-  setLastOrganisation,
-  setLoginTicket,
-  setSessionCookie,
-} from "@office/shared/auth/cookies";
-import {
-  adminChoice,
-  automaticChoice,
-  landingFor,
-  type LoginResponse,
-} from "@office/shared/auth/landing";
+import { exchangeCode, finishSignIn } from "@office/shared/auth/background";
 import {
   sameState,
   appUrl,
   ssoCallbackUrl,
   takeAttempt,
 } from "@office/shared/auth/sso";
-import { api, ApiError } from "@office/shared/lib/api";
 
 /**
  * Back from suliko.ge with a one-time code. Checked against this browser's
@@ -57,62 +43,11 @@ export async function GET(request: Request): Promise<Response> {
   const code = url.searchParams.get("code");
   if (!code) return back("failed");
 
-  let options: LoginOptions;
-  try {
-    options = await api<LoginOptions>("/api/v1/auth/sso/exchange", {
-      method: "POST",
-      authenticated: false,
-      body: {
-        code,
-        code_verifier: attempt.verifier,
-        redirect_uri: ssoCallbackUrl(url.origin),
-      },
-    });
-  } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 401) return back("expired");
-      if (error.status === 429) return back("busy");
-      // They asked for this account to be deleted, and it is closed meanwhile.
-      if (error.code === "account_deletion_pending") return back("deletion");
-      console.error(
-        `[auth] sso exchange failed with ${error.status}: ${error.detail}`,
-      );
-      return back(error.status >= 500 ? "unavailable" : "failed");
-    }
-    console.error("[auth] sso exchange unreachable", error);
-    return back("unavailable");
-  }
+  const exchanged = await exchangeCode(code, attempt.verifier, ssoCallbackUrl(url.origin));
+  if (!exchanged.ok) return back(exchanged.reason);
 
-  // On the way to /admin a superuser goes into the organisation that makes
-  // them one, whichever they entered last. That visit is not remembered as
-  // "last": a plain sign-in should keep going to where they work.
-  const admin = adminChoice(options, attempt.next);
-  const choice = admin ?? automaticChoice(options, await getLastOrganisation());
-  if (choice) {
-    try {
-      const session = await api<LoginResponse>("/api/v1/auth/login/select", {
-        method: "POST",
-        authenticated: false,
-        body: { ticket: options.ticket, ...choice },
-      });
-      await setSessionCookie(session.session_token, SESSION_MAX_AGE_SECONDS);
-      if (!admin) await setLastOrganisation(session.tenant_slug);
-      const response = NextResponse.redirect(
-        appUrl(`/${locale}${landingFor(session, attempt.next)}`, url.origin),
-      );
-      response.headers.set("Cache-Control", "no-store");
-      return response;
-    } catch (error) {
-      // The chooser can still do it, and says why if it cannot.
-      console.error("[auth] automatic organisation choice failed", error);
-    }
-  }
-
-  await setLoginTicket(options.ticket);
-  const chooser = attempt.next
-    ? `/${locale}/choose-account?next=${encodeURIComponent(attempt.next)}`
-    : `/${locale}/choose-account`;
-  const response = NextResponse.redirect(appUrl(chooser, url.origin));
+  const path = await finishSignIn(exchanged.options, attempt.next);
+  const response = NextResponse.redirect(appUrl(`/${locale}${path}`, url.origin));
   response.headers.set("Cache-Control", "no-store");
   return response;
 }

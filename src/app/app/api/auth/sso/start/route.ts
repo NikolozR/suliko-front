@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { finishSignIn, liveAccessToken, redeemAccessToken } from "@office/shared/auth/background";
 import { safeNextPath } from "@office/shared/auth/next-path";
 import {
   appUrl,
@@ -14,16 +15,34 @@ import {
   ssoCallbackUrl,
 } from "@office/shared/auth/sso";
 import { BASE_PATH } from "@office/shared/lib/base-path";
+import { SESSION_COOKIE_MARKER } from "@/features/auth/lib/webSession";
 
 /** Set when a silent restart has been made, so a second one is refused. */
 const RETRY_COOKIE = "suliko_sso_retried";
 const RETRY_WINDOW_SECONDS = 120;
 
+/** Next fetching a page ahead of a click, which must not sign anybody in. */
+function isPrefetch(request: Request): boolean {
+  const purpose = request.headers.get("sec-purpose") ?? request.headers.get("purpose") ?? "";
+  return request.headers.has("next-router-prefetch") || purpose.includes("prefetch");
+}
+
 /**
- * Begin signing in through suliko.ge: remember this attempt in an HttpOnly
- * cookie and send the browser to suliko.ge's gateway. See `shared/auth/sso.ts`.
+ * Begin signing in through suliko.ge.
+ *
+ * Someone signed in there already is signed in here on the spot, server to
+ * server, and sent to the page they asked for (`shared/auth/background.ts`).
+ * An access token that has run out is renewed on the way, by
+ * `/api/session/office`, which comes back here with `renewed=1`.
+ *
+ * Everyone else: remember this attempt in an HttpOnly cookie and send the
+ * browser to suliko.ge's gateway page. See `shared/auth/sso.ts`.
  */
 export async function GET(request: Request): Promise<Response> {
+  if (isPrefetch(request)) {
+    return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
   const url = new URL(request.url);
   const locale = localeOrDefault(url.searchParams.get("locale"));
 
@@ -63,12 +82,42 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const next = safeNextPath(url.searchParams.get("next"));
+  const forceSignIn = url.searchParams.get("prompt") === "login";
+  const register = url.searchParams.get("mode") === "register";
+
+  if (!forceSignIn && !register) {
+    const go = (target: URL) => {
+      const response = NextResponse.redirect(target);
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    };
+    const token = await liveAccessToken();
+    const redeemed = token ? await redeemAccessToken(token, callback.toString()) : null;
+    if (redeemed?.ok) {
+      return go(appUrl(`/${locale}${await finishSignIn(redeemed.options, next)}`, url.origin));
+    }
+    // Signed in, but Office cannot be entered now: say why, with a way to try
+    // again. The gateway page is only for signing in.
+    if (redeemed && redeemed.reason !== "signed_out") {
+      return go(appUrl(`/${locale}/login?sso=${redeemed.reason}`, url.origin));
+    }
+
+    const renewable = (await cookies()).get("refreshToken")?.value === SESSION_COOKIE_MARKER;
+    if (renewable && !url.searchParams.has("renewed")) {
+      const renew = new URL("/api/session/office", callback.origin);
+      renew.searchParams.set("locale", locale);
+      if (next) renew.searchParams.set("next", next);
+      return go(renew);
+    }
+    // Not signed in, as far as this server can tell: the gateway page.
+  }
+
   const attempt = newAttempt(next, locale);
   await saveAttempt(attempt);
 
   const target = gatewayUrl(attempt, ssoCallbackUrl(url.origin), {
-    forceSignIn: url.searchParams.get("prompt") === "login",
-    register: url.searchParams.get("mode") === "register",
+    forceSignIn,
+    register,
   });
   const response = NextResponse.redirect(target);
   response.headers.set("Cache-Control", "no-store");
