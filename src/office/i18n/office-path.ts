@@ -1,18 +1,12 @@
 // Owned by suliko-front (clean addresses): see navigation.ts.
 
-declare global {
-  interface Window {
-    __sulikoLocal?: string[];
-  }
-}
-
 // "hy" switched off: Office is Georgian and English only.
 // const LOCALES = ["ka", "en", "hy"];
 const LOCALES = ["ka", "en"];
 
 /**
  * Office modules whose code has moved into this app (pages in
- * src/app/app/[locale]/(office) and (editor)). Add one per move.
+ * src/app/[locale]/(main)/(office) and (office-entry)).
  */
 export const MOVED_MODULES = [
   "calculator", "clients", "notaries", "translators", "finances", "reports", "settings",
@@ -29,10 +23,7 @@ export const PUBLIC_MODULES: readonly string[] = [
   "verify-email", "accept-invite",
 ];
 
-/**
- * The Office modules this app serves at clean addresses: all of them.
- * Server only (the browser reads window.__sulikoLocal, written from this).
- */
+/** The Office modules this app serves at clean addresses: all of them. */
 export function enabledLocalModules(): string[] {
   // Every Office module has moved and is served here: the OFFICE_LOCAL_MODULES
   // switch of the move is gone with the Office deployment.
@@ -40,7 +31,6 @@ export function enabledLocalModules(): string[] {
 }
 
 export function localModules(): string[] {
-  if (typeof window !== "undefined") return window.__sulikoLocal ?? [];
   return enabledLocalModules();
 }
 

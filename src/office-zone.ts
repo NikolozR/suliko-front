@@ -5,8 +5,8 @@ import { CLEAN_NAMES, enabledLocalModules, moduleOfClean, MOVED_MODULES, PUBLIC_
 /**
  * Suliko Office's addresses on this site. All of Office's code lives in this
  * app now (scripts/sync-office.mjs; the moved modules: office/i18n/office-path.ts):
- * its screens at clean addresses (/ka/clients), its server routes at /app/api,
- * its static files in public/app. Old /app/{locale}/... addresses redirect.
+ * its screens at clean addresses (/ka/clients, app/[locale]/(main)/(office)), its
+ * server routes at /app/api. Old /app/{locale}/... addresses redirect.
  * Nothing is passed on to the former Office deployment any more.
  */
 
@@ -30,10 +30,6 @@ export function isOfficePath(pathname: string): boolean {
 }
 
 /**
- * Office's content security policy, the same as on its own deployment
- * (app.suliko.ge middleware.ts), with a fresh nonce per request.
- */
-/**
  * Translate's API (suliko.ge's), which pieces of Translate on an Office screen
  * talk to from the browser: the billing page's payments and cards, the bell's
  * notifications. Without it here, those requests are blocked.
@@ -46,20 +42,34 @@ function translateApiOrigin(): string {
   }
 }
 
+/** The support chat, the one outside script an Office document loads. */
+const CHAT = "https://*.crisp.chat";
+const CHAT_SOCKETS = "wss://*.crisp.chat";
+/** The Lato face of Translate's document editor (features/editor/editor.css). */
+const EDITOR_FONT_CSS = "https://fonts.googleapis.com";
+const EDITOR_FONT_FILES = "https://fonts.gstatic.com";
+
+/**
+ * The content security policy of a document loaded on an Office screen, with a
+ * fresh nonce per request. It allows what Translate's screens need as well:
+ * people go on to those without a page load, and a policy lasts as long as the
+ * page.
+ */
 function buildCsp(nonce: string, isDev: boolean): string {
   const apiOrigin = process.env.NEXT_PUBLIC_OFFICE_API_ORIGIN ?? "";
   return [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
-    `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob:`,
-    `frame-src 'self' blob:`,
-    `font-src 'self' data:`,
-    `connect-src 'self' ${apiOrigin} ${translateApiOrigin()}`.replace(/\s+/g, " ").trim(),
+    `style-src 'self' 'unsafe-inline' ${EDITOR_FONT_CSS} ${CHAT}`,
+    `img-src 'self' data: blob: ${translateApiOrigin()} ${CHAT}`,
+    `media-src 'self' blob: ${translateApiOrigin()} ${CHAT}`,
+    `frame-src 'self' blob: ${CHAT}`,
+    `font-src 'self' data: ${EDITOR_FONT_FILES} ${CHAT}`,
+    `connect-src 'self' data: blob: ${apiOrigin} ${translateApiOrigin()} ${CHAT} ${CHAT_SOCKETS}`.replace(/\s+/g, " ").trim(),
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
-    `worker-src 'self'`,
+    `worker-src 'self' blob:`,
     `manifest-src 'self'`,
     `object-src 'none'`,
     `upgrade-insecure-requests`,
@@ -106,10 +116,11 @@ export function isOfficeRequest(pathname: string): boolean {
 /**
  * Office's addresses on this site.
  *
- * A module has a clean address, /ka/clients: served here by an internal rewrite
- * to its pages (src/app/app/[locale]/(office)), with what Office's own
- * middleware did (CSP with nonce, sign-in gate, Office's messages). Its old
- * address /app/ka/clients redirects there (bookmarks, emails).
+ * A module has a clean address, /ka/clients, which is where its pages are
+ * (src/app/[locale]/(main)/(office); the sign-in screens and the full-screen
+ * editor in (office-entry)). This adds what Office's own middleware did (CSP with
+ * nonce, sign-in gate). Its old address /app/ka/clients redirects there
+ * (bookmarks, emails).
  *
  * Returns the response, or null to let the request go on (an /app/api route,
  * a static file in public/app, or this app's 404).
@@ -153,7 +164,7 @@ export function officeZone(request: NextRequest): NextResponse | null {
       // post from an old tab is answered in place.
       const pageLoad = (request.method === "GET" || request.method === "HEAD") && request.headers.get("rsc") !== "1";
       if (pageLoad) return NextResponse.redirect(new URL(clean, request.url), 308);
-      return serveHere(request, locale, clean, `${pathname}${search}`);
+      return serveHere(request, locale, clean, module, true);
     }
     return null;
   }
@@ -168,7 +179,7 @@ export function officeZone(request: NextRequest): NextResponse | null {
   const rest = pathname.slice(`/${locale}/${segment}`.length);
   // Office has no Polish: its screens open in English.
   if (locale === "pl") return NextResponse.redirect(new URL(`/en/${segment}${rest}${search}`, request.url), 307);
-  return serveHere(request, locale, `${pathname}${search}`, `/app/${locale}/${module}${rest}${search}`, module);
+  return serveHere(request, locale, `${pathname}${search}`, module);
 }
 
 /**
@@ -180,39 +191,50 @@ function signInPath(locale: string, clean: string): string {
   return `/app/api/auth/sso/start?${new URLSearchParams({ locale, next: clean })}`;
 }
 
-/** Serve a moved module's page from this app: Office's middleware, then the internal rewrite. */
+/** Marks the request as an Office document's: its policy, its nonce, where it is. */
+function workspaceHeaders(request: NextRequest, path: string, csp: string, nonce: string): Headers {
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  // Next reads its nonce from here and stamps it on its own scripts.
+  headers.set("content-security-policy", csp);
+  headers.set("x-pathname", path);
+  // app/[locale]/layout.tsx: which scripts this document may load.
+  headers.set("x-suliko-zone", "workspace");
+  return headers;
+}
+
+function newPolicy(): { csp: string; nonce: string } {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  return { nonce, csp: buildCsp(nonce, process.env.NODE_ENV === "development") };
+}
+
+/** Serve a moved module's page: Office's middleware. `clean` is its address with the query. */
 function serveHere(
   request: NextRequest,
   locale: string,
   clean: string,
-  internal = `/app${clean}`,
-  module: string | null = parse(internal.split("?")[0]).module,
+  module: string,
+  /** Asked for at its old /app address by a tab from before it moved. */
+  oldAddress = false,
 ): NextResponse {
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce, process.env.NODE_ENV === "development");
+  const { csp, nonce } = newPolicy();
 
   // The sign-in screens open without a session; everything else sends the
   // visitor to sign in first, coming back here afterwards.
-  if (!request.cookies.has(SESSION_COOKIE) && !(module && PUBLIC_MODULES.includes(module))) {
+  if (!request.cookies.has(SESSION_COOKIE) && !PUBLIC_MODULES.includes(module)) {
+    // (A link's prefetch lands there too, and starts nothing: Next hides which
+    // requests are prefetches from middleware, so the start route tells them apart.)
     const redirect = NextResponse.redirect(new URL(signInPath(locale, clean), request.url));
     redirect.headers.set("Content-Security-Policy", csp);
     return redirect;
   }
 
-  const headers = new Headers(request.headers);
-  headers.set("x-nonce", nonce);
-  headers.set("content-security-policy", csp);
-  // Office's code reads where the request is: the clean address.
-  headers.set("x-pathname", clean);
-  // Tells i18n/request.ts to load Office's messages.
-  headers.set("x-suliko-zone", "office");
+  const headers = workspaceHeaders(request, clean, csp, nonce);
   headers.set("x-next-intl-locale", locale);
-
-  // The pages live under src/app/app/[locale]/(office).
-  // The pages live under src/app/app/[locale]/(office) and (editor), in their
-  // Office folder names (orders: translations).
-  const target = new URL(internal, request.url);
-  const response = NextResponse.rewrite(target, { request: { headers } });
+  const init = { request: { headers } };
+  const response = oldAddress
+    ? NextResponse.rewrite(new URL(clean, request.url), init)
+    : NextResponse.next(init);
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }

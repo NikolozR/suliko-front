@@ -4,6 +4,7 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
+import { officePath } from "@office/i18n/office-path";
 import { routing } from "@office/i18n/routing";
 
 /**
@@ -17,7 +18,7 @@ import { routing } from "@office/i18n/routing";
  */
 export function revalidateRoute(path: string, type?: "page" | "layout"): void {
   for (const locale of routing.locales) {
-    const localised = path === "/" ? `/app/${locale}` : `/app/${locale}${path}`;
+    const localised = path === "/" ? `/${locale}` : officePath(path, locale);
     if (type) revalidatePath(localised, type);
     else revalidatePath(localised);
   }

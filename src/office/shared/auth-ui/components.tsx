@@ -23,7 +23,7 @@ import "./auth-ui.css";
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth-ui au-page">
-      <main className="w-full" style={{ display: "flex", justifyContent: "center" }}>
+      <main id="main-content" className="w-full" style={{ display: "flex", justifyContent: "center" }}>
         {children}
       </main>
     </div>

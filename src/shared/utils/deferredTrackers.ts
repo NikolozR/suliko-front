@@ -91,7 +91,19 @@ const clarity = (id: string) => `(function(){
 const brevoInit = `window.Brevo = window.Brevo || [];
 Brevo.push(["init", { client_key: "k9gjme1efnz6rcx1wtl5w9oy" }]);`;
 
-/** Every third-party script the site loads, in the order it used to load. */
+/**
+ * The scripts of a document loaded on an Office screen: none until
+ * the person opens the support chat, which then loads. Office's screens, with
+ * clients' names, documents and money on them, open in this same document
+ * without a page load, so session recorders and advertising pixels stay out, and
+ * the chat, which reports the page's title (a client's name, say) to its
+ * operators, waits to be asked for.
+ */
+export function getWorkspaceScripts(): DeferredScript[] {
+  return [{ id: "crisp-chat", code: crisp, until: "chat" }];
+}
+
+/** Every third-party script the rest of the site loads, in the order it used to load. */
 export function getDeferredTrackers(metaPixelId: string | undefined): DeferredScript[] {
   return [
     ...(metaPixelId ? [{ id: "meta-pixel", code: metaPixel(metaPixelId) }] : []),

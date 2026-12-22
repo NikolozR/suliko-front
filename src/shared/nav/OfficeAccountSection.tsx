@@ -3,8 +3,8 @@ import "server-only";
 import { ChevronRight } from "lucide-react";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 
-import { LeaveForm } from "@/app/app/[locale]/(office)/account/leave-form";
-import { DeleteAccountForm } from "@/app/app/[locale]/(office)/account/delete-form";
+import { LeaveForm } from "@/app/[locale]/(main)/(office)/account/leave-form";
+import { DeleteAccountForm } from "@/app/[locale]/(main)/(office)/account/delete-form";
 import { MfaCard, type MfaStatus } from "@office/features/account/components/mfa-card";
 import { pickMessages } from "@office/i18n/client-messages";
 import { getSession } from "@office/shared/auth/session";

@@ -12,8 +12,15 @@
 // EVERY module moved so far, and review the diff.
 //
 // A moved module is frozen in app.suliko.ge from then on; changes are made here.
+//
+// FINISHED: every module has moved, and Office's pages have since moved again, to
+// src/app/[locale]/(main)/(office) and (office-entry), under one app layout with
+// Translate's. Running this would bring back a second copy, so it refuses.
 import fs from "node:fs";
 import path from "node:path";
+
+console.error("sync-office: the move is finished; edit Office's code here (see the top of this file).");
+process.exit(1);
 
 const [OFFICE, MODULES] = process.argv.slice(2);
 if (!OFFICE || !MODULES) {

@@ -1,10 +1,11 @@
 "use client";
 // Owned by suliko-front: apart from the provider so that the one top bar, which
-// is on Translate's screens too, can ask about tips without loading Joyride there.
+// is above Office's screens and on Translate's too, can ask about tips without
+// loading Joyride there.
 
-import { createContext, useContext } from "react";
+import { create } from "zustand";
 
-export interface TipsContextValue {
+export interface TipsState {
   enabled: boolean;
   /** Tips still to see (on any page). */
   unseen: number;
@@ -19,7 +20,7 @@ export interface TipsContextValue {
   replay: () => void;
 }
 
-export const TipsContext = createContext<TipsContextValue>({
+export const NO_TIPS: TipsState = {
   enabled: false,
   unseen: 0,
   anySeen: false,
@@ -28,6 +29,7 @@ export const TipsContext = createContext<TipsContextValue>({
   tourRunning: false,
   startTour: () => {},
   replay: () => {},
-});
+};
 
-export const useTips = () => useContext(TipsContext);
+/** Written by TipsProvider while one of Office's screens is showing. */
+export const useTips = create<TipsState>(() => NO_TIPS);
