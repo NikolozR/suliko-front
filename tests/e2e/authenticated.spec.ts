@@ -90,7 +90,8 @@ test.describe('Authenticated pages', () => {
     await page.goto('/en/document', { waitUntil: 'networkidle' });
     const sidebar = page.getByRole('complementary');
     for (const [name, path] of [['Projects', '/en/projects'], ['My templates', '/en/templates']]) {
-      await sidebar.getByRole('link', { name, exact: true }).click();
+      // A link with a shortcut carries it in its name: "Projects Alt 4".
+      await sidebar.getByRole('link', { name: new RegExp(`^${name}( Alt \\d)?$`) }).click();
       await expect(page, name).toHaveURL(new RegExp(`${path}$`), { timeout: 15_000 });
       await expect(page.locator('body')).not.toContainText('Application error');
     }
