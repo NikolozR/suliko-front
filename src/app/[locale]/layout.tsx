@@ -18,7 +18,9 @@ import TopRightControls from "@/shared/components/TopRightControls";
 import SkipLink from "@/shared/components/SkipLink";
 import SessionRefreshProvider from "@/shared/components/SessionRefreshProvider";
 import DeferredScripts from "@/shared/components/DeferredScripts";
-import { getDeferredTrackers } from "@/shared/utils/deferredTrackers";
+import WorkspaceGuard from "@/shared/components/WorkspaceGuard";
+import { headers } from "next/headers";
+import { getDeferredTrackers, getWorkspaceScripts } from "@/shared/utils/deferredTrackers";
 import {
   COMPANY_ADDRESS_EN,
   COMPANY_EMAIL,
@@ -167,6 +169,16 @@ export default async function LocaleLayout({
   // omits both the pixel script and its noscript image from the HTML entirely.
   const metaPixelId = isAnalyticsEnabled() ? getMetaPixelId() : undefined;
 
+  // Set by office-zone.ts when this is a workspace document: someone signed in to
+  // Office, on a screen of either half. Its policy needs the nonce on every script.
+  const requestHeaders = await headers();
+  const workspace = requestHeaders.get("x-suliko-zone") === "workspace";
+  const nonce = workspace ? (requestHeaders.get("x-nonce") ?? undefined) : undefined;
+
+  // Translate's texts only: Office's screens add their own (ClientMessages), and
+  // every page of the site carries what is passed here.
+  const messages = (await import(`../../../messages/${locale}.json`)).default;
+
   return (
     <html lang={locale} suppressHydrationWarning>
       <body
@@ -174,7 +186,8 @@ export default async function LocaleLayout({
         className={`${bodyFont.variable} ${displayFont.variable} ${geistMono.variable} antialiased bg-suliko-main-content-bg-color`}
       >
         <RegisterServiceWorker />
-        <DeferredScripts scripts={getDeferredTrackers(metaPixelId)} />
+        <DeferredScripts scripts={workspace ? getWorkspaceScripts() : getDeferredTrackers(metaPixelId)} nonce={nonce} />
+        <WorkspaceGuard workspace={workspace} />
         {/* Organization structured data */}
         <script
           type="application/ld+json"
@@ -183,15 +196,15 @@ export default async function LocaleLayout({
 
         {/* Meta Pixel (noscript). Same server-side guard as the script above; a
             noscript image cannot check its own hostname, so it rides on VERCEL_ENV. */}
-        {metaPixelId && (
+        {metaPixelId && !workspace && (
           <noscript>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img height="1" width="1" style={{ display: 'none' }} src={`https://www.facebook.com/tr?id=${encodeURIComponent(metaPixelId)}&ev=PageView&noscript=1`} alt="" />
           </noscript>
         )}
 
-        <NextIntlClientProvider>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem>
             <RouteTransitionProgress />
             <WebVitalsMonitor />
             {/* <OneTimeOfferModal /> */}

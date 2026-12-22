@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useWorkspaceHalf } from "@/shared/nav/WorkspaceLink";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -74,7 +73,6 @@ function press(marker: string): boolean {
  */
 export function ShortcutsProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const locale = useLocale();
   const half = useWorkspaceHalf();
   const token = useAuthStore((s) => s.token);
   const [altHeld, setAltHeld] = useState(false);
@@ -88,9 +86,7 @@ export function ShortcutsProvider({ children }: { children: React.ReactNode }) {
         useTextTranslationStore.getState().reset();
         useDocumentTranslationStore.getState().reset();
       }
-      // From an Office screen it is a page load, as WorkspaceLink's links are.
-      if (half === "office") window.location.assign(`/${locale}${target.href}`);
-      else router.push(target.href);
+      router.push(target.href);
       return true;
     };
 
@@ -160,7 +156,7 @@ export function ShortcutsProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [router, token, half, locale]);
+  }, [router, token, half]);
 
   const value = useMemo(() => ({ altHeld, helpOpen, setHelpOpen }), [altHeld, helpOpen]);
   return <ShortcutsContext.Provider value={value}>{children}</ShortcutsContext.Provider>;

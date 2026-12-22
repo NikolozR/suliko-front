@@ -58,7 +58,7 @@ export function OfficeBottomBar({ office }: { office: OfficeContext }) {
   return (
     <nav
       aria-label={shell.quickNavigation}
-      // Office's forms with a bar of their own hide this one (office/styles/globals.css).
+      // Office's forms with a bar of their own hide this one (app/office.css).
       data-bottom-bar
       inert={drawerOpen}
       className="fixed inset-x-0 bottom-0 z-20 h-[var(--bottom-bar,4rem)] border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"

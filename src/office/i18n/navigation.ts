@@ -15,10 +15,6 @@ import { createElement, forwardRef, type ComponentProps } from "react";
  * ("/clients/2") and these helpers put the right prefix in front, as next-intl's
  * did before; they replace createNavigation, whose prefix is the same for every
  * page.
- *
- * Which modules have moved: on the server from the environment, in the browser
- * from `window.__sulikoLocal`, which Office's root layout writes before anything
- * renders (so server and browser agree on every link).
  */
 
 export { localModules, officePath } from "./office-path";

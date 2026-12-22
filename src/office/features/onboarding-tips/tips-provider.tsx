@@ -1,5 +1,5 @@
 "use client";
-// Moved from Suliko Office (app.suliko.ge), then changed here (tips-context.ts).
+// Moved from Suliko Office (app.suliko.ge), then changed here (tips-store.ts).
 // Owned by suliko-front: scripts/sync-office.mjs leaves it alone.
 
 import { Joyride, EVENTS, type EventData, type Step } from "react-joyride";
@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { TipsContext, type TipsContextValue } from "@office/features/onboarding-tips/tips-context";
+import { NO_TIPS, useTips, type TipsState } from "@office/features/onboarding-tips/tips-store";
 import { saveTipsAction } from "@office/features/onboarding-tips/actions";
 import { TIPS, tipSelector, type TipId } from "@office/features/onboarding-tips/tips";
 import { HotspotCard, TourCard } from "@office/features/onboarding-tips/tips-ui";
@@ -66,6 +66,13 @@ function visible(selector: string): boolean {
 }
 
 /**
+ * What was dismissed since the page loaded. The provider comes and goes with
+ * Office's screens, and on the way back the session it is given may be one the
+ * browser kept from before. Written in the browser only.
+ */
+let seenHere: ReadonlySet<string> | null = null;
+
+/**
  * First-run tips for a new account: a pulsing hotspot on each feature worth
  * knowing, and an optional tour through the same tips in order.
  *
@@ -86,13 +93,17 @@ export function TipsProvider({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(initial?.seen ?? []));
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => seenHere ?? new Set(initial?.seen ?? []));
   const [present, setPresent] = useState<readonly TipId[]>([]);
   const [available, setAvailable] = useState<readonly TipId[]>([]);
   const [openId, setOpenId] = useState<TipId | null>(null);
   const [tourSteps, setTourSteps] = useState<Step[] | null>(null);
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
+
+  useEffect(() => {
+    seenHere = seen;
+  }, [seen]);
 
   const persist = useCallback((ids: readonly string[]) => {
     setSeen((previous) => new Set([...previous, ...ids]));
@@ -208,7 +219,7 @@ export function TipsProvider({
     [finishTour],
   );
 
-  const value = useMemo<TipsContextValue>(
+  const value = useMemo<TipsState>(
     () => ({
       enabled,
       // Only what the tour covers: the order tip has no page it can open.
@@ -224,6 +235,10 @@ export function TipsProvider({
     }),
     [enabled, seen, available, tourRunning, startTour, replay],
   );
+
+  // For the top bar, which is outside this provider.
+  useEffect(() => useTips.setState(value), [value]);
+  useEffect(() => () => useTips.setState(NO_TIPS), []);
 
   const hotspots = enabled && !tourRunning ? present.filter((id) => !seen.has(id)) : [];
   const hotspotKey = hotspots.join(",");
@@ -286,7 +301,7 @@ export function TipsProvider({
   }, [openId]);
 
   return (
-    <TipsContext.Provider value={value}>
+    <>
       {children}
 
       {openId && !tourRunning && !seen.has(openId) && (
@@ -347,6 +362,6 @@ export function TipsProvider({
           onEvent={onTourEvent}
         />
       )}
-    </TipsContext.Provider>
+    </>
   );
 }

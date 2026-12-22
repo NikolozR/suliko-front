@@ -4,14 +4,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { RotateCcw, Search, Sparkles } from "lucide-react";
 
-import { useTips } from "@office/features/onboarding-tips/tips-context";
+import { useTips } from "@office/features/onboarding-tips/tips-store";
 import { OrganisationSwitcher } from "@office/shared/components/shell/organisation-switcher";
 import { QuickSearch } from "@office/shared/components/shell/quick-search";
-import { Toaster } from "@office/shared/components/ui/sonner";
 import { planAllows } from "@office/shared/auth/plans";
 import type { OfficeContext } from "@/shared/nav/officeNav";
 import { officeHref } from "@/shared/nav/workspace";
-import { useWorkspaceHalf } from "@/shared/nav/WorkspaceLink";
 import { OfficeScreenBell } from "@/features/notifications/components/OfficeScreenBell";
 
 /**
@@ -45,7 +43,6 @@ const BAR_BUTTON =
 
 export function OfficeActionsSlot({ office }: { office: OfficeContext }) {
   const [open, setOpen] = useState(false);
-  const half = useWorkspaceHalf();
 
   // Ctrl+K / Cmd+K, as on Office's screens.
   useEffect(() => {
@@ -91,9 +88,6 @@ export function OfficeActionsSlot({ office }: { office: OfficeContext }) {
         scope={office.tenantSlug}
         translate={office.searchTexts}
       />
-      {/* The switcher reports through Office's toasts. Office's own screens
-          have them in their root layout: twice would show each toast twice. */}
-      {half === "translate" && <Toaster richColors closeButton position="top-center" />}
     </OfficeIntl>
   );
 }

@@ -286,7 +286,8 @@ function UserMenu({ office }: { office: OfficeContext | null }) {
               <span className="flex-1 truncate">{t("keyboardShortcuts")}</span>
             </button>
             {/* On a phone the chat's launcher is hidden inside the app (every edge
-                is taken; see deferredTrackers.ts): it opens from here instead. */}
+                is taken; see deferredTrackers.ts): it opens from here instead.
+                Signed in to Office there is no launcher until the chat is asked for. */}
             {half === "translate" && <button
               type="button"
               onClick={() => {
@@ -295,7 +296,7 @@ function UserMenu({ office }: { office: OfficeContext | null }) {
                 crisp?.push(["do", "chat:show"]);
                 crisp?.push(["do", "chat:open"]);
               }}
-              className={`${MENU_ITEM} md:hidden`}
+              className={office ? MENU_ITEM : `${MENU_ITEM} md:hidden`}
             >
               <MessageCircle className="size-4 shrink-0" aria-hidden />
               <span className="flex-1 truncate">{t("chat")}</span>

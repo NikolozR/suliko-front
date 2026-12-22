@@ -17,16 +17,6 @@ function getDefaultLocaleForDomain(hostname: string): 'ka' | 'en' {
 export default getRequestConfig(async ({requestLocale}) => {
   const requested = await requestLocale;
 
-  // Suliko Office's pages (/app, see office-zone.ts) have their own messages,
-  // in Georgian and English only.
-  if ((await headers()).get('x-suliko-zone') === 'office') {
-    const officeLocale = requested === 'en' ? 'en' : 'ka';
-    return {
-      locale: officeLocale,
-      messages: (await import(`../office/messages/${officeLocale}.json`)).default
-    };
-  }
-
   // Get default locale based on domain
   const headersList = await headers();
   const hostname = headersList.get('host') || '';
@@ -36,8 +26,17 @@ export default getRequestConfig(async ({requestLocale}) => {
     ? requested
     : defaultLocale;
  
+  // Both halves' texts, for server components: Translate's and Office's, whose
+  // namespaces never share a name (Office's start in lower case; there is one
+  // app, so a page of either may be drawn in the same request). What reaches the
+  // browser is picked where a provider is: app/[locale]/layout.tsx and
+  // office/i18n/client-messages.tsx.
+  const [translate, office] = await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`../office/messages/${locale}.json`)
+  ]);
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default
+    messages: {...office.default, ...translate.default}
   };
 });

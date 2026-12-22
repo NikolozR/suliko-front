@@ -12,7 +12,7 @@ import { useDocumentTranslationStore } from "@/features/translation/store/docume
 import type { OfficeContext, OfficeNavEntry } from "@/shared/nav/officeNav";
 import { NAVIGATION } from "@office/shared/config/navigation";
 import { HUE_CLASSES } from "@office/shared/lib/hues";
-import { officeHref as officeModuleHref } from "@/shared/nav/workspace";
+import { WorkspaceLink } from "@/shared/nav/WorkspaceLink";
 import { COMPANY_EMAIL } from "@/shared/constants/company";
 import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
 import LockedFeatureDialog from "./LockedFeatureDialog";
@@ -150,26 +150,28 @@ export default function MobileBottomNav({ office = null, modules = null, current
               <Lock className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             </button>
           ) : (
-            <a
+            <WorkspaceLink
               key={entry.href}
               role="menuitem"
               tabIndex={menuOpen ? 0 : -1}
-              href={officeModuleHref(locale, entry.href)}
+              half="office"
+              href={entry.href}
               className={row}
             >
               <Icon className={`h-5 w-5 shrink-0 ${ink}`} aria-hidden />
               <span className="truncate">{entry.label}</span>
-            </a>
+            </WorkspaceLink>
           );
         })}
-        <a
+        <WorkspaceLink
           role="menuitem"
           tabIndex={menuOpen ? 0 : -1}
-          href={officeModuleHref(locale, "billing")}
+          half="office"
+          href="billing"
           className="mt-1 flex w-full items-center gap-3 border-t px-4 py-3 text-sm font-medium text-accent-text hover:bg-muted"
         >
           {t("plans")}
-        </a>
+        </WorkspaceLink>
       </div>
     </div>
   ) : (

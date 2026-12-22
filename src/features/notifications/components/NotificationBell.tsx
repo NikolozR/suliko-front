@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -76,14 +77,14 @@ export function NotificationBell({ office }: { office?: OfficeBellPart }) {
     if (!office) return null;
     // No Translate feed (yet): the bell is Office's, as it always was.
     return (
-      <a
+      <Link
         href={office.href}
         aria-label={officeUnread > 0 ? t("bellUnread", { count: officeUnread }) : t("bell")}
         className={`${BAR_BUTTON} relative size-9 pointer-coarse:size-11`}
       >
         <Bell className="size-[1.1rem]" aria-hidden />
         <Badge count={officeUnread} />
-      </a>
+      </Link>
     );
   }
 
@@ -138,17 +139,17 @@ export function NotificationBell({ office }: { office?: OfficeBellPart }) {
 
           {office && (
             <div className="border-border flex items-center justify-between gap-3 border-t px-3 py-2 text-sm">
-              <a href={office.href} className="text-link font-medium hover:underline">
+              <Link href={office.href} onClick={() => setOpen(false)} className="text-link font-medium hover:underline">
                 {t("officeLink")}
-              </a>
+              </Link>
               {officeUnread > 0 && (
                 <span className="bg-suliko-default-color rounded-full px-2 py-0.5 text-xs font-semibold text-white">
                   {t("officeUnread", { count: officeUnread })}
                 </span>
               )}
-              <a href={`${office.href}?source=translate`} className="text-muted-foreground hover:text-foreground text-xs hover:underline">
+              <Link href={`${office.href}?source=translate`} onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground text-xs hover:underline">
                 {t("seeAll")}
-              </a>
+              </Link>
             </div>
           )}
         </div>

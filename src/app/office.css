@@ -1,108 +1,48 @@
 /* ============================================================================
-   Suliko Office — globals.css
-   Drop into src/app/globals.css of the new Next.js app.
-   Tailwind v4, CSS-first. No tailwind.config.js.
+   What Suliko Office's screens need on top of globals.css.
 
-   Token values extracted from suliko-front/src/app/globals.css and verified
-   against the deployed https://suliko.ge computed styles (2026-09-13).
-
-   Deliberate differences from the reference project, both explained in
-   docs/01-DESIGN-SYSTEM.md §3:
-     - Body text uses BPG Arial (--font-body); only h1-h4 use BPG Mrgvlovani Caps (--font-display)
-       (matches the DEPLOYED site, not the older repo rule).
-     - No `html { font-size: 80% }`. A data-dense app needs a 16px root.
+   One app, one stylesheet: this is imported by globals.css, so it is on every
+   page. Rules that restyle plain elements (a select, a link in a table cell) are
+   held to Office's screens by the `data-office-page` marker their layouts put on
+   the page. The marker is looked for from the root, not as an ancestor, because
+   Office's dialogs and menus are drawn at the end of <body>.
    ========================================================================== */
 
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "../../app/tokens.css";
-
-@custom-variant dark (&:is(.dark *));
-
-/* ---------------------------------------------------------------------------
-   Fonts -- loaded by next/font in app/[locale]/layout.tsx, which preloads them
-   and sets --font-body / --font-display on <html>. WOFF2, subset to Latin,
-   Cyrillic, Georgian and punctuation: 23 KB + 20 KB where the TTFs were
-   149 KB + 95 KB (audit F36). See the note there to rebuild them.
-   --------------------------------------------------------------------------- */
-
-/* Body/UI text is BPG Arial; only headings get the Mrgvlovani caps display face. */
-* {
-  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-}
-
-:is(h1, h2, h3, h4) {
-  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  /* The display face has a regular weight only. Faked bold smears its
-     Mkhedruli strokes together, so headings stand out by size and face. */
-  font-synthesis-weight: none;
-}
-
-/* ---------------------------------------------------------------------------
-   Georgian (Mkhedruli) line metrics.
-
-   The display face (bpg_mrgvlovani_caps) needs a 1.38 line-height, measured and
-   consistent from 24px to 60px. Tailwind's leading-none/tight/snug are all
-   below that, so the glyph ink overflows its line box and any ancestor with
-   `overflow: hidden` slices the descenders off.
-
-   It shows up intermittently in Safari because `font-display: swap` means the
-   line box is first computed against the fallback sans-serif, which does fit
-   1.25 -- the clipping only appears once the Georgian face swaps in, so whether
-   you see it depends on the font cache.
-
-   Scoped to lang="ka", and only to the leadings that are actually too tight,
-   so Latin locales and looser leadings are untouched. Specificity beats the
-   bare utility class, so no !important is needed.
-   --------------------------------------------------------------------------- */
-html[lang='ka'] .leading-none,
-html[lang='ka'] .leading-tight,
-html[lang='ka'] .leading-snug {
-  line-height: 1.45;
-}
-
-/* Tailwind's font-size utilities carry their own line-height (`text-2xl` is
-   1.2), so headings need covering by element too -- not just the leading-*
-   classes. The element selector outranks the utility class, and 1.45 leaves
-   headroom over the 1.38-1.40 the face actually needs at every size. */
-html[lang='ka'] :is(h1, h2, h3, h4) {
-  line-height: 1.45;
-}
-
-/* Negative tracking crowds Mkhedruli, which has no capital/lowercase contrast
-   to absorb it. */
-html[lang='ka'] .tracking-tight,
-html[lang='ka'] .tracking-tighter {
-  letter-spacing: normal;
-}
-
-/* Georgian words run long and have no hyphenation rules here, so an
-   unbreakable word spills out of its column instead of wrapping. */
-html[lang='ka'] :is(h1, h2, h3, h4) {
-  overflow-wrap: break-word;
-}
-
-/* ---------------------------------------------------------------------------
-   Design tokens: colour, radius and easing, and the bridge that turns them
-   into utility classes, are in tokens.css. That file is shared with suliko.ge
-   (suliko-front) and the two copies must stay the same. Only layout geometry
-   is set here.
-   --------------------------------------------------------------------------- */
-
 :root {
-  /* Sidebar geometry (consumed by .sidebar-content below) */
-  --sidebar-width: 4rem;
-  --sidebar-width-md: 14rem;
-  --sidebar-width-lg: 16rem;
-
-  /* How much of the bottom of the screen the phone's bottom bar takes
-     (shared/components/shell/OfficeBottomBar.tsx): nothing here, its 64px plus the home-indicator
-     inset below md (set further down). Main's bottom padding, the scroll
-     padding and whatever sticks to the bottom of the screen (the order
-     form's total bar) all read it, so none of them ends up under the bar. */
+  /* How much of the bottom of the screen the phone's bottom bar takes: nothing
+     here, its 64px plus the home-indicator inset below md (set further down).
+     Whatever sticks to the bottom of the screen (the order form's total bar)
+     reads it, so none of it ends up under the bar. */
   --bottom-bar: 0px;
 }
 
+/* Codes and account numbers keep Office's text face, not the site's monospace. */
+:root:has([data-office-page]) .font-mono {
+  font-family: var(--font-body), sans-serif;
+}
+
+/* Room for the scrollbar whether or not the page needs one, on every screen of
+   the workspace: without it a short page is 15px wider than a long one, and the
+   top bar and every card edge jump on the way between them. */
+:root:has(.sidebar-content) {
+  scrollbar-gutter: stable;
+}
+
+/* While a menu or a dialog is open, Radix locks the page's scroll and pads the
+   body by the scrollbar's width. With the gutter above the room is still there,
+   and that padding would squeeze the page. One element more specific than the
+   rule Radix injects, to win over its own !important. */
+html:has(.sidebar-content) body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+/* On paper there is no top bar or sidebar to leave room for. */
+@media print {
+  .sidebar-content {
+    margin-left: 0;
+    padding: 0;
+  }
+}
 
 /* The dashboard's two short order lists on phones: two lines per order.
      client                                       when
@@ -145,55 +85,6 @@ html[lang='ka'] :is(h1, h2, h3, h4) {
   }
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    /* The top bar is fixed and 56px tall. Without this, a field focused or
-       scrolled to (a failed submit, a #comments link) landed underneath it
-       (audit F12). */
-    scroll-padding-top: 72px;
-    /* The same at the other end on a phone, for the bottom bar. */
-    scroll-padding-bottom: var(--bottom-bar);
-    /* Room for the scrollbar whether or not the page needs one. Without it
-       a short page (Clients) was 15px wider than a long one (Orders), and
-       the top bar and every card edge jumped on the way between them. */
-    scrollbar-gutter: stable;
-  }
-}
-
-/* While a menu or a dialog is open, Radix locks the page's scroll and pads the
-   body by the scrollbar's width, so that nothing moves when the scrollbar
-   goes. With the gutter above the room is still there, and that padding
-   would squeeze the page by 15px every time a menu opened. Unlayered and
-   one element more specific than the rule Radix injects, to win over its
-   own !important. */
-html body[data-scroll-locked] {
-  margin-right: 0 !important;
-}
-
-/* ---------------------------------------------------------------------------
-   Focus indicator -- one solid 2px ring in the brand blue on everything a
-   keyboard can reach: 5.37:1 on white, 7.47:1 in dark (WCAG 2.4.7, 1.4.11).
-   Unlayered on purpose: it has to win over the components' faint
-   `focus-visible:ring-ring/50` and `outline-none` utilities, which live in
-   Tailwind's layers. Elements focused only by script (tabindex="-1", such as
-   menu items, which show their own highlight) are left alone.
-   --------------------------------------------------------------------------- */
-
-:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
 /* ---------------------------------------------------------------------------
    Native <select>: one arrow of our own, with room to breathe.
 
@@ -206,7 +97,7 @@ html body[data-scroll-locked] {
    arrow. The chevron is muted-foreground in light and dark.
    --------------------------------------------------------------------------- */
 
-select:not([multiple]):not([size]) {
+:root:has([data-office-page]) select:not([multiple]):not([size]) {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636363' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -215,7 +106,7 @@ select:not([multiple]):not([size]) {
   padding-right: 2.25rem;
 }
 
-.dark select:not([multiple]):not([size]) {
+:root.dark:has([data-office-page]) select:not([multiple]):not([size]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -250,168 +141,12 @@ select:not([multiple]):not([size]) {
    --------------------------------------------------------------------------- */
 
 @layer base {
-  td a {
+  :where(:root:has([data-office-page])) td a {
     display: inline-flex;
     align-items: center;
     min-height: 1.5rem;
   }
 }
-
-/* ---------------------------------------------------------------------------
-   Brand surfaces
-   --------------------------------------------------------------------------- */
-
-@layer utilities {
-  /* Flat brand blue: the top bar, the active sidebar item, the auth card heads.
-     (It was a radial gradient before the restyle.) */
-  .suliko-default-bg {
-    background-color: #3b59f3;
-    background-image: none;
-  }
-
-  .suliko-default-bg-dark {
-    background-image: radial-gradient(circle, #181c2a, #232a45, #1a2337, #232a45, #2d355a);
-  }
-
-  /* Sidebar layout */
-  .sidebar-content {
-    margin-left: var(--sidebar-width, 4rem);
-    transition: margin-left 300ms ease;
-  }
-
-  @media (min-width: 768px) {
-    .sidebar-content {
-      margin-left: var(--sidebar-width-md, var(--sidebar-width, 14rem));
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .sidebar-content {
-      margin-left: var(--sidebar-width-lg, var(--sidebar-width, 16rem));
-    }
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Sidebar -- the !important + transition:none is a deliberate anti-flash fix.
-   Without it the sidebar repaints on hydration when next-themes resolves.
-   --------------------------------------------------------------------------- */
-
-.sidebar-main {
-  background-color: var(--sidebar) !important;
-  border-color: var(--sidebar-border) !important;
-  color: var(--sidebar-foreground) !important;
-  transition: none !important;
-}
-
-html:not(.dark) .sidebar-main {
-  background-color: var(--sidebar-bg-light) !important;
-}
-
-html.dark .sidebar-main {
-  background-color: var(--sidebar-bg-dark) !important;
-}
-
-.sidebar-button,
-.sidebar-item:not(.suliko-default-bg) {
-  background-color: transparent !important;
-  color: var(--sidebar-foreground) !important;
-}
-
-.sidebar-button:hover,
-.sidebar-item:not(.suliko-default-bg):hover {
-  background-color: var(--sidebar-accent) !important;
-  color: var(--sidebar-accent-foreground) !important;
-}
-
-/* Current page: the same soft tint and accent edge as on Translate's screens
-   (src/app/globals.css). The solid gradient is for New translation alone. */
-.sidebar-item.sidebar-item-active:not(.suliko-default-bg) {
-  background-color: color-mix(in oklab, var(--suliko-default-color) 18%, transparent) !important;
-  color: var(--sidebar-foreground) !important;
-  box-shadow: inset 3px 0 0 var(--suliko-default-color);
-}
-
-/* Scrolls, but shows no scrollbar (sidebar) */
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
-/* ---------------------------------------------------------------------------
-   Motion
-   --------------------------------------------------------------------------- */
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fadeUp { animation: fadeUp 0.35s var(--ease-out-strong) both; }
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fadeInUp { animation: fadeInUp 0.4s var(--ease-out-strong) forwards; }
-
-@keyframes slideInFromTop {
-  0%   { transform: translate(-50%, -100%); opacity: 0; }
-  100% { transform: translate(-50%, 0);     opacity: 1; }
-}
-.animate-slideInFromTop { animation: slideInFromTop 0.2s var(--ease-out-strong) forwards; }
-
-@keyframes slideUpScale {
-  0%   { opacity: 0; transform: translateY(12px) scale(0.98); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-.animate-slideUpScale { animation: slideUpScale 0.24s ease-out forwards; }
-
-/* Navigation progress bar: quick to start, then creeps, never reaching the
-   end on its own. Arrival snaps it to 100% and fades it out. */
-@keyframes navProgress {
-  0%   { transform: scaleX(0); }
-  20%  { transform: scaleX(0.4); }
-  100% { transform: scaleX(0.9); }
-}
-.animate-navProgress { animation: navProgress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards; }
-
-@keyframes accordion-down {
-  from { height: 0; }
-  to   { height: var(--radix-accordion-content-height); }
-}
-@keyframes accordion-up {
-  from { height: var(--radix-accordion-content-height); }
-  to   { height: 0; }
-}
-.animate-accordion-down { animation: accordion-down 0.2s ease-out; }
-.animate-accordion-up   { animation: accordion-up   0.2s ease-out; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  /* Keep loading spinners visible */
-  .animate-spin { animation: spin 1s linear infinite !important; }
-}
-
-/* ---------------------------------------------------------------------------
-   Data-table scrollbar (tables scroll horizontally on narrow screens)
-   --------------------------------------------------------------------------- */
-
-.custom_scroll {
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #6b7280 transparent;
-}
-.custom_scroll::-webkit-scrollbar { height: 6px; }
-.custom_scroll::-webkit-scrollbar-track { background-color: transparent; border-radius: 10px; }
-.custom_scroll::-webkit-scrollbar-thumb { background-color: #6b7280; border-radius: 10px; }
-.custom_scroll::-webkit-scrollbar-thumb:hover { background-color: #4b5563; }
 
 /* ---------------------------------------------------------------------------
    Tables as cards on phones
@@ -540,8 +275,11 @@ html.dark .sidebar-main {
 
 /* Invoices: a zero page margin makes browsers drop their own header and footer
    (page title, address, date); the document supplies its own padding. */
-@page {
+@page office {
   margin: 0;
+}
+[data-office-page] {
+  page: office;
 }
 
 /* First-run tips (features/onboarding-tips): an element with an unseen tip gets
@@ -644,7 +382,7 @@ html.dark .sidebar-main {
    set per call site (`text-xs`, `text-sm`), so this one rule covers all 50 of
    them. Unlayered, so it wins over the utilities. */
 @media (max-width: 767px) {
-  select {
+  :root:has([data-office-page]) select {
     font-size: 16px;
   }
 }
