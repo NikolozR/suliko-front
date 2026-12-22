@@ -200,7 +200,7 @@ export default function MobileBottomNav({ office = null, modules = null, current
   if (isAdminPath(pathname)) return null;
 
   // Signed in to Office: the one phone bar, the same as on Office's screens.
-  if (office && token) return <OfficeBottomBar office={office} />;
+  if (office) return <OfficeBottomBar office={office} />;
 
   return (
     <>

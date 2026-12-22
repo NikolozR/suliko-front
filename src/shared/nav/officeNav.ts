@@ -2,12 +2,22 @@ import "server-only";
 
 import type { AbstractIntlMessages } from "next-intl";
 
+import { getBillingUsage } from "@office/features/billing/api";
 import { getUnreadCount } from "@office/features/notifications/api";
 import type { OrgChoice } from "@office/shared/auth/actions";
 import type { Permission } from "@office/shared/auth/permissions";
 import { planAllows, type Plan } from "@office/shared/auth/plans";
-import { can, isGatedFeature, minTierFor, tierFromOfficePlan, type Tier } from "@/shared/entitlements";
+import {
+  accountTier,
+  isGatedFeature,
+  minTierFor,
+  tierModuleAccess,
+  workspaceModuleAccess,
+  type ModuleAccess,
+  type Tier,
+} from "@/shared/entitlements";
 import { getSession } from "@office/shared/auth/session";
+import type { ShellUsage } from "@office/shared/components/shell/usage-banner";
 import { NAVIGATION } from "@office/shared/config/navigation";
 
 import { translateSearchTexts } from "@/features/search/texts";
@@ -16,13 +26,13 @@ import { translateMessages } from "@/shared/i18n/translateMessages";
 
 import { officeLocaleOf } from "./workspace";
 
-/** One Office item for Translate's sidebar: module and its label. Serialisable. */
+/** One Office item of the sidebar: module and its label. Serialisable. */
 export interface OfficeNavEntry {
   href: string;
   label: string;
   /**
    * The person's tier does not include this module. The sidebar still shows
-   * it, with a lock, and a click goes to the upgrade page.
+   * it, with a lock, and a click explains the upgrade in place.
    */
   locked?: boolean;
   /** For a locked entry: the lowest tier that includes it. */
@@ -30,7 +40,7 @@ export interface OfficeNavEntry {
 }
 
 /**
- * What Translate's screens need to draw Office's half of the one shell: the
+ * What the one shell needs to draw Office's half, on every screen: the
  * sidebar's Office section, and the top bar's organisation switcher, search
  * and notifications. All serialisable, handed from the server layout to the
  * client shell.
@@ -47,13 +57,25 @@ export interface OfficeContext {
   personal: OrgChoice | null;
   tenantSlug: string;
   tenantName: string;
+  /** Who is signed in, for the user menu when Translate's own profile is not at hand. */
+  userName: string;
+  userLogin: string;
   unread: number;
+  /** This month's orders against the package, for those who can open Billing. */
+  usage: ShellUsage | null;
   /** Translate's "Notifications" texts, for the one bell (a Translate component on this bar). */
   notificationsMessages: AbstractIntlMessages;
   /** The language of those texts: Translate's own, which may be one Office has none of. */
   notificationsLocale: string;
   /** Translate's half of the search box, as words. */
   searchTexts: TranslateSearchTexts;
+}
+
+/** A module's sidebar entry, or none when it is hidden. */
+function navEntry(href: string, label: string, access: ModuleAccess): OfficeNavEntry[] {
+  if (access === "hidden") return [];
+  if (access === "open") return [{ href, label }];
+  return [{ href, label, locked: true, requires: isGatedFeature(href) ? minTierFor(href) : undefined }];
 }
 
 /** The namespaces Office ships to every page (its i18n/client-messages.tsx). */
@@ -67,8 +89,10 @@ const SHARED = [
  * since Office is served under /app). Null when there is no Office session or
  * the Office API cannot be reached: the shell then shows only Translate's
  * pieces and a single "Suliko Office" link, which signs in.
+ *
+ * `sulikoTier` is the tier on the person's suliko.ge account, as the API spells it.
  */
-export async function officeContext(locale: string): Promise<OfficeContext | null> {
+export async function officeContext(locale: string, sulikoTier?: string | null): Promise<OfficeContext | null> {
   if (!process.env.OFFICE_API_BASE_URL) return null;
   try {
     const session = await getSession();
@@ -78,29 +102,26 @@ export async function officeContext(locale: string): Promise<OfficeContext | nul
     const messages = Object.fromEntries(SHARED.filter((k) => k in all).map((k) => [k, all[k]])) as AbstractIntlMessages;
     const nav = (all.nav ?? {}) as Record<string, string>;
 
-    const [main] = NAVIGATION;
-    const tier = tierFromOfficePlan(session.plan);
-    const items: OfficeNavEntry[] = [];
-    for (const item of main.items) {
+    const tier = accountTier({ sulikoTier, officePlan: session.plan });
+    // Billing is the sidebar's own Plans entry, below the modules, for everyone.
+    const modules = NAVIGATION.flatMap((section) => section.items).filter((item) => item.href !== "billing");
+    const items = modules.flatMap((item) => {
       const permitted = !item.permission || session.permissions.includes(item.permission);
       const planOk = !item.feature || planAllows(session.plan, item.feature);
-      const label = nav[item.labelKey] ?? item.href;
-      if (permitted && planOk) {
-        items.push({ href: item.href, label });
-        continue;
-      }
-      // Withheld by the plan, not by the person's role: show it locked, so
-      // the person sees what a higher tier would add. A role that simply
-      // lacks the permission still gets nothing.
-      if (isGatedFeature(item.href) && !can(tier, item.href)) {
-        items.push({ href: item.href, label, locked: true, requires: minTierFor(item.href) });
-      }
-    }
+      const access = workspaceModuleAccess(item.href, { granted: permitted && planOk, officePlan: session.plan, tier });
+      return navEntry(item.href, nav[item.labelKey] ?? item.href, access);
+    });
 
-    let unread = 0;
-    if (planAllows(session.plan, "notifications")) {
-      unread = await getUnreadCount().catch(() => 0);
-    }
+    // Neither figure may be the reason a page fails, so each falls back to none.
+    const [unread, usage] = await Promise.all([
+      planAllows(session.plan, "notifications") ? getUnreadCount().catch(() => 0) : 0,
+      session.permissions.includes("tenant.billing")
+        ? getBillingUsage().then(
+            ({ orders, included, level, blocked }): ShellUsage => ({ orders, included, level, blocked }),
+            () => null,
+          )
+        : null,
+    ]);
 
     return {
       nav: items,
@@ -113,7 +134,10 @@ export async function officeContext(locale: string): Promise<OfficeContext | nul
       personal: session.personal,
       tenantSlug: session.tenantSlug ?? "",
       tenantName: session.tenantName ?? session.tenantSlug ?? "",
+      userName: session.fullName,
+      userLogin: session.login,
       unread,
+      usage,
       notificationsMessages: await translateMessages(locale, ["Notifications"]),
       notificationsLocale: locale,
       searchTexts: await translateSearchTexts(locale),
@@ -124,27 +148,20 @@ export async function officeContext(locale: string): Promise<OfficeContext | nul
   }
 }
 
-/** The modules a free account is shown locked: a taste of each step up, not the whole list. */
-const TEASERS = ["translations", "clients", "finances", "translators", "reports"] as const;
-
 /**
- * For a signed-in person with no Office session (a Free account): the
- * modules above their tier, all locked, so the one sidebar still shows what
- * the Freelancer and Bureau plans add. Clicking one opens Billing.
+ * For a signed-in person with no Office session (none started yet, or Office
+ * cannot be reached): the modules by their tier alone. What the tier includes
+ * is a plain link, which signs in to Office when opened; a few of those above
+ * it are locked, so the sidebar still shows what the next plans add.
  */
-export async function lockedNav(locale: string): Promise<OfficeNavEntry[]> {
+export async function tierNav(locale: string, tier: Tier): Promise<OfficeNavEntry[]> {
   try {
     const all = (await import(`../../office/messages/${officeLocaleOf(locale)}.json`)).default as Record<string, unknown>;
     const nav = (all.nav ?? {}) as Record<string, string>;
     const [main] = NAVIGATION;
-    return main.items
-      .filter((item) => (TEASERS as readonly string[]).includes(item.href) && isGatedFeature(item.href))
-      .map((item) => ({
-        href: item.href,
-        label: nav[item.labelKey] ?? item.href,
-        locked: true,
-        requires: isGatedFeature(item.href) ? minTierFor(item.href) : undefined,
-      }));
+    return main.items.flatMap((item) =>
+      navEntry(item.href, nav[item.labelKey] ?? item.href, tierModuleAccess(item.href, tier)),
+    );
   } catch {
     return [];
   }

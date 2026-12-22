@@ -1,6 +1,6 @@
 "use client";
-// Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
-// here: app.suliko.ge's copy is frozen.
+// Moved from Suliko Office (app.suliko.ge), then changed here (one default theme).
+// Owned by suliko-front: scripts/sync-office.mjs leaves it alone.
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ComponentProps } from "react";
@@ -17,7 +17,8 @@ export function ThemeProvider({ children, ...props }: ComponentProps<typeof Next
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="system"
+      // The same default as Translate's (app/[locale]/layout.tsx): one product, one look.
+      defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
       {...props}

@@ -89,6 +89,60 @@ export function tierFromOfficePlan(plan: string | null | undefined): Tier {
 }
 
 /**
+ * Which record decides a person's tier: the tier on their suliko.ge account
+ * (set in the admin console), or the plan of the Office workspace they are
+ * signed in to. The sidebar, its locks and "Your plan" in the upgrade window
+ * all follow this one line. The other record is used only when this one says
+ * nothing.
+ */
+export const TIER_SOURCE: "suliko" | "office" = "suliko";
+
+/** The person's tier, by TIER_SOURCE. Without an Office session there is no `officePlan`. */
+export function accountTier(
+  { sulikoTier, officePlan }: { sulikoTier?: string | null; officePlan?: string | null },
+  source: "suliko" | "office" = TIER_SOURCE,
+): Tier {
+  const suliko = tierFromApi(sulikoTier);
+  const office = officePlan ? tierFromOfficePlan(officePlan) : null;
+  return (source === "suliko" ? (suliko ?? office) : (office ?? suliko)) ?? DEFAULT_TIER;
+}
+
+/** How the sidebar shows a module: a link, a link-less row with a lock, or not at all. */
+export type ModuleAccess = "open" | "locked" | "hidden";
+
+/**
+ * A module for someone signed in to an Office workspace. `granted`: the Office
+ * API lets them use it there.
+ *
+ * What Office grants is never locked, whatever the person's own tier: staff of
+ * a bureau are on the bureau's plan, and a personal workspace has the modules
+ * its Office plan gives it. (Whether a free personal workspace should include
+ * the Freelancer modules is undecided; this only shows what Office allows.)
+ */
+export function workspaceModuleAccess(
+  module: string,
+  { granted, officePlan, tier }: { granted: boolean; officePlan: string; tier: Tier },
+): ModuleAccess {
+  if (granted) return "open";
+  if (!isGatedFeature(module)) return "hidden";
+  // The workspace's plan has it, so it is the person's role that does not.
+  if (can(tierFromOfficePlan(officePlan), module)) return "hidden";
+  // The person's own tier has it, but this workspace's plan does not: no lock
+  // on something they pay for. Office still decides when it is opened.
+  return can(tier, module) ? "open" : "locked";
+}
+
+/** The modules shown with a lock when there is no Office session: a taste of each step up, not the whole list. */
+const TEASERS: readonly string[] = ["translations", "clients", "finances", "translators", "reports"];
+
+/** A module for someone signed in to Suliko with no Office session: by their tier alone. */
+export function tierModuleAccess(module: string, tier: Tier): ModuleAccess {
+  if (!isGatedFeature(module)) return "hidden";
+  if (can(tier, module)) return "open";
+  return TEASERS.includes(module) ? "locked" : "hidden";
+}
+
+/**
  * Display prices in GEL per month. Freelancer is final (199: it includes everything in
  * Professional, which is 80 GEL once, plus the office tools); the others are placeholders
  * until final pricing is set.

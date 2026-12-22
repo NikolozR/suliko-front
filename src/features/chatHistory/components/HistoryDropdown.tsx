@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getChatHistory } from "@/features/chatHistory";
 import type { Chat } from "@/features/chatHistory";
 import { FileIcon } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { WorkspaceLink } from "@/shared/nav/WorkspaceLink";
 import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib/utils";
 import { LoadError } from "@/shared/components/LoadError";
@@ -89,7 +89,8 @@ export function HistoryDropdown({ isCollapsed, isOpen }: HistoryDropdownProps) {
           const done = chat.status === "Completed";
           return (
             <li key={chat.chatId}>
-              <Link
+              <WorkspaceLink
+                half="translate"
                 href={`/translations/${chat.chatId}`}
                 title={chat.originalFileName}
                 className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
@@ -103,17 +104,18 @@ export function HistoryDropdown({ isCollapsed, isOpen }: HistoryDropdownProps) {
                   )}
                 />
                 <span className="truncate">{chat.originalFileName}</span>
-              </Link>
+              </WorkspaceLink>
             </li>
           );
         })}
       </ul>
-      <Link
+      <WorkspaceLink
+        half="translate"
         href="/history"
         className="block rounded-md py-1 pl-8 pr-2 text-[13px] font-medium text-primary hover:underline"
       >
         {t("viewAllHistory")}
-      </Link>
+      </WorkspaceLink>
     </div>
   );
 }
