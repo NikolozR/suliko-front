@@ -14,6 +14,7 @@ import { cookies } from "next/headers";
 
 export { SESSION_COOKIE } from "@office/shared/auth/cookie-name";
 import { SESSION_COOKIE } from "@office/shared/auth/cookie-name";
+import { LOGIN_TICKET_COOKIE, OWNER_COOKIE, SULIKO_TOKEN_COOKIE, sulikoUserId } from "@office/shared/auth/owner";
 
 /**
  * `__Host-` would be stricter, but it forbids a Domain attribute and requires
@@ -23,7 +24,34 @@ import { SESSION_COOKIE } from "@office/shared/auth/cookie-name";
  */
 const isProduction = process.env.NODE_ENV === "production";
 
-export async function setSessionCookie(token: string, maxAgeSeconds: number): Promise<void> {
+/**
+ * Record whose Office sign-in this browser holds (see owner.ts): `userId`, else
+ * the suliko.ge user of this request. With neither, no owner is recorded.
+ */
+async function recordOwner(userId?: string): Promise<void> {
+  const store = await cookies();
+  const owner = userId ?? sulikoUserId(store.get(SULIKO_TOKEN_COOKIE)?.value) ?? "";
+  store.set(OWNER_COOKIE, owner, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/",
+    maxAge: owner ? SESSION_MAX_AGE_SECONDS : 0,
+  });
+}
+
+/**
+ * Whether this browser's Office session was started by this suliko.ge user.
+ * False when there is no session, or none whose owner is known.
+ */
+export async function officeSessionBelongsTo(userId: string): Promise<boolean> {
+  const store = await cookies();
+  return Boolean(store.get(SESSION_COOKIE)?.value) && store.get(OWNER_COOKIE)?.value === userId;
+}
+
+/** `ownerId`: the suliko.ge user id, when the caller knows it better than the `token` cookie. */
+export async function setSessionCookie(token: string, maxAgeSeconds: number, ownerId?: string): Promise<void> {
+  await recordOwner(ownerId);
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, // never readable from JavaScript
     secure: isProduction, // https only in production
@@ -45,6 +73,13 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
+/** Forget the Office sign-in altogether: the session, a sign-in half done, and whose it was. */
+export async function clearOfficeSignIn(): Promise<void> {
+  await clearSessionCookie();
+  await clearLoginTicket();
+  (await cookies()).set(OWNER_COOKIE, "", { httpOnly: true, secure: isProduction, sameSite: "lax", path: "/", maxAge: 0 });
+}
+
 export async function getSessionToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }
@@ -63,9 +98,11 @@ export const SESSION_MAX_AGE_SECONDS = 12 * 60 * 60;
  * accepted, while the person picks an organisation. HttpOnly like the session,
  * and as short-lived as the ticket itself (ten minutes, enforced by the API).
  */
-const LOGIN_TICKET_COOKIE = "suliko_login_ticket";
-
-export async function setLoginTicket(ticket: string): Promise<void> {
+export async function setLoginTicket(ticket: string, ownerId?: string): Promise<void> {
+  // A new sign-in has begun: a session still open here may be someone else's,
+  // and must not pass for this person's while they choose where to go.
+  await clearSessionCookie();
+  await recordOwner(ownerId);
   (await cookies()).set(LOGIN_TICKET_COOKIE, ticket, {
     httpOnly: true,
     secure: isProduction,

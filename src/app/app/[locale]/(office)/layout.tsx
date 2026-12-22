@@ -86,7 +86,7 @@ export default async function AppLayout({
   // sidebar and the warning from 80 percent. Only for those who can open
   // Billing; like the badge above, it must never be the reason the page fails.
   let usage: ShellUsage | null = null;
-  if (session.permissions.includes("tenant.billing")) {
+  if (session.permissions.includes("tenant.billing") && !session.modulesLocked) {
     try {
       const month = await getBillingUsage();
       usage = {
