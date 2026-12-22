@@ -2,7 +2,7 @@
 // here: app.suliko.ge's copy is frozen.
 import { NextResponse } from "next/server";
 
-import { clearLoginTicket, clearSessionCookie, getSessionToken } from "@office/shared/auth/cookies";
+import { clearOfficeSignIn, getSessionToken } from "@office/shared/auth/cookies";
 import { localeOrDefault, sulikoAddress, sulikoSiteOrigins, sulikoSiteUrl } from "@office/shared/auth/sso";
 import { api } from "@office/shared/lib/api";
 
@@ -27,8 +27,7 @@ export async function GET(request: Request): Promise<Response> {
     } catch {
       // Best effort, as on Office's own sign-out: the cookie goes regardless.
     }
-    await clearSessionCookie();
-    await clearLoginTicket();
+    await clearOfficeSignIn();
   }
 
   const response = NextResponse.redirect(

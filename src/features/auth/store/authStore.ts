@@ -1,6 +1,8 @@
 import {create} from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useUserStore } from './userStore';
+import { endOfficeSession } from '@/features/auth/lib/endOfficeSession';
+import { sulikoUserId } from '@/office/shared/auth/owner';
 
 // Helper function to set cookies (client-side)
 const setCookie = (name: string, value: string | null) => {
@@ -29,13 +31,17 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       token: null,
       refreshToken: null,
       showWelcomeModal: false,
       setToken: (token) => {
+        const before = sulikoUserId(get().token);
+        const after = sulikoUserId(token);
         set({ token });
         setCookie('token', token);
+        // Another person signed in over the last one: their Office session goes.
+        if (before && after && before !== after) endOfficeSession();
       },
       setRefreshToken: (refreshToken) => {
         set({ refreshToken });
@@ -48,10 +54,13 @@ export const useAuthStore = create<AuthState>()(
         set({ showWelcomeModal: true });
       },
       reset: () => {
+        const signedIn = Boolean(get().token);
         set({ token: null, refreshToken: null, showWelcomeModal: false });
         setCookie('token', null);
         setCookie('refreshToken', null);
         useUserStore.getState().clearUserData();
+        // Signed out, or the sign-in is over: Office shares it, so it ends too.
+        if (signedIn) endOfficeSession();
       },
     }),
     {
