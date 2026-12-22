@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { WorkspaceLink } from "@/shared/nav/WorkspaceLink";
 import { Plus, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { UserProfile } from "@/features/auth/types/types.User";
@@ -41,22 +41,23 @@ export function SidebarBalanceCard({ profile, collapsed }: { profile: UserProfil
 
   if (collapsed) {
     return (
-      <Link
+      <WorkspaceLink
+        half="translate"
         href="/price"
         title={`${headline} - ${t("topUp")}`}
         aria-label={tA("balanceAndPlans")}
-        className="relative flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40"
+        className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40"
       >
         <Wallet className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         {needsAttention && <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-[var(--sidebar)]" />}
-      </Link>
+      </WorkspaceLink>
     );
   }
 
   return (
     <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 px-3 py-2">
       <div className="flex items-center gap-2">
-        <Link href="/price" aria-label={tA("balanceAndPlans")} className="flex min-w-0 flex-1 items-center gap-2 hover:opacity-80 transition-opacity">
+        <WorkspaceLink half="translate" href="/price" aria-label={tA("balanceAndPlans")} className="flex min-w-0 flex-1 items-center gap-2 hover:opacity-80 transition-opacity">
           <Wallet className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-sm font-semibold text-emerald-700 dark:text-emerald-300">{headline}</span>
@@ -66,15 +67,16 @@ export function SidebarBalanceCard({ profile, collapsed }: { profile: UserProfil
               </span>
             )}
           </span>
-        </Link>
-        <Link
+        </WorkspaceLink>
+        <WorkspaceLink
+          half="translate"
           href="/price"
           title={t("topUp")}
           aria-label={t("topUp")}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-600 text-white transition-colors hover:bg-emerald-700"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        </WorkspaceLink>
       </div>
       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-emerald-200/60 dark:bg-emerald-900/40">
         <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: `${pct}%` }} />

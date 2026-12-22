@@ -104,10 +104,21 @@ function destFor(rel) {
 // Files changed here after the move (they say so at the top). The sync never
 // overwrites them; bring Office's later changes over by hand if any.
 const OWNED = new Set([
-  // The one sidebar: Translate's section above Office's (shared/nav/workspace.ts).
+  // Deleted here: one sidebar, top bar, phone bar and user menu for both halves
+  // (src/shared/components: Sidebar, shell/, MobileBottomNav). Listed so the
+  // sync never brings Office's copies back.
   "src/office/shared/components/shell/sidebar.tsx",
-  // The one phone bar: Translate's slot (Dashboard, Translate | + | Orders, Clients).
   "src/office/shared/components/shell/bottom-bar.tsx",
+  "src/office/shared/components/shell/topbar.tsx",
+  "src/office/shared/components/shell/user-menu.tsx",
+  "src/office/shared/components/shell/use-locale-switch.ts",
+  // Draws those shared pieces around Office's screens.
+  "src/office/shared/components/shell/app-shell.tsx",
+  // The tips' context is apart from their provider (tips-context.ts).
+  "src/office/features/onboarding-tips/tips-provider.tsx",
+  "src/office/features/onboarding-tips/tips-ui.tsx",
+  // The same default theme as Translate's.
+  "src/office/shared/components/theme-provider.tsx",
   // Clean addresses: /ka/clients for a moved module, /app/ka/... for the rest.
   "src/office/i18n/navigation.ts",
   // Deleted here: Office uses Translate's editor (src/features/editor/WordEditor.tsx).
@@ -129,13 +140,10 @@ const OWNED = new Set([
   "src/app/app/[locale]/(office)/admin/layout.tsx",
   // One search: Translate's pages and translations in Office's box.
   "src/office/shared/components/shell/quick-search.tsx",
-  "src/office/shared/components/shell/app-shell.tsx",
   // One bell: Translate's feed and Office's in one (features/notifications).
-  "src/office/shared/components/shell/topbar.tsx",
   "src/app/app/[locale]/(office)/notifications/page.tsx",
-  // One Account: /account goes to Profile; the menu's Account too.
+  // One Account: /account goes to Profile.
   "src/app/app/[locale]/(office)/account/page.tsx",
-  "src/office/shared/components/shell/user-menu.tsx",
   // One Billing: the person's translation pages beside the Office package.
   "src/app/app/[locale]/(office)/billing/page.tsx",
   // A thin wrapper now: the renderer is src/shared/components/pdf/PdfPages.tsx.

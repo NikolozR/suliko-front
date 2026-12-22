@@ -96,7 +96,7 @@ html[lang='ka'] :is(h1, h2, h3, h4) {
   --sidebar-width-lg: 16rem;
 
   /* How much of the bottom of the screen the phone's bottom bar takes
-     (shell/bottom-bar.tsx): nothing here, its 56px plus the home-indicator
+     (shared/components/shell/OfficeBottomBar.tsx): nothing here, its 64px plus the home-indicator
      inset below md (set further down). Main's bottom padding, the scroll
      padding and whatever sticks to the bottom of the screen (the order
      form's total bar) all read it, so none of them ends up under the bar. */
@@ -131,7 +131,7 @@ html[lang='ka'] :is(h1, h2, h3, h4) {
    breakpoint the bar's own `md:hidden` uses. */
 @media (max-width: 767px) {
   :root {
-    --bottom-bar: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --bottom-bar: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* A screen that brings a bar of its own for the same strip (the order
@@ -323,6 +323,18 @@ html.dark .sidebar-main {
   background-color: var(--sidebar-accent) !important;
   color: var(--sidebar-accent-foreground) !important;
 }
+
+/* Current page: the same soft tint and accent edge as on Translate's screens
+   (src/app/globals.css). The solid gradient is for New translation alone. */
+.sidebar-item.sidebar-item-active:not(.suliko-default-bg) {
+  background-color: color-mix(in oklab, var(--suliko-default-color) 18%, transparent) !important;
+  color: var(--sidebar-foreground) !important;
+  box-shadow: inset 3px 0 0 var(--suliko-default-color);
+}
+
+/* Scrolls, but shows no scrollbar (sidebar) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ---------------------------------------------------------------------------
    Motion

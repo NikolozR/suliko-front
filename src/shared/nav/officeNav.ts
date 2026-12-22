@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AbstractIntlMessages } from "next-intl";
 
+import { getBillingUsage } from "@office/features/billing/api";
 import { getUnreadCount } from "@office/features/notifications/api";
 import type { OrgChoice } from "@office/shared/auth/actions";
 import type { Permission } from "@office/shared/auth/permissions";
@@ -16,6 +17,7 @@ import {
   type Tier,
 } from "@/shared/entitlements";
 import { getSession } from "@office/shared/auth/session";
+import type { ShellUsage } from "@office/shared/components/shell/usage-banner";
 import { NAVIGATION } from "@office/shared/config/navigation";
 
 import { translateSearchTexts } from "@/features/search/texts";
@@ -24,7 +26,7 @@ import { translateMessages } from "@/shared/i18n/translateMessages";
 
 import { officeLocaleOf } from "./workspace";
 
-/** One Office item for Translate's sidebar: module and its label. Serialisable. */
+/** One Office item of the sidebar: module and its label. Serialisable. */
 export interface OfficeNavEntry {
   href: string;
   label: string;
@@ -38,7 +40,7 @@ export interface OfficeNavEntry {
 }
 
 /**
- * What Translate's screens need to draw Office's half of the one shell: the
+ * What the one shell needs to draw Office's half, on every screen: the
  * sidebar's Office section, and the top bar's organisation switcher, search
  * and notifications. All serialisable, handed from the server layout to the
  * client shell.
@@ -55,7 +57,12 @@ export interface OfficeContext {
   personal: OrgChoice | null;
   tenantSlug: string;
   tenantName: string;
+  /** Who is signed in, for the user menu when Translate's own profile is not at hand. */
+  userName: string;
+  userLogin: string;
   unread: number;
+  /** This month's orders against the package, for those who can open Billing. */
+  usage: ShellUsage | null;
   /** Translate's "Notifications" texts, for the one bell (a Translate component on this bar). */
   notificationsMessages: AbstractIntlMessages;
   /** The language of those texts: Translate's own, which may be one Office has none of. */
@@ -95,19 +102,26 @@ export async function officeContext(locale: string, sulikoTier?: string | null):
     const messages = Object.fromEntries(SHARED.filter((k) => k in all).map((k) => [k, all[k]])) as AbstractIntlMessages;
     const nav = (all.nav ?? {}) as Record<string, string>;
 
-    const [main] = NAVIGATION;
     const tier = accountTier({ sulikoTier, officePlan: session.plan });
-    const items = main.items.flatMap((item) => {
+    // Billing is the sidebar's own Plans entry, below the modules, for everyone.
+    const modules = NAVIGATION.flatMap((section) => section.items).filter((item) => item.href !== "billing");
+    const items = modules.flatMap((item) => {
       const permitted = !item.permission || session.permissions.includes(item.permission);
       const planOk = !item.feature || planAllows(session.plan, item.feature);
       const access = workspaceModuleAccess(item.href, { granted: permitted && planOk, officePlan: session.plan, tier });
       return navEntry(item.href, nav[item.labelKey] ?? item.href, access);
     });
 
-    let unread = 0;
-    if (planAllows(session.plan, "notifications")) {
-      unread = await getUnreadCount().catch(() => 0);
-    }
+    // Neither figure may be the reason a page fails, so each falls back to none.
+    const [unread, usage] = await Promise.all([
+      planAllows(session.plan, "notifications") ? getUnreadCount().catch(() => 0) : 0,
+      session.permissions.includes("tenant.billing")
+        ? getBillingUsage().then(
+            ({ orders, included, level, blocked }): ShellUsage => ({ orders, included, level, blocked }),
+            () => null,
+          )
+        : null,
+    ]);
 
     return {
       nav: items,
@@ -120,7 +134,10 @@ export async function officeContext(locale: string, sulikoTier?: string | null):
       personal: session.personal,
       tenantSlug: session.tenantSlug ?? "",
       tenantName: session.tenantName ?? session.tenantSlug ?? "",
+      userName: session.fullName,
+      userLogin: session.login,
       unread,
+      usage,
       notificationsMessages: await translateMessages(locale, ["Notifications"]),
       notificationsLocale: locale,
       searchTexts: await translateSearchTexts(locale),

@@ -1,13 +1,11 @@
 "use client";
-// Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
-// here: app.suliko.ge's copy is frozen.
+// Moved from Suliko Office (app.suliko.ge), then changed here (tips-context.ts).
+// Owned by suliko-front: scripts/sync-office.mjs leaves it alone.
 
 import { Joyride, EVENTS, type EventData, type Step } from "react-joyride";
 import { useTranslations } from "next-intl";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -15,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { TipsContext, type TipsContextValue } from "@office/features/onboarding-tips/tips-context";
 import { saveTipsAction } from "@office/features/onboarding-tips/actions";
 import { TIPS, tipSelector, type TipId } from "@office/features/onboarding-tips/tips";
 import { HotspotCard, TourCard } from "@office/features/onboarding-tips/tips-ui";
@@ -25,34 +24,6 @@ export interface TipsInitial {
   enabled: boolean;
   seen: string[];
 }
-
-interface TipsContextValue {
-  enabled: boolean;
-  /** Tips still to see (on any page). */
-  unseen: number;
-  /** At least one tip was dismissed, so "replay tips" has something to do. */
-  anySeen: boolean;
-  /** How many tips are dismissed, for the "2 of 8" counter. */
-  seenCount: number;
-  /** How many tips this account can ever see (its plan and permissions decide). */
-  total: number;
-  tourRunning: boolean;
-  startTour: () => void;
-  replay: () => void;
-}
-
-const TipsContext = createContext<TipsContextValue>({
-  enabled: false,
-  unseen: 0,
-  anySeen: false,
-  seenCount: 0,
-  total: 0,
-  tourRunning: false,
-  startTour: () => {},
-  replay: () => {},
-});
-
-export const useTips = () => useContext(TipsContext);
 
 /**
  * The colours Joyride draws with. CSS variables, so the dark theme follows

@@ -1,75 +1,56 @@
 "use client";
-import { Link, usePathname } from "@/i18n/navigation";
-import LockedFeatureDialog from "./LockedFeatureDialog";
-import { COMPANY_EMAIL } from "@/shared/constants/company";
-import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
-import { useEffect, useState } from "react";
-import { useAuthStore } from "@/features/auth/store/authStore";
-import { useUserStore } from "@/features/auth/store/userStore";
-import { useTextTranslationStore } from "@/features/translation/store/textTranslationStore";
-import { useDocumentTranslationStore } from "@/features/translation/store/documentTranslationStore";
-import { UserProfile } from "@/features/auth/types/types.User";
-import { HistoryDropdown } from "@/features/chatHistory/components/HistoryDropdown";
-import { SidebarLanguageSelector } from "./SidebarLanguageSelector";
+
+import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import {
-  Plus,
   BookMarked,
-  FolderOpen,
-  FileText,
-  HelpCircle,
-  MessageSquare,
+  Briefcase,
   ChevronDown,
   ChevronUp,
-  History,
-  Briefcase,
   ClipboardList,
   CreditCard,
+  FileText,
+  FolderOpen,
+  HelpCircle,
+  History,
   Lock,
+  MessageSquare,
+  Plus,
+  type LucideIcon,
 } from "lucide-react";
-import { useSidebarStore } from "@/shared/store/sidebarStore";
-import { SidebarBalanceCard } from "./SidebarBalanceCard";
+import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useUserStore } from "@/features/auth/store/userStore";
+import type { UserProfile } from "@/features/auth/types/types.User";
+import { HistoryDropdown } from "@/features/chatHistory/components/HistoryDropdown";
+import { useDocumentTranslationStore } from "@/features/translation/store/documentTranslationStore";
+import { useTextTranslationStore } from "@/features/translation/store/textTranslationStore";
 import { KbdCombo } from "@/shared/components/Kbd";
+import { COMPANY_EMAIL } from "@/shared/constants/company";
+import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
+import { cn } from "@/shared/lib/utils";
+import { activeEntry } from "@/shared/nav/active";
+import { isAdminPath } from "@/shared/nav/admin-path";
+import type { OfficeNavEntry } from "@/shared/nav/officeNav";
+import { WorkspaceLink } from "@/shared/nav/WorkspaceLink";
 import { GO_TARGETS } from "@/shared/shortcuts/definitions";
 import { useShortcuts } from "@/shared/shortcuts/ShortcutsProvider";
-import { useLocale, useTranslations } from "next-intl";
-import { OFFICE_URL, officeLocale } from "@/features/sulikoOffice/lib/officeLinks";
+import { useSidebarStore } from "@/shared/store/sidebarStore";
+import type { ShellUsage } from "@office/shared/components/shell/usage-banner";
 import { NAVIGATION } from "@office/shared/config/navigation";
 import { HUE_CLASSES } from "@office/shared/lib/hues";
-import type { OfficeNavEntry } from "@/shared/nav/officeNav";
-import { WORKSPACE_SECTIONS, officeHref as officeModuleHref, workspaceLocale } from "@/shared/nav/workspace";
 
-const NAV_ITEMS = [
-  {
-    label: "newTranslation",
-    href: "/text",
-    icon: Plus,
-  },
-  {
-    // What bureaus have assigned to this person. Always there for someone
-    // signed in: the page itself says so when no bureau has added them yet.
-    label: "orders",
-    href: "/assignments",
-    icon: ClipboardList,
-    requiresAuth: true,
-  },
-  // Help, Feedback and the language are on the Profile page for someone
-  // signed in (`ProfileLanguageAndHelp`). A visitor has no profile, so they
-  // stay here.
-  {
-    label: "help",
-    href: "/help",
-    icon: HelpCircle,
-    disabled: false,
-    signedOutOnly: true,
-  },
-  {
-    label: "feedback",
-    href: "/feedback",
-    icon: MessageSquare,
-    disabled: false,
-    signedOutOnly: true,
-  },
-];
+import LockedFeatureDialog from "./LockedFeatureDialog";
+import { SidebarBalanceCard } from "./SidebarBalanceCard";
+import { SidebarLanguageSelector } from "./SidebarLanguageSelector";
+import { SidebarOrdersMeter } from "./SidebarOrdersMeter";
+
+/** Office's icon and colour for a module, from its own navigation. */
+const OFFICE_ITEMS = new Map(NAVIGATION.flatMap((section) => section.items).map((item) => [item.href, item]));
+
+const ROW =
+  "group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors";
 
 /**
  * The Alt+digit hint of a sidebar link: shown on hover and focus, and on every
@@ -96,346 +77,256 @@ function hintTitle(name: string, href: string): string {
   return target ? `${name} (Alt ${target.digit})` : name;
 }
 
+interface ItemProps extends Omit<ComponentPropsWithoutRef<typeof WorkspaceLink>, "children"> {
+  label: string;
+  icon: LucideIcon;
+  /** Colour of the icon; Translate's entries keep the text colour. */
+  ink?: string;
+  collapsed: boolean;
+  active?: boolean;
+  /** The one solid button, New translation. */
+  primary?: boolean;
+  children?: ReactNode;
+}
+
+function Item({ label, icon: Icon, ink, collapsed, active = false, primary = false, className, children, ...link }: ItemProps) {
+  return (
+    <WorkspaceLink
+      {...link}
+      aria-current={active ? "page" : undefined}
+      title={collapsed ? hintTitle(label, link.href) : undefined}
+      className={cn(
+        ROW,
+        primary
+          ? "bg-suliko-default-color font-semibold text-white shadow-sm hover:opacity-90"
+          : cn("sidebar-item", active && "sidebar-item-active"),
+        collapsed && "justify-center px-0",
+        className,
+      )}
+    >
+      <Icon className={cn("size-4 shrink-0", ink)} aria-hidden />
+      <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
+      {!collapsed && children}
+    </WorkspaceLink>
+  );
+}
+
 interface SidebarProps {
   initialUserProfile?: UserProfile | null;
+  /** Office's modules for this person, locked ones included, or null when there are none to show. */
+  modules?: OfficeNavEntry[] | null;
   /**
-   * The Office half of the one sidebar (shared/nav/workspace.ts): the modules
-   * this person may open, and the locked ones above their plan. Null for a
-   * visitor.
+   * Whether there is an Office session, which open modules alone do not tell
+   * (the person's tier opens them too). They are then signed in, whatever
+   * Translate's token says.
    */
-  office?: OfficeNavEntry[] | null;
-  /** Whether those come from an Office session, not from the person's tier alone. */
-  hasOfficeSession?: boolean;
+  hasOffice?: boolean;
+  /** This month's orders against the Office package, for those who can open Billing. */
+  usage?: ShellUsage | null;
   /** The person's plan, for the "Your plan" line of a locked module's explanation. */
   currentTier?: Tier;
 }
 
-/** Office's icon and colour for a module, from its own navigation. */
-const OFFICE_ITEMS = new Map(NAVIGATION.flatMap((section) => section.items).map((item) => [item.href, item]));
-
-export default function Sidebar({ initialUserProfile, office = null, hasOfficeSession = false, currentTier = DEFAULT_TIER }: SidebarProps) {
+/**
+ * The one sidebar, on Translate's screens and on Office's: New translation,
+ * From bureaus, Projects, Templates, Library, History, Office's modules, Plans
+ * and the page balance. The mark and the switch that folds it are in the top
+ * bar (shell/Topbar).
+ *
+ * It is drawn from the address, the stores and its props only, never from
+ * which half is showing, so it stays the same from one screen to the next.
+ */
+export default function Sidebar({
+  initialUserProfile,
+  modules = null,
+  hasOffice = false,
+  usage = null,
+  currentTier = DEFAULT_TIER,
+}: SidebarProps) {
+  const t = useTranslations("Sidebar");
   const pathname = usePathname();
-  const { token } = useAuthStore();
+  const token = useAuthStore((state) => state.token);
   const { userProfile, setUserProfile } = useUserStore();
-  const { reset: resetTextTranslation } = useTextTranslationStore();
-  const { reset: resetDocumentTranslation } = useDocumentTranslationStore();
-  const [isProjectsOpen, setIsProjectsOpen] = useState(true);
-  // A locked module the person clicked: explained in place, never opened.
-  const [lockedItem, setLockedItem] = useState<OfficeNavEntry | null>(null);
-
-  const storeIsCollapsed = useSidebarStore((state) => state.isCollapsed!);
+  const resetTextTranslation = useTextTranslationStore((state) => state.reset);
+  const resetDocumentTranslation = useDocumentTranslationStore((state) => state.reset);
+  const isCollapsed = useSidebarStore((state) => state.isCollapsed);
   const mobileOpen = useSidebarStore((state) => state.mobileOpen);
   const setMobileOpen = useSidebarStore((state) => state.setMobileOpen);
+  const [historyOpen, setHistoryOpen] = useState(true);
+  // A locked module the person clicked: explained in place, never opened.
+  const [lockedItem, setLockedItem] = useState<OfficeNavEntry | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
-
-  const t = useTranslations('Sidebar');
-  const locale = useLocale();
-
-  // Until the browser has read its own token, go by what the server saw: the
-  // profile it fetched with the token cookie. Otherwise every page load would
-  // paint the visitor's links first and then swap them.
-  const signedIn = Boolean(token) || (!isClient && Boolean(initialUserProfile));
-
-  // Hydrate userStore with server-fetched data
-  useEffect(() => {
-    if (initialUserProfile && !userProfile) {
-      setUserProfile(initialUserProfile);
-    }
-  }, [initialUserProfile, userProfile, setUserProfile]);
-
 
   // The phone drawer closes on every navigation, and when the screen grows.
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname, isMobile, setMobileOpen]);
 
-  const isActive = (href: string) => {
-    if (href === '/text') {
-      return pathname === '/text' || pathname === '/document';
-    }
-    if (href === '/assignments') {
-      return pathname === '/assignments' || pathname.startsWith('/assignments/');
-    }
-    return pathname === href;
-  };
+  // And on Escape, as any overlay does.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen, setMobileOpen]);
 
-  const visibleNavItems = NAV_ITEMS.filter(item => {
-    // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-    if (hasOfficeSession && item.href === '/assignments') {
-      return false;
-    }
-    if (item.signedOutOnly) {
-      return !signedIn;
-    }
-    if (item.requiresAuth) {
-      return signedIn;
-    }
-    return true;
-  });
-
-  // Determine effective collapsed state for rendering to prevent hydration mismatch
-  // On screens < 680px, always treat as collapsed regardless of stored preference
-  // On a phone the drawer is drawn full (never folded) while it is open.
-  const effectiveIsCollapsed = !isClient ? false : isMobile ? !mobileOpen : storeIsCollapsed;
-
-  const officeHref = officeModuleHref(locale, "billing");
-  // Office's Billing is the Plans link at the foot, which is always there.
-  const modules = office?.filter((entry) => entry.href !== "billing") ?? [];
-
-
-  // const renderOverlay = () => {
-  //   if (isMobile) {
-  //     return (
-  //       <div
-  //         className={`fixed inset-0 z-30 md:hidden transition-all duration-300 ${!effectiveIsCollapsed
-  //             ? "bg-black/40 backdrop-blur-[2px] opacity-100 pointer-events-auto"
-  //             : "bg-transparent opacity-0 pointer-events-none"
-  //           }`}
-  //         onClick={() => storeSetIsCollapsed(true)}
-  //         aria-hidden="true"
-  //       />
-  //     );
-  //   }
-  //   return null;
-  // };
+  useEffect(() => {
+    if (initialUserProfile && !userProfile) setUserProfile(initialUserProfile);
+  }, [initialUserProfile, userProfile, setUserProfile]);
 
   // The admin console has its own sections (shared/nav/admin-path.ts).
-  if (/^\/admin(\/|$)/.test(pathname ?? "")) return null;
+  if (isAdminPath(pathname)) return null;
+
+  // Until the browser has read its own token, go by what the server saw.
+  // Otherwise every page load would paint the visitor's links first and then
+  // swap them.
+  const signedIn = hasOffice || Boolean(token) || (!isClient && Boolean(initialUserProfile));
+  // Before the browser takes over, the full panel is drawn, clipped to the
+  // width the inline script has set. On a phone the drawer is never folded.
+  const collapsed = isClient && !isMobile && isCollapsed;
+  const drawerOpen = isMobile && mobileOpen;
+
+  const active = activeEntry(pathname);
+  const isActive = (half: "translate" | "office", href: string) => active?.half === half && active.href === href;
+  // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
+  const showAssignments = signedIn && !hasOffice;
+  const profile = userProfile ?? (isClient ? null : initialUserProfile) ?? null;
+
+  const translateItem = (href: string, label: string, icon: LucideIcon) => (
+    <Item half="translate" href={href} label={label} icon={icon} collapsed={collapsed} active={isActive("translate", href)}>
+      <ShortcutHint href={href} />
+    </Item>
+  );
 
   return (
     <>
-      {/* {renderOverlay()} */}
-      {/* The same frame as Suliko Office's sidebar: under the 56px top bar,
-          4rem collapsed, 14rem at md, 16rem at lg. The mark, the switch that
-          folds it and the product switch are in the top bar (shell/Topbar). */}
-      {/* Scrim behind the phone drawer. */}
-      {isMobile && mobileOpen && (
+      {drawerOpen && (
         <div aria-hidden className="fixed inset-0 top-14 z-30 bg-black/50 md:hidden" onClick={() => setMobileOpen(false)} />
       )}
       <aside
-        className={`sidebar-main ${isMobile && mobileOpen ? "flex pb-16 shadow-float-3" : "hidden"} md:flex md:pb-0 flex-col fixed inset-y-0 left-0 z-40 overflow-hidden border-r pt-14 print:hidden ${effectiveIsCollapsed
-          ? "w-16"
-          : "w-56 lg:w-64"
-          }`}
+        className={cn(
+          "sidebar-main fixed inset-y-0 left-0 z-40 w-56 flex-col overflow-hidden border-r pt-14 print:hidden",
+          "md:flex md:w-[var(--sidebar-width-md)] md:pb-0 lg:w-[var(--sidebar-width-lg)]",
+          drawerOpen ? "flex pb-16 shadow-float-3" : "hidden",
+        )}
       >
-        <nav className="custom_scroll no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4 space-y-0.5">
-          {visibleNavItems.map(({ label, href, icon: Icon, disabled }) => (
-            disabled ? (
-              <span
-                key={href}
-                className={`sidebar-item-disabled group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 opacity-50 cursor-not-allowed select-none ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-                aria-disabled="true"
-                tabIndex={-1}
-              >
-                <Icon className="size-4 shrink-0" />
-                {!effectiveIsCollapsed && (
-                  <span className="whitespace-nowrap">{t(label)}</span>
-                )}
-              </span>
-            ) : (
-              <Link
-                key={href}
-                href={href}
-                onClick={label === "newTranslation" ? () => {
-                  resetTextTranslation();
-                  resetDocumentTranslation();
-                } : undefined}
-                className={label === "newTranslation"
-                  ? `group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-all suliko-default-bg text-primary-foreground dark:text-white font-semibold hover:opacity-90 shadow-sm ${effectiveIsCollapsed ? "justify-center px-0" : ""}`
-                  : `sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${isActive(href)
-                    ? "sidebar-item-active font-medium"
-                    : ""
-                  } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`
-                }
-                aria-current={isActive(href) ? "page" : undefined}
-                title={effectiveIsCollapsed ? hintTitle(t(label), href) : undefined}
-              >
-                <div className="relative flex items-center">
-                  <Icon
-                    className="size-4 shrink-0"
-                  />
-                </div>
-                {!effectiveIsCollapsed && (
-                  <>
-                    <span className="whitespace-nowrap">
-                      {t(label)}
-                    </span>
-                    <ShortcutHint href={href} />
-                  </>
-                )}
-              </Link>
-            )
-          ))}
+        <nav className="custom_scroll no-scrollbar min-h-0 flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto px-2 py-4 whitespace-nowrap">
+          <Item
+            half="translate"
+            href="/text"
+            label={t("newTranslation")}
+            icon={Plus}
+            primary
+            collapsed={collapsed}
+            active={isActive("translate", "/text")}
+            onClick={() => {
+              resetTextTranslation();
+              resetDocumentTranslation();
+            }}
+          >
+            <ShortcutHint href="/text" />
+          </Item>
 
-          {!signedIn && (
-            <div className="w-full">
-              <SidebarLanguageSelector isCollapsed={effectiveIsCollapsed} />
-            </div>
-          )}
+          {showAssignments && translateItem("/assignments", t("orders"), ClipboardList)}
 
-          {token && (
-            <Link
-              href="/projects"
-              className={`sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/projects" || pathname?.startsWith("/projects/")
-                ? "sidebar-item-active font-medium"
-                : ""
-                } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-              aria-current={pathname === "/projects" || pathname?.startsWith("/projects/") ? "page" : undefined}
-              title={effectiveIsCollapsed ? hintTitle(t("projects"), "/projects") : undefined}
-            >
-              <FolderOpen className="size-4 shrink-0" />
-              {!effectiveIsCollapsed && (
-                <>
-                  <span className="whitespace-nowrap truncate">{t("projects")}</span>
-                  <ShortcutHint href="/projects" />
-                </>
-              )}
-            </Link>
-          )}
-
-          {token && (
-            <Link
-              href="/templates"
-              className={`sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/templates" || pathname?.startsWith("/templates/")
-                ? "sidebar-item-active font-medium"
-                : ""
-                } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-              aria-current={pathname === "/templates" || pathname?.startsWith("/templates/") ? "page" : undefined}
-              title={effectiveIsCollapsed ? hintTitle(t("myTemplates"), "/templates") : undefined}
-            >
-              <FileText className="size-4 shrink-0" />
-              {!effectiveIsCollapsed && (
-                <>
-                  <span className="whitespace-nowrap truncate">{t("myTemplates")}</span>
-                  <ShortcutHint href="/templates" />
-                </>
-              )}
-            </Link>
-          )}
-
-          {token && (
-            <Link
-              href="/library"
-              className={`sidebar-item group text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/library"
-                ? "sidebar-item-active font-medium"
-                : ""
-                } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-              aria-current={pathname === "/library" ? "page" : undefined}
-              title={effectiveIsCollapsed ? t("myLibrary") : undefined}
-            >
-              <BookMarked className="size-4 shrink-0" />
-              {!effectiveIsCollapsed && <span className="whitespace-nowrap truncate">{t("myLibrary")}</span>}
-            </Link>
-          )}
-
-          {token && (
-            <div className="relative space-y-1">
-              <div className="flex items-center">
-                <Link
-                  href="/history"
-                  className={`sidebar-item group flex-1 min-w-0 text-sm font-medium flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 transition-colors ${pathname === "/history" || pathname?.startsWith("/translations/")
-                    ? "sidebar-item-active font-medium"
-                    : ""
-                    } ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-                  aria-current={pathname === "/history" || pathname?.startsWith("/translations/") ? "page" : undefined}
-                  title={effectiveIsCollapsed ? hintTitle(t("history"), "/history") : undefined}
-                >
-                  <History className="size-4 shrink-0" />
-                  {!effectiveIsCollapsed && (
-                    <>
-                      <span className="whitespace-nowrap truncate">{t("history")}</span>
-                      <ShortcutHint href="/history" />
-                    </>
+          {signedIn ? (
+            <>
+              {translateItem("/projects", t("projects"), FolderOpen)}
+              {translateItem("/templates", t("myTemplates"), FileText)}
+              {translateItem("/library", t("myLibrary"), BookMarked)}
+              <div className="space-y-1">
+                <div className="flex items-center">
+                  <div className="min-w-0 flex-1">{translateItem("/history", t("history"), History)}</div>
+                  {!collapsed && token && (
+                    <button
+                      type="button"
+                      onClick={() => setHistoryOpen(!historyOpen)}
+                      className="sidebar-item shrink-0 rounded-md p-2 transition-colors"
+                      aria-expanded={historyOpen}
+                      aria-label={t("recentHistory")}
+                    >
+                      {historyOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </button>
                   )}
-                </Link>
-                {!effectiveIsCollapsed && (
-                  <button
-                    onClick={() => setIsProjectsOpen(!isProjectsOpen)}
-                    className="sidebar-item p-2 rounded-md transition-colors shrink-0"
-                    aria-label={isProjectsOpen ? "Collapse history list" : "Expand history list"}
-                  >
-                    {isProjectsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                  </button>
-                )}
+                </div>
+                {token && <HistoryDropdown isCollapsed={collapsed} isOpen={historyOpen} />}
               </div>
-              <HistoryDropdown isCollapsed={effectiveIsCollapsed} isOpen={isProjectsOpen} />
-            </div>
+            </>
+          ) : (
+            // Help, Feedback and the language are on the Profile page for someone
+            // signed in. A visitor has no profile, so they stay here.
+            <>
+              {translateItem("/help", t("help"), HelpCircle)}
+              {translateItem("/feedback", t("feedback"), MessageSquare)}
+              <SidebarLanguageSelector isCollapsed={collapsed} />
+            </>
           )}
 
-          {/* The Office half: the same items, order, icons and colours as
-              Office's own sidebar. Another root layout, so plain links. */}
-          {modules.length > 0 && (
-            <div className="pt-6">
-              <div className="mx-2 mb-2 border-t border-sidebar-border" />
-              <ul className="space-y-0.5">
-                {modules.map(({ href, label, locked, requires }) => {
-                  const item = OFFICE_ITEMS.get(href);
-                  const Icon = item?.icon ?? Briefcase;
-                  return (
-                    <li key={href}>
-                      {locked ? (
-                        <button
-                          type="button"
-                          onClick={() => setLockedItem({ href, label, locked, requires })}
-                          aria-haspopup="dialog"
-                          aria-label={`${label}: ${t("locked")}`}
-                          title={effectiveIsCollapsed ? label : undefined}
-                          className={`sidebar-item group flex w-full items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-left text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-                        >
-                          <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
-                          {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
-                          {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
-                          {!effectiveIsCollapsed && (
-                            <Lock className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                          )}
-                        </button>
-                      ) : (
-                      <a
-                        href={officeModuleHref(locale, href)}
-                        title={effectiveIsCollapsed ? label : undefined}
-                        className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
+          {modules && modules.length > 0 && (
+            <ul className="border-sidebar-border mt-4 space-y-0.5 border-t pt-4">
+              {modules.map((entry) => {
+                const item = OFFICE_ITEMS.get(entry.href);
+                const Icon = item?.icon ?? Briefcase;
+                const ink = item && HUE_CLASSES[item.hue].ink;
+                return (
+                  <li key={entry.href}>
+                    {entry.locked ? (
+                      <button
+                        type="button"
+                        onClick={() => setLockedItem(entry)}
+                        aria-haspopup="dialog"
+                        aria-label={`${entry.label}: ${t("locked")}`}
+                        title={collapsed ? entry.label : undefined}
+                        className={cn(ROW, "sidebar-item w-full text-left", collapsed && "justify-center px-0")}
                       >
-                        <Icon className={`size-4 shrink-0 ${item ? HUE_CLASSES[item.hue].ink : ""}`} aria-hidden />
-                        {!effectiveIsCollapsed && <span className="truncate">{label}</span>}
-                        {effectiveIsCollapsed && <span className="sr-only">{label}</span>}
-                      </a>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                        <Icon className={cn("size-4 shrink-0", ink)} aria-hidden />
+                        {!collapsed && <span className="truncate">{entry.label}</span>}
+                        {!collapsed && <Lock className="text-muted-foreground ml-auto size-3.5 shrink-0" aria-hidden />}
+                      </button>
+                    ) : (
+                      <Item
+                        half="office"
+                        href={entry.href}
+                        label={entry.label}
+                        icon={Icon}
+                        ink={ink}
+                        collapsed={collapsed}
+                        active={isActive("office", entry.href)}
+                        // What Office's first-run tips point at (onboarding-tips/tips.ts).
+                        data-tip={`nav-${entry.href}`}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
-
         </nav>
 
-        {/* The foot, as in Office: this product's meter (the page balance, where
-            Office shows the month's orders) and the way to the other product.
-            Profile, the shortcuts and Sign out are in the top bar's user menu. */}
-        {token && (
-          <div className="shrink-0 space-y-1 border-t border-sidebar-border px-2 py-3">
-            {userProfile && <SidebarBalanceCard profile={userProfile} collapsed={effectiveIsCollapsed} />}
-            <a
-              href={officeHref}
-              title={effectiveIsCollapsed ? t("plans") : undefined}
-              aria-label={effectiveIsCollapsed ? t("plans") : undefined}
-              className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
-            >
-              <CreditCard className="size-4 shrink-0" aria-hidden />
-              {!effectiveIsCollapsed && <span className="truncate">{t("plans")}</span>}
-            </a>
+        {signedIn && (
+          <div className="border-sidebar-border shrink-0 space-y-1 border-t px-2 py-3 whitespace-nowrap">
+            <Item
+              half="office"
+              href="billing"
+              label={t("plans")}
+              icon={CreditCard}
+              collapsed={collapsed}
+              active={isActive("office", "billing")}
+            />
+            {profile && <SidebarBalanceCard profile={profile} collapsed={collapsed} />}
+            {usage && <SidebarOrdersMeter usage={usage} collapsed={collapsed} />}
           </div>
         )}
       </aside>
@@ -445,7 +336,7 @@ export default function Sidebar({ initialUserProfile, office = null, hasOfficeSe
             ? {
                 ...lockedItem,
                 Icon: OFFICE_ITEMS.get(lockedItem.href)?.icon ?? Briefcase,
-                inkClass: OFFICE_ITEMS.get(lockedItem.href) ? HUE_CLASSES[OFFICE_ITEMS.get(lockedItem.href)!.hue].ink : "",
+                inkClass: OFFICE_ITEMS.has(lockedItem.href) ? HUE_CLASSES[OFFICE_ITEMS.get(lockedItem.href)!.hue].ink : "",
               }
             : null
         }
@@ -453,7 +344,6 @@ export default function Sidebar({ initialUserProfile, office = null, hasOfficeSe
         salesEmail={COMPANY_EMAIL}
         onClose={() => setLockedItem(null)}
       />
-
     </>
   );
-} 
+}

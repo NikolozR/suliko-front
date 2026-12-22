@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { Keyboard, LogOut, MessageCircle, Moon, PanelLeft, Sun, User } from "lucide-react";
+import { Keyboard, LogOut, MessageCircle, Monitor, Moon, PanelLeft, Sun, User } from "lucide-react";
 
-import { Link } from "@/i18n/navigation";
+import { usePathname as useLocalePathname, useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
+import { useWorkspaceHalf, WorkspaceLink } from "@/shared/nav/WorkspaceLink";
+import { forgetRecentOrders } from "@office/shared/lib/recent-orders";
 import { isAdminPath } from "@/shared/nav/admin-path";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUser } from "@/features/auth/hooks/useUser";
@@ -18,11 +21,11 @@ import { useSidebarStore } from "@/shared/store/sidebarStore";
 import { useShortcuts } from "@/shared/shortcuts/ShortcutsProvider";
 import SulikoLogoWhite from "../../../../public/Suliko_logo_white.svg";
 import type { OfficeContext } from "@/shared/nav/officeNav";
-import { OfficeActionsSlot, OfficeSwitcherSlot } from "./OfficeTopbarParts";
+import { OfficeActionsSlot, OfficeSwitcherSlot, OfficeTipsMenuItems } from "./OfficeTopbarParts";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { SearchButton } from "@/features/search/components/SearchButton";
 
-/** A control on the gradient bar: white, with a faint white wash on hover. */
+/** A control on the blue bar: white, with a faint white wash on hover. */
 const BAR_BUTTON =
   "shrink-0 cursor-pointer items-center justify-center rounded-md text-white transition-colors hover:bg-white/15";
 
@@ -31,26 +34,24 @@ interface TopbarProps {
   initiallySignedIn: boolean;
   /**
    * Office's half of the shell, for someone signed in to Office: the bar then
-   * carries the same organisation switcher, search and notifications as on
-   * Office's screens.
+   * carries the organisation switcher, and Office's search and notifications.
    */
   office?: OfficeContext | null;
 }
 
 /**
- * Top bar: the same bar as Suliko Office's (shell/topbar.tsx there). Fixed,
- * full width, 56px, above the sidebar, on the Suliko gradient.
+ * The one top bar, on Translate's screens and on Office's. Fixed, full width,
+ * 56px, above the sidebar, in the flat brand blue.
  *
- * Left: the sidebar switch, the mark, and where you are among Suliko's
- * products (Office has its organisation switcher in that place). Right: the
- * user menu with Profile, the shortcuts, the theme and Sign out, or Sign in
- * for a visitor.
+ * Left: the sidebar switch, the mark (New translation, on every screen) and
+ * the organisation switcher. Right: search, the bell and the user menu, or
+ * Sign in for a visitor.
  */
 export default function Topbar({ initiallySignedIn, office = null }: TopbarProps) {
   const t = useTranslations("Sidebar");
   const { token } = useAuthStore();
   const [isClient, setIsClient] = useState(false);
-  const isCollapsed = useSidebarStore((state) => state.isCollapsed!);
+  const isCollapsed = useSidebarStore((state) => state.isCollapsed);
   const setIsCollapsed = useSidebarStore((state) => state.setIsCollapsed);
   const mobileOpen = useSidebarStore((state) => state.mobileOpen);
   const setMobileOpen = useSidebarStore((state) => state.setMobileOpen);
@@ -59,12 +60,12 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
 
   // As the sidebar does: until the browser has read its own token, go by what
   // the server saw, or every load would paint Sign in first and then swap it.
-  const signedIn = Boolean(token) || (!isClient && initiallySignedIn);
+  const signedIn = Boolean(office) || Boolean(token) || (!isClient && initiallySignedIn);
   // No workspace sidebar to fold on the admin console's pages.
   const admin = isAdminPath(usePathname());
 
   return (
-    <header className="suliko-default-bg fixed inset-x-0 top-0 z-50 flex h-14 items-center gap-2 px-3 text-white print:hidden">
+    <header className="bg-suliko-default-color fixed inset-x-0 top-0 z-50 flex h-14 items-center gap-2 px-3 text-white print:hidden">
       {/* Folds the sidebar on a desktop; opens it as a drawer on a phone, as
           on Office's bar. A visitor's phone has no sidebar to open. */}
       <button
@@ -74,13 +75,14 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
           else setIsCollapsed(!isCollapsed);
         }}
         aria-label={t("toggleSidebar")}
-        aria-pressed={!isCollapsed}
+        aria-pressed={!(isClient && isCollapsed)}
         className={`${BAR_BUTTON} ${admin ? "hidden" : signedIn ? "inline-flex" : "hidden md:inline-flex"} size-9 pointer-coarse:size-11`}
       >
         <PanelLeft className="size-[1.1rem]" aria-hidden />
       </button>
 
-      <Link
+      <WorkspaceLink
+        half="translate"
         href="/text"
         aria-label={t("home")}
         // As on Office's bar: with the organisation switcher beside it, the mark
@@ -88,7 +90,7 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
         className={`${office ? "hidden sm:flex" : "flex"} shrink-0 items-center rounded-md px-1.5 py-1 hover:bg-white/15`}
       >
         <Image src={SulikoLogoWhite} alt="Suliko" width={80} height={20} priority />
-      </Link>
+      </WorkspaceLink>
 
       {signedIn && office && <OfficeSwitcherSlot office={office} />}
 
@@ -99,17 +101,18 @@ export default function Topbar({ initiallySignedIn, office = null }: TopbarProps
         {/* Office's own bell serves those signed in to Office; this one is the Translate feed. */}
         {signedIn && !office && <NotificationBell />}
         {signedIn ? (
-          <UserMenu />
+          <UserMenu office={office} />
         ) : (
           <>
             <ThemeButton />
-            <Link
+            <WorkspaceLink
+              half="translate"
               href="/sign-in"
               className="inline-flex h-9 items-center gap-2 rounded-md bg-white/10 px-3 text-sm font-medium transition-colors hover:bg-white/20 pointer-coarse:h-11"
             >
               <User className="size-4" aria-hidden />
               {t("login")}
-            </Link>
+            </WorkspaceLink>
           </>
         )}
       </div>
@@ -141,16 +144,58 @@ function ThemeButton() {
 const MENU_ITEM =
   "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground pointer-coarse:py-3";
 
+const LOCALE_NAMES: Record<string, string> = { ka: "ქართული", en: "English", pl: "Polski", hy: "Հայերեն" };
+
+/** A small segmented control: one row of a label and its choices. */
+function ChoiceRow<T extends string>({
+  label,
+  value,
+  choices,
+  onChoose,
+}: {
+  label: string;
+  value: T | undefined;
+  choices: readonly { value: T; label: string; face: React.ReactNode }[];
+  onChoose: (value: T) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-2.5 py-1.5">
+      <span className="text-muted-foreground text-xs">{label}</span>
+      <div role="radiogroup" aria-label={label} className="bg-muted flex rounded-md p-0.5 text-xs">
+        {choices.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            role="radio"
+            aria-checked={choice.value === value}
+            aria-label={choice.label}
+            title={choice.label}
+            onClick={() => onChoose(choice.value)}
+            className={`flex h-6 cursor-pointer items-center justify-center rounded px-2 font-medium transition-colors pointer-coarse:h-9 pointer-coarse:px-3 ${
+              choice.value === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {choice.face}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
- * The person's own things, as in Office's user menu: who they are, Profile,
- * the shortcuts, the theme, Sign out. These sat at the foot of the sidebar.
+ * The person's own things: who they are, Profile, the shortcuts, Office's
+ * tips, the language, the theme, Sign out.
  */
-function UserMenu() {
+function UserMenu({ office }: { office: OfficeContext | null }) {
   const t = useTranslations("Sidebar");
   const locale = useLocale();
-  const { userProfile, initials, displayName } = useUser();
+  const { userProfile, initials: profileInitials, displayName } = useUser();
+  const half = useWorkspaceHalf();
+  const router = useRouter();
+  const localePathname = useLocalePathname();
   const { setHelpOpen } = useShortcuts();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const resetTextTranslation = useTextTranslationStore((s) => s.reset);
   const resetDocumentTranslation = useDocumentTranslationStore((s) => s.reset);
   const [open, setOpen] = useState(false);
@@ -180,11 +225,20 @@ function UserMenu() {
     };
   }, [open]);
 
-  const dark = mounted && resolvedTheme === "dark";
-  const name = userProfile ? displayName.trim() || userProfile.userName : "";
+  const name = userProfile ? displayName.trim() || userProfile.userName : (office?.userName ?? "");
   // A placeholder address from registering by phone: Profile asks for a real one.
   const needsEmail = Boolean(userProfile?.email?.toLowerCase().includes("example.com"));
-  const login = (needsEmail ? "" : userProfile?.email) || userProfile?.phoneNUmber || "";
+  const login = userProfile ? (needsEmail ? "" : userProfile.email) || userProfile.phoneNUmber || "" : (office?.userLogin ?? "");
+  // The stored profile is only known in the browser; before that, Office's name.
+  const initials =
+    profileInitials ||
+    (office?.userName ?? "").split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0] ?? "").join("").toUpperCase();
+
+  const switchLocale = (next: string) => {
+    setOpen(false);
+    // With the query string, so the filters on screen stay.
+    if (next !== locale) router.replace(`${localePathname}${window.location.search}`, { locale: next });
+  };
 
   return (
     <div ref={boxRef} className="relative">
@@ -215,11 +269,11 @@ function UserMenu() {
             </div>
           )}
           <div className="pt-1.5">
-            <Link href="/profile" onClick={() => setOpen(false)} className={MENU_ITEM}>
+            <WorkspaceLink half="translate" href="/profile" onClick={() => setOpen(false)} className={MENU_ITEM}>
               <User className="size-4 shrink-0" aria-hidden />
               <span className="flex-1 truncate">{t("profile")}</span>
               {needsEmail && <span className="size-2 rounded-full bg-amber-500" aria-hidden />}
-            </Link>
+            </WorkspaceLink>
             <button
               type="button"
               onClick={() => {
@@ -233,7 +287,7 @@ function UserMenu() {
             </button>
             {/* On a phone the chat's launcher is hidden inside the app (every edge
                 is taken; see deferredTrackers.ts): it opens from here instead. */}
-            <button
+            {half === "translate" && <button
               type="button"
               onClick={() => {
                 setOpen(false);
@@ -245,16 +299,33 @@ function UserMenu() {
             >
               <MessageCircle className="size-4 shrink-0" aria-hidden />
               <span className="flex-1 truncate">{t("chat")}</span>
-            </button>
-            <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className={MENU_ITEM}>
-              {dark ? <Sun className="size-4 shrink-0" aria-hidden /> : <Moon className="size-4 shrink-0" aria-hidden />}
-              <span className="flex-1 truncate">{dark ? t("themeLight") : t("themeDark")}</span>
-            </button>
+            </button>}
+            {office && <OfficeTipsMenuItems office={office} className={MENU_ITEM} onSelect={() => setOpen(false)} />}
+            <div className="my-1.5 border-y py-1">
+              <ChoiceRow
+                label={t("language")}
+                value={locale}
+                choices={routing.locales.map((l) => ({ value: l as string, label: LOCALE_NAMES[l] ?? l, face: l.toUpperCase() }))}
+                onChoose={switchLocale}
+              />
+              <ChoiceRow
+                label={t("theme")}
+                value={mounted ? theme : undefined}
+                choices={[
+                  { value: "light", label: t("themeLight"), face: <Sun className="size-3.5" aria-hidden /> },
+                  { value: "dark", label: t("themeDark"), face: <Moon className="size-3.5" aria-hidden /> },
+                  { value: "system", label: t("themeSystem"), face: <Monitor className="size-3.5" aria-hidden /> },
+                ]}
+                onChoose={setTheme}
+              />
+            </div>
             <button
               type="button"
               onClick={() => {
                 resetTextTranslation();
                 resetDocumentTranslation();
+                // They carry client names: not for the next person at this browser.
+                forgetRecentOrders();
                 signOutEverywhere(locale);
               }}
               className={MENU_ITEM}
