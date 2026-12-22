@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
 import {
@@ -11,6 +12,7 @@ import {
   sessionPost,
   type SessionTokens,
 } from "@/features/auth/lib/webSession";
+import { sulikoUserId } from "@/office/shared/auth/owner";
 
 /** Renew the access token this long before it runs out. */
 const RENEW_BEFORE_SECONDS = 120;
@@ -34,6 +36,20 @@ const CHECK_EVERY_MS = 60_000;
 export default function SessionRefreshProvider() {
   const { fetchUserProfile } = useUserStore();
   const hasRefreshed = useRef(false);
+  const router = useRouter();
+
+  // The server draws the Office half of the page (workspace name, modules) for
+  // whoever was signed in. When that person signs out or changes, draw it again.
+  useEffect(
+    () =>
+      useAuthStore.subscribe((state, previous) => {
+        if (state.token === previous.token) return;
+        const before = sulikoUserId(previous.token);
+        // After the store has written its cookies, which the server reads.
+        if (before && before !== sulikoUserId(state.token)) setTimeout(() => router.refresh(), 0);
+      }),
+    [router],
+  );
 
   useEffect(() => {
     // Only run once on mount
