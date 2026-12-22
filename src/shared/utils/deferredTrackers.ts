@@ -92,7 +92,7 @@ const brevoInit = `window.Brevo = window.Brevo || [];
 Brevo.push(["init", { client_key: "k9gjme1efnz6rcx1wtl5w9oy" }]);`;
 
 /**
- * The scripts of a workspace document (someone signed in to Office): none until
+ * The scripts of a document loaded on an Office screen: none until
  * the person opens the support chat, which then loads. Office's screens, with
  * clients' names, documents and money on them, open in this same document
  * without a page load, so session recorders and advertising pixels stay out, and

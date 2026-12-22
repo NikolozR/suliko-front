@@ -26,8 +26,8 @@ export default async function MainLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // On a workspace document (office-zone.ts): scripts run only with its nonce,
-  // and the address says which half was loaded.
+  // On a page loaded on an Office screen (office-zone.ts): scripts run only with
+  // its nonce, and the address says that it is one.
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const onOffice = isOfficeScreen((requestHeaders.get("x-pathname") ?? "").split("?")[0]);

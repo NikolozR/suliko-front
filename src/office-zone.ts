@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { CLEAN_NAMES, enabledLocalModules, moduleOfClean, MOVED_MODULES, PUBLIC_MODULES } from "./office/i18n/office-path";
-import { isTranslateScreen } from "./shared/nav/workspace-path";
 
 /**
  * Suliko Office's addresses on this site. All of Office's code lives in this
@@ -43,7 +42,7 @@ function translateApiOrigin(): string {
   }
 }
 
-/** The support chat, the one outside script a workspace document loads. */
+/** The support chat, the one outside script an Office document loads. */
 const CHAT = "https://*.crisp.chat";
 const CHAT_SOCKETS = "wss://*.crisp.chat";
 /** The Lato face of Translate's document editor (features/editor/editor.css). */
@@ -51,10 +50,10 @@ const EDITOR_FONT_CSS = "https://fonts.googleapis.com";
 const EDITOR_FONT_FILES = "https://fonts.gstatic.com";
 
 /**
- * The workspace's content security policy (Office's screens, and Translate's
- * for someone signed in to Office), with a fresh nonce per request. One policy
- * for both halves: people move between them without a page load, and a policy
- * lasts as long as the page.
+ * The content security policy of a document loaded on an Office screen, with a
+ * fresh nonce per request. It allows what Translate's screens need as well:
+ * people go on to those without a page load, and a policy lasts as long as the
+ * page.
  */
 function buildCsp(nonce: string, isDev: boolean): string {
   const apiOrigin = process.env.NEXT_PUBLIC_OFFICE_API_ORIGIN ?? "";
@@ -192,7 +191,7 @@ function signInPath(locale: string, clean: string): string {
   return `/app/api/auth/sso/start?${new URLSearchParams({ locale, next: clean })}`;
 }
 
-/** Marks the request as a workspace document's: its policy, its nonce, where it is. */
+/** Marks the request as an Office document's: its policy, its nonce, where it is. */
 function workspaceHeaders(request: NextRequest, path: string, csp: string, nonce: string): Headers {
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
@@ -236,25 +235,6 @@ function serveHere(
   const response = oldAddress
     ? NextResponse.rewrite(new URL(clean, request.url), init)
     : NextResponse.next(init);
-  response.headers.set("Content-Security-Policy", csp);
-  return response;
-}
-
-/**
- * Translate's screens for someone signed in to Office: the same policy and the
- * same scripts as Office's, so that moving between the two needs no page load.
- * Null for everyone else, whose pages are as they always were.
- */
-export function translateInWorkspace(
-  request: NextRequest,
-  serve: (request: NextRequest) => NextResponse,
-): NextResponse | null {
-  const { pathname, search } = request.nextUrl;
-  if (!request.cookies.has(SESSION_COOKIE) || !isTranslateScreen(pathname)) return null;
-  const { csp, nonce } = newPolicy();
-  const response = serve(
-    new NextRequest(request, { headers: workspaceHeaders(request, `${pathname}${search}`, csp, nonce) }),
-  );
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }

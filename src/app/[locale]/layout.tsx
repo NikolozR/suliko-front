@@ -169,8 +169,8 @@ export default async function LocaleLayout({
   // omits both the pixel script and its noscript image from the HTML entirely.
   const metaPixelId = isAnalyticsEnabled() ? getMetaPixelId() : undefined;
 
-  // Set by office-zone.ts when this is a workspace document: someone signed in to
-  // Office, on a screen of either half. Its policy needs the nonce on every script.
+  // Set by office-zone.ts when the page was loaded on one of Office's screens.
+  // Its policy needs the nonce on every script.
   const requestHeaders = await headers();
   const workspace = requestHeaders.get("x-suliko-zone") === "workspace";
   const nonce = workspace ? (requestHeaders.get("x-nonce") ?? undefined) : undefined;

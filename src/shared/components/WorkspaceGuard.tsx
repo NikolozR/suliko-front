@@ -8,11 +8,12 @@ import { isOfficeScreen, isWorkspacePath } from "@/shared/nav/workspace-path";
  * Keeps the workspace's documents apart from the rest of the site.
  *
  * What a page load brings with it stays until the next one: the security policy
- * and the scripts on the page. A document of the workspace has the strict policy
- * and no session recorders (they would film clients' names and money). So:
+ * and the scripts on the page. A document loaded on an Office screen has the
+ * strict policy and no session recorders (they would film clients' names and
+ * money); every other one, Translate's screens included, is tracked. So:
  *
  * - from any other document, going to an Office screen is a full page load;
- * - from a workspace document, leaving the workspace is a full page load.
+ * - from an Office document, leaving the workspace is a full page load.
  *
  * Everything else, Translate to Office and back included, stays in the page. It
  * works on Next's page-data requests, so it covers <Link>, router.push and

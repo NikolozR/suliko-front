@@ -2,7 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import {routing} from './i18n/routing';
 import {NextRequest, NextResponse} from 'next/server';
 import {PRODUCTS, hasLandingPage} from './shared/constants/products';
-import {isOfficeRequest, officeZone, translateInWorkspace} from './office-zone';
+import {isOfficeRequest, officeZone} from './office-zone';
 import {SESSION_COOKIE} from './office/shared/auth/cookie-name';
 import {isLeftoverOfficeSignIn, LOGIN_TICKET_COOKIE, OWNER_COOKIE} from './office/shared/auth/owner';
 
@@ -120,7 +120,7 @@ function route(request: NextRequest): NextResponse {
     return NextResponse.redirect(url, 302);
   }
 
-  return translateInWorkspace(request, intlMiddleware) ?? intlMiddleware(request);
+  return intlMiddleware(request);
 }
 
 export const config = {

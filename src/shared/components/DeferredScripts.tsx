@@ -39,7 +39,7 @@ function inject({ id, src, code }: DeferredScript, nonce?: string) {
   if (document.getElementById(id)) return;
   const el = document.createElement("script");
   el.id = id;
-  // A workspace document's policy runs only scripts that carry its nonce.
+  // An Office document's policy runs only scripts that carry its nonce.
   if (nonce) el.nonce = nonce;
   if (src) {
     el.src = src;
