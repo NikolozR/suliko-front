@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { getReference } from "@office/features/calculator/api";
 import { Calculator } from "@office/features/calculator/components/calculator";
-import { requireSession } from "@office/shared/auth/guards";
+import { requireModule } from "@office/shared/auth/guards";
 import { ErrorState } from "@office/shared/components/data/states";
 import { PageHeader } from "@office/shared/components/page-header";
 import { Card, CardContent } from "@office/shared/components/ui/card";
@@ -22,7 +22,7 @@ export default async function CalculatorPage({
   setRequestLocale(locale);
   const t = await getTranslations("nav");
   const tc = await getTranslations("calculator");
-  const session = await requireSession(locale);
+  const session = await requireModule("calculator", locale);
 
   // Caught rather than thrown: the calculator is useless without reference
   // data, and "Settings has no language pairs yet" is a setup problem with a

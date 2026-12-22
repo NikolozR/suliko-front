@@ -1,6 +1,7 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
 import { apiRaw } from "@office/shared/lib/api";
+import { modulesRefused } from "@office/shared/auth/module-gate";
 
 /**
  * An order's invoice as Word, in the bureau's own uploaded file.
@@ -20,6 +21,8 @@ export async function GET(
 ): Promise<Response> {
   const { orderId } = await params;
   if (!ID.test(orderId)) return new Response("Not found", { status: 404 });
+  const refused = await modulesRefused();
+  if (refused) return refused;
   const locale = new URL(request.url).searchParams.get("locale") === "en" ? "en" : "ka";
 
   let upstream: Response;

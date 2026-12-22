@@ -29,7 +29,7 @@ export function OfficeBottomBar({ office }: { office: OfficeContext }) {
   const active = activeEntry(usePathname());
   const onTranslate = active?.half === "translate" && active.href === "/text";
   const drawerOpen = useSidebarStore((state) => state.mobileOpen);
-  const label = (href: string) => office.nav.find((entry) => entry.href === href)?.label;
+  const label = (href: string) => office.nav.find((entry) => entry.href === href && !entry.locked)?.label;
   const shell = (office.messages as { shell?: Record<string, string> }).shell ?? {};
   const canCreate = office.permissions.includes("orders.write");
 

@@ -72,7 +72,7 @@ export default async function AppLayout({
   // This month's orders against the account's package, for the warning from 80 percent. Only for those who can open
   // Billing: it must never be the reason the page fails.
   let usage: ShellUsage | null = null;
-  if (session.permissions.includes("tenant.billing")) {
+  if (session.permissions.includes("tenant.billing") && !session.modulesLocked) {
     try {
       const month = await getBillingUsage();
       usage = {
