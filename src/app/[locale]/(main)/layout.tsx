@@ -9,6 +9,7 @@ import ShellRefresh from "@/shared/components/shell/ShellRefresh";
 import { ZoneGuard } from "@office/shared/components/zone-guard";
 import { enabledLocalModules } from "@office/i18n/office-path";
 import { getLocale } from "next-intl/server";
+import OfficeSessionStarter from "@/features/sulikoOffice/components/OfficeSessionStarter";
 import ShortcutsDialog from "@/shared/components/ShortcutsDialog";
 import { ShortcutsProvider } from "@/shared/shortcuts/ShortcutsProvider";
 import NpsPrompt from "@/features/nps/components/NpsPrompt";
@@ -49,6 +50,7 @@ export default async function MainLayout({
         <MobileBottomNav office={office} modules={modules} currentTier={tier} />
       </div>
       </OfficePresenceProvider>
+      <OfficeSessionStarter hasOffice={Boolean(office)} />
       <ShortcutsDialog />
       <NpsPrompt />
     </ShortcutsProvider>

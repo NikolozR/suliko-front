@@ -9,7 +9,7 @@
     "lint": "next lint",
     "check:auth-errors": "node scripts/check-auth-errors.mjs",
     "vercel-build": "next build",
-    "test:unit": "node --test src/features/editor/*.test.mjs src/features/translation/utils/*.test.mjs src/features/chatHistory/utils/*.test.mjs src/features/library/*.test.mjs src/shared/components/pdf/*.test.mjs src/shared/*.test.mjs src/shared/nav/*.test.mjs",
+    "test:unit": "node --test src/features/editor/*.test.mjs src/features/translation/utils/*.test.mjs src/features/chatHistory/utils/*.test.mjs src/features/library/*.test.mjs src/shared/components/pdf/*.test.mjs src/shared/*.test.mjs src/shared/nav/*.test.mjs src/office/shared/auth/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug"

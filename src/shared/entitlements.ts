@@ -114,10 +114,9 @@ export type ModuleAccess = "open" | "locked" | "hidden";
  * A module for someone signed in to an Office workspace. `granted`: the Office
  * API lets them use it there.
  *
- * What Office grants is never locked, whatever the person's own tier: staff of
- * a bureau are on the bureau's plan, and a personal workspace has the modules
- * its Office plan gives it. (Whether a free personal workspace should include
- * the Freelancer modules is undecided; this only shows what Office allows.)
+ * In a bureau, what Office grants is never locked, whatever the person's own
+ * tier: its staff are on the bureau's plan. A personal workspace is different:
+ * see `personalWorkspaceTier`.
  */
 export function workspaceModuleAccess(
   module: string,
@@ -132,10 +131,55 @@ export function workspaceModuleAccess(
   return can(tier, module) ? "open" : "locked";
 }
 
-/** The modules shown with a lock when there is no Office session: a taste of each step up, not the whole list. */
+/** The tier from which someone's own workspace has any Office modules at all. */
+const WORKSPACE_MIN_TIER: Tier = "freelancer";
+
+/** Whether a tier is below every Office module: pay as you go and the Starters. */
+export function hasNoModules(tier: Tier): boolean {
+  return tierRank(tier) < tierRank(WORKSPACE_MIN_TIER);
+}
+
+/**
+ * The tier a personal workspace works on: the person's own.
+ *
+ * Office puts every personal account on its Freelancer plan, paid or not, so
+ * its answer alone would give the Freelancer modules to people on pay as you
+ * go. That only tops up translation pages; the modules come with the plan.
+ *
+ * `reading` is what is known of the Suliko tier: `signedOut` when there is no
+ * usable suliko.ge sign-in to read it with (no modules), `unavailable` when
+ * suliko.ge did not answer (Office's plan stands, so that an outage never
+ * locks out someone who pays).
+ */
+export function personalWorkspaceTier(
+  reading: { sulikoTier: string | null } | "signedOut" | "unavailable",
+  officePlan: string,
+  source: "suliko" | "office" = TIER_SOURCE,
+): Tier {
+  if (source === "office" || reading === "unavailable") return tierFromOfficePlan(officePlan);
+  if (reading === "signedOut") return DEFAULT_TIER;
+  return accountTier({ sulikoTier: reading.sulikoTier, officePlan }, source);
+}
+
+/** The tier-gated module an Office permission belongs to, by the permission's prefix. */
+const PERMISSION_FEATURE: Record<string, Feature> = {
+  orders: "translations",
+  clients: "clients",
+  finance: "finances",
+  translators: "translators",
+  notaries: "notaries",
+  reports: "reports",
+  users: "users",
+};
+
+export function featureOfPermission(permission: string): Feature | undefined {
+  return PERMISSION_FEATURE[permission.split(".")[0]];
+}
+
+/** The modules shown with a lock when the person has none: a taste of each step up, not the whole list. */
 const TEASERS: readonly string[] = ["translations", "clients", "finances", "translators", "reports"];
 
-/** A module for someone signed in to Suliko with no Office session: by their tier alone. */
+/** A module by the person's tier alone: with no Office session, or in a personal workspace without a plan. */
 export function tierModuleAccess(module: string, tier: Tier): ModuleAccess {
   if (!isGatedFeature(module)) return "hidden";
   if (can(tier, module)) return "open";

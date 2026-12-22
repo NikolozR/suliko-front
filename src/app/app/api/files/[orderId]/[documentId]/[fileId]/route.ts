@@ -1,6 +1,7 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
 import { apiRaw } from "@office/shared/lib/api";
+import { modulesRefused } from "@office/shared/auth/module-gate";
 
 /**
  * Download one document file, streamed through from the API.
@@ -32,6 +33,8 @@ export async function GET(
   { params }: { params: Promise<{ orderId: string; documentId: string; fileId: string }> },
 ): Promise<Response> {
   const { orderId, documentId, fileId } = await params;
+  const refused = await modulesRefused();
+  if (refused) return refused;
 
   if (!ID.test(orderId) || !ID.test(documentId) || !FILE_ID.test(fileId)) {
     return new Response("Not found", { status: 404 });

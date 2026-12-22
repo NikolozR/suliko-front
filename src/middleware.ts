@@ -3,6 +3,11 @@ import {routing} from './i18n/routing';
 import {NextRequest, NextResponse} from 'next/server';
 import {PRODUCTS, hasLandingPage} from './shared/constants/products';
 import {isOfficeRequest, officeZone} from './office-zone';
+import {SESSION_COOKIE} from './office/shared/auth/cookie-name';
+import {isLeftoverOfficeSignIn, LOGIN_TICKET_COOKIE, OWNER_COOKIE} from './office/shared/auth/owner';
+
+/** Everything that belongs to one person's Office sign-in. */
+const OFFICE_SIGN_IN_COOKIES = [SESSION_COOKIE, LOGIN_TICKET_COOKIE, OWNER_COOKIE];
 
 // Helper function to get default locale based on domain (server-side)
 function getDefaultLocaleForDomain(hostname: string): 'ka' | 'en' {
@@ -21,7 +26,34 @@ const intlMiddleware = createMiddleware({
   localeDetection: false
 });
 
+/**
+ * An Office session whose suliko.ge sign-in has ended, or belongs to someone
+ * else now, is dropped before any page reads it (office/shared/auth/owner.ts):
+ * from this request, and from the browser.
+ */
 export default function middleware(request: NextRequest) {
+  // The sign-in and sign-out routes replace or end the session themselves, and
+  // the sign-out needs it, to end it on the API too.
+  const leftover = !request.nextUrl.pathname.startsWith('/app/api/auth/sso/')
+    && isLeftoverOfficeSignIn((name) => request.cookies.get(name)?.value, request.headers.get('sec-fetch-site'));
+  if (!leftover) return route(request);
+
+  // This also rewrites the request's cookie header, which route() passes on.
+  for (const name of OFFICE_SIGN_IN_COOKIES) request.cookies.delete(name);
+  const response = route(request);
+  for (const name of OFFICE_SIGN_IN_COOKIES) {
+    response.cookies.set(name, '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+    });
+  }
+  return response;
+}
+
+function route(request: NextRequest): NextResponse {
   // Polish and Armenian are switched off everywhere, Office included: their
   // addresses (/hy/clients, /app/hy/orders) go to English. This runs before
   // Office's own handling, which no longer knows them.
@@ -34,7 +66,7 @@ export default function middleware(request: NextRequest) {
 
   // Suliko Office: /app/..., and the clean addresses of its moved modules.
   if (isOfficeRequest(request.nextUrl.pathname)) {
-    return officeZone(request) ?? NextResponse.next();
+    return officeZone(request) ?? NextResponse.next({request: {headers: request.headers}});
   }
 
   // Signed in to Office, the bureau assignments list is Orders' "From bureaus"
@@ -85,7 +117,7 @@ export default function middleware(request: NextRequest) {
   if (!pathnameHasLocale) {
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/' ? `/${defaultLocale}` : `/${defaultLocale}${pathname}`;
-    return Response.redirect(url);
+    return NextResponse.redirect(url, 302);
   }
 
   return intlMiddleware(request);

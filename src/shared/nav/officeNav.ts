@@ -53,6 +53,8 @@ export interface OfficeContext {
   timeZone: string;
   permissions: readonly Permission[];
   plan: Plan;
+  /** A personal workspace without a plan: signed in to Office, with none of its modules. */
+  modulesLocked: boolean;
   organizations: OrgChoice[];
   personal: OrgChoice | null;
   tenantSlug: string;
@@ -61,7 +63,7 @@ export interface OfficeContext {
   userName: string;
   userLogin: string;
   unread: number;
-  /** This month's orders against the package, for those who can open Billing. */
+  /** This month's orders against the package, for those who can open Billing and have the modules. */
   usage: ShellUsage | null;
   /** Translate's "Notifications" texts, for the one bell (a Translate component on this bar). */
   notificationsMessages: AbstractIntlMessages;
@@ -108,14 +110,17 @@ export async function officeContext(locale: string, sulikoTier?: string | null):
     const items = modules.flatMap((item) => {
       const permitted = !item.permission || session.permissions.includes(item.permission);
       const planOk = !item.feature || planAllows(session.plan, item.feature);
-      const access = workspaceModuleAccess(item.href, { granted: permitted && planOk, officePlan: session.plan, tier });
+      const access =
+        session.modulesLocked && isGatedFeature(item.href)
+          ? tierModuleAccess(item.href, session.tier)
+          : workspaceModuleAccess(item.href, { granted: permitted && planOk, officePlan: session.plan, tier });
       return navEntry(item.href, nav[item.labelKey] ?? item.href, access);
     });
 
     // Neither figure may be the reason a page fails, so each falls back to none.
     const [unread, usage] = await Promise.all([
       planAllows(session.plan, "notifications") ? getUnreadCount().catch(() => 0) : 0,
-      session.permissions.includes("tenant.billing")
+      session.permissions.includes("tenant.billing") && !session.modulesLocked
         ? getBillingUsage().then(
             ({ orders, included, level, blocked }): ShellUsage => ({ orders, included, level, blocked }),
             () => null,
@@ -130,6 +135,7 @@ export async function officeContext(locale: string, sulikoTier?: string | null):
       timeZone: session.timezone,
       permissions: session.permissions,
       plan: session.plan,
+      modulesLocked: session.modulesLocked,
       organizations: session.organizations,
       personal: session.personal,
       tenantSlug: session.tenantSlug ?? "",

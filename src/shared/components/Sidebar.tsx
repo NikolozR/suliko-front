@@ -200,8 +200,10 @@ export default function Sidebar({
 
   const active = activeEntry(pathname);
   const isActive = (half: "translate" | "office", href: string) => active?.half === half && active.href === href;
-  // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-  const showAssignments = signedIn && !hasOffice;
+  // With Office's Orders, bureau assignments are its "From bureaus" view. A
+  // personal workspace without a plan has an Office session but no Orders.
+  const hasOrders = hasOffice && modules?.some((entry) => entry.href === "translations" && !entry.locked);
+  const showAssignments = signedIn && !hasOrders;
   const profile = userProfile ?? (isClient ? null : initialUserProfile) ?? null;
 
   const translateItem = (href: string, label: string, icon: LucideIcon) => (

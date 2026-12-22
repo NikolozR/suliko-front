@@ -27,7 +27,6 @@ import { requireSession } from "@office/shared/auth/guards";
 import { PagesWallet } from "@/features/profile/components/PagesWallet";
 import { translateMessages } from "@/shared/i18n/translateMessages";
 import { TierComparison } from "@/shared/components/billing/TierComparison";
-import { tierFromOfficePlan } from "@/shared/entitlements";
 
 export const generateMetadata = pageTitle("billing");
 
@@ -51,7 +50,8 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
   // Everyone signed in has their own translation pages; the Office package
   // (usage, packages, invoices) is for those allowed to see the organisation's billing.
   const session = await requireSession(locale);
-  const canSeePackage = session.permissions.includes("tenant.billing");
+  // Without a plan there is no package: only the plans and the page balance.
+  const canSeePackage = session.permissions.includes("tenant.billing") && !session.modulesLocked;
   const wallet = await translateMessages(locale, ["Profile", "Payments", "Coupon", "Common", "A11y", "Sidebar"]);
   const walletText = wallet.Profile as Record<string, string>;
   const t = await getTranslations("billing");
@@ -83,7 +83,7 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
     <>
       <PageHeader {...sectionMark("billing")} title={tNav("billing")} description={t("subtitle")} />
 
-      <TierComparison locale={locale} current={tierFromOfficePlan(session.plan)} salesEmail={SALES_EMAIL} />
+      <TierComparison locale={locale} current={session.tier} salesEmail={SALES_EMAIL} />
 
       {canSeePackage && (
         <section aria-labelledby="billing-package" className="mb-10">
