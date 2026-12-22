@@ -5,8 +5,9 @@ import { cookies } from "next/headers";
 import { getUserProfile } from "@/features/auth/services/userService";
 import ResponsiveMainContent from "@/shared/components/ResponsiveMainContent";
 import { OfficePresenceProvider } from "@/features/onboarding/components/FirstRunCard";
-import { tierFromApi, tierFromOfficePlan } from "@/shared/entitlements";
-import { lockedNav, officeContext } from "@/shared/nav/officeNav";
+import { accountTier } from "@/shared/entitlements";
+import { officeContext, tierNav } from "@/shared/nav/officeNav";
+import ShellRefresh from "@/shared/components/shell/ShellRefresh";
 import { ZoneGuard } from "@office/shared/components/zone-guard";
 import { enabledLocalModules } from "@office/i18n/office-path";
 import { getLocale } from "next-intl/server";
@@ -44,9 +45,10 @@ export default async function MainLayout({
   }
 
   // The Office half of the one sidebar, when this person is signed in to Office.
-  const office = userProfile ? await officeContext(await getLocale()) : null;
-  // No Office session (a Free account): the modules above its tier, locked.
-  const locked = userProfile && !office ? await lockedNav(await getLocale()) : [];
+  const office = userProfile ? await officeContext(await getLocale(), userProfile.tier) : null;
+  const tier = accountTier({ sulikoTier: userProfile?.tier, officePlan: office?.plan });
+  // No Office session: the modules by the person's tier.
+  const modules = office?.nav ?? (userProfile ? await tierNav(await getLocale(), tier) : null);
   // Office's modules this app serves (office-zone.ts). A navigation from here
   // to any other /app page is a page load: the Office deployment answers it.
   const localOffice = enabledLocalModules();
@@ -55,6 +57,7 @@ export default async function MainLayout({
     <ShortcutsProvider>
       <OfficePresenceProvider hasOffice={Boolean(office)}>
       <div className="relative">
+        <ShellRefresh serverSignedIn={Boolean(userProfile)} />
         <ZoneGuard owns={{ only: localOffice }} />
         {/* Which Office modules have clean addresses here (office/i18n/navigation.ts), before anything renders. */}
         <script dangerouslySetInnerHTML={{ __html: `window.__sulikoLocal=${JSON.stringify(localOffice)}` }} />
@@ -63,11 +66,11 @@ export default async function MainLayout({
             every page load (ResponsiveMainContent keeps it in sync afterwards). */}
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_WIDTH_SCRIPT }} />
         <Topbar initiallySignedIn={Boolean(userProfile)} office={office} />
-        <Sidebar initialUserProfile={userProfile} office={office?.nav ?? (locked.length > 0 ? locked : null)} currentTier={tierFromApi(userProfile?.tier) ?? tierFromOfficePlan(office?.plan)} />
+        <Sidebar initialUserProfile={userProfile} office={modules} hasOfficeSession={Boolean(office)} currentTier={tier} />
         <ResponsiveMainContent>
           {children}
         </ResponsiveMainContent>
-        <MobileBottomNav office={office} modules={office?.nav ?? (locked.length > 0 ? locked : null)} currentTier={tierFromApi(userProfile?.tier) ?? tierFromOfficePlan(office?.plan)} />
+        <MobileBottomNav office={office} modules={modules} currentTier={tier} />
       </div>
       </OfficePresenceProvider>
       <ShortcutsDialog />

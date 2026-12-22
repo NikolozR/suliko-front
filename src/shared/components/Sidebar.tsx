@@ -23,6 +23,7 @@ import {
   History,
   Briefcase,
   ClipboardList,
+  CreditCard,
   Lock,
 } from "lucide-react";
 import { useSidebarStore } from "@/shared/store/sidebarStore";
@@ -99,9 +100,12 @@ interface SidebarProps {
   initialUserProfile?: UserProfile | null;
   /**
    * The Office half of the one sidebar (shared/nav/workspace.ts): the modules
-   * this person may open, or null without an Office session.
+   * this person may open, and the locked ones above their plan. Null for a
+   * visitor.
    */
   office?: OfficeNavEntry[] | null;
+  /** Whether those come from an Office session, not from the person's tier alone. */
+  hasOfficeSession?: boolean;
   /** The person's plan, for the "Your plan" line of a locked module's explanation. */
   currentTier?: Tier;
 }
@@ -109,7 +113,7 @@ interface SidebarProps {
 /** Office's icon and colour for a module, from its own navigation. */
 const OFFICE_ITEMS = new Map(NAVIGATION.flatMap((section) => section.items).map((item) => [item.href, item]));
 
-export default function Sidebar({ initialUserProfile, office = null, currentTier = DEFAULT_TIER }: SidebarProps) {
+export default function Sidebar({ initialUserProfile, office = null, hasOfficeSession = false, currentTier = DEFAULT_TIER }: SidebarProps) {
   const pathname = usePathname();
   const { token } = useAuthStore();
   const { userProfile, setUserProfile } = useUserStore();
@@ -169,7 +173,7 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
 
   const visibleNavItems = NAV_ITEMS.filter(item => {
     // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-    if (office && office.some((entry) => !entry.locked) && item.href === '/assignments') {
+    if (hasOfficeSession && item.href === '/assignments') {
       return false;
     }
     if (item.signedOutOnly) {
@@ -187,6 +191,8 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
   const effectiveIsCollapsed = !isClient ? false : isMobile ? !mobileOpen : storeIsCollapsed;
 
   const officeHref = officeModuleHref(locale, "billing");
+  // Office's Billing is the Plans link at the foot, which is always there.
+  const modules = office?.filter((entry) => entry.href !== "billing") ?? [];
 
 
   // const renderOverlay = () => {
@@ -370,11 +376,11 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
 
           {/* The Office half: the same items, order, icons and colours as
               Office's own sidebar. Another root layout, so plain links. */}
-          {office && office.length > 0 && (
+          {modules.length > 0 && (
             <div className="pt-6">
               <div className="mx-2 mb-2 border-t border-sidebar-border" />
               <ul className="space-y-0.5">
-                {office.map(({ href, label, locked, requires }) => {
+                {modules.map(({ href, label, locked, requires }) => {
                   const item = OFFICE_ITEMS.get(href);
                   const Icon = item?.icon ?? Briefcase;
                   return (
@@ -421,15 +427,15 @@ export default function Sidebar({ initialUserProfile, office = null, currentTier
         {token && (
           <div className="shrink-0 space-y-1 border-t border-sidebar-border px-2 py-3">
             {userProfile && <SidebarBalanceCard profile={userProfile} collapsed={effectiveIsCollapsed} />}
-            {!office && <a
+            <a
               href={officeHref}
               title={effectiveIsCollapsed ? t("plans") : undefined}
               aria-label={effectiveIsCollapsed ? t("plans") : undefined}
               className={`sidebar-item group flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-3.5 text-sm font-medium transition-colors ${effectiveIsCollapsed ? "justify-center px-0" : ""}`}
             >
-              <Lock className="size-4 shrink-0" aria-hidden />
+              <CreditCard className="size-4 shrink-0" aria-hidden />
               {!effectiveIsCollapsed && <span className="truncate">{t("plans")}</span>}
-            </a>}
+            </a>
           </div>
         )}
       </aside>
