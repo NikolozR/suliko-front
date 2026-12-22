@@ -1,22 +1,23 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { NextIntlClientProvider } from "next-intl";
-import { Search } from "lucide-react";
+import { NextIntlClientProvider, useTranslations } from "next-intl";
+import { RotateCcw, Search, Sparkles } from "lucide-react";
 
+import { useTips } from "@office/features/onboarding-tips/tips-context";
 import { OrganisationSwitcher } from "@office/shared/components/shell/organisation-switcher";
 import { QuickSearch } from "@office/shared/components/shell/quick-search";
 import { Toaster } from "@office/shared/components/ui/sonner";
 import { planAllows } from "@office/shared/auth/plans";
 import type { OfficeContext } from "@/shared/nav/officeNav";
 import { officeHref } from "@/shared/nav/workspace";
+import { useWorkspaceHalf } from "@/shared/nav/WorkspaceLink";
 import { OfficeScreenBell } from "@/features/notifications/components/OfficeScreenBell";
 
 /**
- * Office's pieces of the top bar, drawn on Translate's screens so the bar is
- * the same everywhere (phase 3, one shell): the organisation switcher on the
- * left, search and notifications on the right. They are Office's own
- * components, so they get Office's messages here.
+ * Office's pieces of the one top bar, for someone signed in to Office: the
+ * organisation switcher on the left, search and notifications on the right.
+ * They are Office's own components, so they get Office's messages here.
  */
 function OfficeIntl({ office, children }: { office: OfficeContext; children: ReactNode }) {
   return (
@@ -44,6 +45,7 @@ const BAR_BUTTON =
 
 export function OfficeActionsSlot({ office }: { office: OfficeContext }) {
   const [open, setOpen] = useState(false);
+  const half = useWorkspaceHalf();
 
   // Ctrl+K / Cmd+K, as on Office's screens.
   useEffect(() => {
@@ -73,6 +75,8 @@ export function OfficeActionsSlot({ office }: { office: OfficeContext }) {
         <kbd className="hidden rounded border border-white/30 px-1.5 text-xs text-white/80 md:inline">Ctrl K</kbd>
       </button>
 
+      <TourButton />
+
       {/* The one bell: Translate's feed and, on a plan with notifications, Office's. */}
       <OfficeScreenBell
         texts={{ locale: office.notificationsLocale, messages: office.notificationsMessages }}
@@ -87,8 +91,55 @@ export function OfficeActionsSlot({ office }: { office: OfficeContext }) {
         scope={office.tenantSlug}
         translate={office.searchTexts}
       />
-      {/* The switcher reports through Office's toasts. */}
-      <Toaster richColors closeButton position="top-center" />
+      {/* The switcher reports through Office's toasts. Office's own screens
+          have them in their root layout: twice would show each toast twice. */}
+      {half === "translate" && <Toaster richColors closeButton position="top-center" />}
     </OfficeIntl>
+  );
+}
+
+/** Office's first-run tour, while there are tips left to see. Only its own screens have tips. */
+function TourButton() {
+  const t = useTranslations("tips");
+  const tips = useTips();
+  if (!tips.enabled || tips.unseen === 0 || tips.tourRunning) return null;
+  return (
+    <button type="button" onClick={tips.startTour} className={`${BAR_BUTTON} h-9 gap-1.5 px-2.5 text-sm font-medium max-lg:hidden`}>
+      <Sparkles className="size-4" aria-hidden />
+      {t("startTour")}
+    </button>
+  );
+}
+
+/** The tour and "replay tips" in the user menu. */
+export function OfficeTipsMenuItems({ office, className, onSelect }: { office: OfficeContext; className: string; onSelect: () => void }) {
+  return (
+    <OfficeIntl office={office}>
+      <TipsMenuItems className={className} onSelect={onSelect} />
+    </OfficeIntl>
+  );
+}
+
+function TipsMenuItems({ className, onSelect }: { className: string; onSelect: () => void }) {
+  const t = useTranslations("tips");
+  const tips = useTips();
+  if (!tips.enabled) return null;
+  const run = (action: () => void) => () => {
+    onSelect();
+    action();
+  };
+  return (
+    <>
+      <button type="button" onClick={run(tips.startTour)} className={className}>
+        <Sparkles className="size-4 shrink-0" aria-hidden />
+        <span className="flex-1 truncate">{t("startTour")}</span>
+      </button>
+      {tips.anySeen && (
+        <button type="button" onClick={run(tips.replay)} className={className}>
+          <RotateCcw className="size-4 shrink-0" aria-hidden />
+          <span className="flex-1 truncate">{t("replay")}</span>
+        </button>
+      )}
+    </>
   );
 }

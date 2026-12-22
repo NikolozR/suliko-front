@@ -1,11 +1,11 @@
 "use client";
-// Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
-// here: app.suliko.ge's copy is frozen.
+// Moved from Suliko Office (app.suliko.ge), then changed here (tips-context.ts).
+// Owned by suliko-front: scripts/sync-office.mjs leaves it alone.
 
 import type { TooltipRenderProps } from "react-joyride";
 import { useTranslations } from "next-intl";
 
-import { useTips } from "@office/features/onboarding-tips/tips-provider";
+import { useTips } from "@office/features/onboarding-tips/tips-context";
 
 const BRAND = "#3b59f3";
 

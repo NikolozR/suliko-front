@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Link } from "@/i18n/navigation";
 import { Plus, History, HelpCircle, User, ClipboardList, Briefcase, Lock } from "lucide-react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,6 +16,7 @@ import { COMPANY_EMAIL } from "@/shared/constants/company";
 import { DEFAULT_TIER, type Tier } from "@/shared/entitlements";
 import LockedFeatureDialog from "./LockedFeatureDialog";
 import { isAdminPath } from "@/shared/nav/admin-path";
+import { WorkspaceLink } from "@/shared/nav/WorkspaceLink";
 import { OfficeBottomBar } from "./shell/OfficeBottomBar";
 
 /** Office's icon and colour for a module, from its own navigation. */
@@ -201,7 +201,7 @@ export default function MobileBottomNav({ office = null, modules = null, current
 
   // Signed in to Office: the one phone bar, the same as on Office's screens.
   // (Without a plan there is nothing of Office's to put on it.)
-  if (office && !office.modulesLocked && token) return <OfficeBottomBar office={office} />;
+  if (office && !office.modulesLocked) return <OfficeBottomBar office={office} />;
 
   return (
     <>
@@ -221,8 +221,9 @@ export default function MobileBottomNav({ office = null, modules = null, current
           const onClick = "onClick" in rest ? rest.onClick : undefined;
           if ("primary" in rest && rest.primary) {
             return (
-              <Link
+              <WorkspaceLink
                 key={href}
+                half="translate"
                 href={href}
                 onClick={onClick}
                 aria-label={label}
@@ -230,12 +231,13 @@ export default function MobileBottomNav({ office = null, modules = null, current
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-suliko-default-color text-white shadow-float-2 transition-transform active:scale-95 motion-reduce:transition-none"
               >
                 <Icon className="h-7 w-7" aria-hidden />
-              </Link>
+              </WorkspaceLink>
             );
           }
           return (
-            <Link
+            <WorkspaceLink
               key={href}
+              half="translate"
               href={href}
               ref={(el) => {
                 itemRefs.current[href] = el;
@@ -250,7 +252,7 @@ export default function MobileBottomNav({ office = null, modules = null, current
               className={`${itemBase} ${itemTone(active)}`}
             >
               <Icon className="h-6 w-6" aria-hidden />
-            </Link>
+            </WorkspaceLink>
           );
         })}
         {officeLink}

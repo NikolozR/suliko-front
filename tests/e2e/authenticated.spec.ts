@@ -89,7 +89,7 @@ test.describe('Authenticated pages', () => {
   test('sidebar links navigate to their pages', async ({ page }) => {
     await page.goto('/en/document', { waitUntil: 'networkidle' });
     const sidebar = page.getByRole('complementary');
-    for (const [name, path] of [['Orders', '/en/orders'], ['Projects', '/en/projects']]) {
+    for (const [name, path] of [['Projects', '/en/projects'], ['My templates', '/en/templates']]) {
       await sidebar.getByRole('link', { name, exact: true }).click();
       await expect(page, name).toHaveURL(new RegExp(`${path}$`), { timeout: 15_000 });
       await expect(page.locator('body')).not.toContainText('Application error');

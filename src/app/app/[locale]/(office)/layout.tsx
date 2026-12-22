@@ -1,22 +1,19 @@
 // Moved from Suliko Office (app.suliko.ge) by scripts/sync-office.mjs. Edit it
 // here: app.suliko.ge's copy is frozen.
-import { TranslateNotificationTexts } from "@/features/notifications/components/OfficeScreenBell";
-import { translateSearchTexts } from "@/features/search/texts";
+// (Changed here since: the one shell.)
 import { translateMessages } from "@/shared/i18n/translateMessages";
+import { loadShell } from "@/shared/nav/shell";
+import { SIDEBAR_WIDTH_SCRIPT } from "@/shared/nav/sidebar-width";
 import { setRequestLocale } from "next-intl/server";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 
-import { getBillingUsage } from "@office/features/billing/api";
-import { getUnreadCount } from "@office/features/notifications/api";
 import { redirectTo } from "@office/i18n/navigation";
 import { SessionGuard } from "@office/shared/auth-ui/session-guard";
-import { planAllows } from "@office/shared/auth/plans";
 import { getSession } from "@office/shared/auth/session";
 import { signInAgain } from "@office/shared/auth/guards";
-import { sulikoSiteUrl } from "@office/shared/auth/sso";
 import { AppShell } from "@office/shared/components/shell/app-shell";
 import { FlashToast } from "@office/shared/components/shell/flash-toast";
-import type { ShellUsage } from "@office/shared/components/shell/usage-banner";
 
 /**
  * Authenticated area.
@@ -68,74 +65,33 @@ export default async function AppLayout({
     redirectTo("/welcome", locale);
   }
 
-  // The badge must never be the reason the whole app fails to render, so a
-  // failure here degrades to "no badge" rather than an error page.
-  // Skipped entirely on a plan without notifications: the endpoint refuses
-  // it by plan, and asking anyway would burn a request per page load to
-  // produce a badge the sidebar does not render.
-  let unreadCount = 0;
-  if (planAllows(session.plan, "notifications")) {
-    try {
-      unreadCount = await getUnreadCount();
-    } catch {
-      unreadCount = 0;
-    }
-  }
-
-  // This month's orders against the account's package, for the figure in the
-  // sidebar and the warning from 80 percent. Only for those who can open
-  // Billing; like the badge above, it must never be the reason the page fails.
-  let usage: ShellUsage | null = null;
-  if (session.permissions.includes("tenant.billing") && !session.modulesLocked) {
-    try {
-      const month = await getBillingUsage();
-      usage = {
-        orders: month.orders,
-        included: month.included,
-        level: month.level,
-        blocked: month.blocked,
-      };
-    } catch {
-      usage = null;
-    }
-  }
+  // The same data as on Translate's screens, so the shell cannot differ. Its
+  // figures (unread notifications, this month's orders) fall back to none.
+  const [shell, shellMessages, nonce] = await Promise.all([
+    loadShell(locale, { onOffice: true }),
+    translateMessages(locale, ["Sidebar", "Projects", "Common", "A11y", "Shortcuts", "LockedDialog"]),
+    headers().then((list) => list.get("x-nonce") ?? undefined),
+  ]);
 
   return (
-    <TranslateNotificationTexts
-      locale={locale}
-      messages={await translateMessages(locale, ["Notifications"])}
-      search={await translateSearchTexts(locale)}
-    >
-    <AppShell
-      permissions={session.permissions}
-      plan={session.plan}
-      userName={session.fullName}
-      userLogin={session.login}
-      tenantName={session.tenantName ?? session.tenantSlug ?? "Suliko"}
-      unreadCount={unreadCount}
-      usage={usage}
-      timeZone={session.timezone}
-      emailVerified={session.emailVerified}
-      organizations={session.organizations}
-      personal={session.personal}
-      tenantSlug={session.tenantSlug ?? ""}
-      tips={session.tips}
-      translateUrl={`${sulikoSiteUrl()}/${locale}/document`}
-      // What bureaus assign to a translator is shown to the person on
-      // suliko.ge, under the same sign-in; nothing in Office said so. On a
-      // personal account, which is a translator's own workspace, the
-      // sidebar links there. A bureau's staff are not offered it.
-      assignedOrdersUrl={
-        session.plan === "freelancer" ? `${sulikoSiteUrl()}/${locale}/orders` : undefined
-      }
-    >
-      {children}
-      <SessionGuard />
-      {/* Reads the address, so it needs its own boundary. */}
-      <Suspense fallback={null}>
-        <FlashToast />
-      </Suspense>
-    </AppShell>
-    </TranslateNotificationTexts>
+    <>
+      {/* The sidebar's width, from the saved setting, before the page is drawn. */}
+      <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SIDEBAR_WIDTH_SCRIPT }} />
+      <AppShell
+        // Office's messages are on the page already: AppShell puts them back in.
+        shell={{ ...shell, office: shell.office && { ...shell.office, messages: {} } }}
+        shellMessages={shellMessages}
+        timeZone={session.timezone}
+        emailVerified={session.emailVerified}
+        tips={session.tips}
+      >
+        {children}
+        <SessionGuard />
+        {/* Reads the address, so it needs its own boundary. */}
+        <Suspense fallback={null}>
+          <FlashToast />
+        </Suspense>
+      </AppShell>
+    </>
   );
 }
