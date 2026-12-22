@@ -53,7 +53,7 @@
       "none": "No other organisations",
       "personal": "Personal account",
       "inactive": "Inactive",
-      "enableConfirm": "Enable your personal account? It is your own workspace on the Freelancer plan, separate from every organisation.",
+      "enableConfirm": "Enable your personal account? It is your own workspace, separate from every organisation.",
       "createBureau": "Create a bureau",
       "createBureauHint": "A new translation bureau, with you as its owner.",
       "createBureauSubmit": "Create bureau"
@@ -442,7 +442,7 @@
       "personalHeading": "Your own",
       "personal": "Personal account",
       "personalActive": "Your own workspace",
-      "personalInactiveHint": "Not enabled yet. Choosing it creates your own workspace on the Freelancer plan.",
+      "personalInactiveHint": "Not enabled yet. Choosing it creates your own workspace.",
       "inactive": "Inactive",
       "organizations": "Organisations",
       "noOrganizations": "You don't belong to any organisation yet. When one invites you, it appears here. You can also create your own bureau below.",

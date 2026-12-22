@@ -11,7 +11,7 @@ import { InlineStatusSelect } from "@office/features/orders/components/inline-st
 import type { OrderSummary } from "@office/features/orders/types";
 import { PaidIcon, PaidLegend } from "@office/features/orders/components/paid-icon";
 import { Link } from "@office/i18n/navigation";
-import { requirePermission } from "@office/shared/auth/guards";
+import { requirePermission, requireSession } from "@office/shared/auth/guards";
 import { Can } from "@office/shared/components/can";
 import { ApiUnavailable } from "@office/shared/components/data/api-unavailable";
 import { ExportButton } from "@office/shared/components/data/export-button";
@@ -139,7 +139,13 @@ function DueDate({
 export default async function OrdersPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requirePermission("orders.read", locale);
+  const query = await searchParams;
+  // What bureaus assign to a translator is theirs on every plan; only the
+  // office's own orders are part of the Orders module.
+  const bureausView = one(query.view) === "bureaus";
+  const session = bureausView
+    ? await requireSession(locale)
+    : await requirePermission("orders.read", locale);
 
   const t = await getTranslations("nav");
   const to = await getTranslations("orders");
@@ -147,7 +153,6 @@ export default async function OrdersPage({ params, searchParams }: PageProps) {
   const tc = await getTranslations("common");
   const ts = await getTranslations("statuses");
   const tt = await getTranslations("enums.clientType");
-  const query = await searchParams;
 
   // One Orders: this office's own, and (a second view) the ones translation
   // bureaus have assigned to this person, which used to be Translate's
@@ -163,11 +168,11 @@ export default async function OrdersPage({ params, searchParams }: PageProps) {
       />
     </NextIntlClientProvider>
   );
-  if (one(query.view) === "bureaus") {
+  if (bureausView) {
     return (
       <>
         <PageHeader {...sectionMark("translations")} title={t("translations")} />
-        {sourceSwitch("bureaus")}
+        {session.permissions.includes("orders.read") && sourceSwitch("bureaus")}
         <NextIntlClientProvider locale={locale} messages={translateMessages}>
           <div className="max-w-3xl">
             <AssignmentsList />

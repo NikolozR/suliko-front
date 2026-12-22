@@ -50,7 +50,7 @@ import { listTranslators } from "@office/features/translators/api";
 import { getInvoiceReadiness } from "@office/features/settings/companies";
 import type { InvoiceReadiness } from "@office/features/settings/company-types";
 import { Link } from "@office/i18n/navigation";
-import { requireSession } from "@office/shared/auth/guards";
+import { requireModule } from "@office/shared/auth/guards";
 import { sulikoSiteUrl } from "@office/shared/auth/sso";
 import type { Permission } from "@office/shared/auth/permissions";
 import { planAllows } from "@office/shared/auth/plans";
@@ -123,7 +123,7 @@ export default async function OrderDetailPage({
   if (!/^\d{1,10}$/.test(id)) notFound();
   const orderId = Number(id);
 
-  const session = await requireSession(locale);
+  const session = await requireModule("translations", locale);
   const can = (permission: Permission) => session.permissions.includes(permission);
   // A freelancer's plan has no translators — they ARE the translator — so
   // the column would read "Unassigned" on every row forever.

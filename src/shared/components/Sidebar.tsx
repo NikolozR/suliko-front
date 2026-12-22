@@ -172,8 +172,8 @@ export default function Sidebar({ initialUserProfile, office = null, hasOfficeSe
   };
 
   const visibleNavItems = NAV_ITEMS.filter(item => {
-    // Signed in to Office, bureau assignments are Orders' "From bureaus" view.
-    if (hasOfficeSession && item.href === '/assignments') {
+    // With Office's Orders, bureau assignments are its "From bureaus" view.
+    if (hasOfficeSession && office?.some((entry) => entry.href === "translations" && !entry.locked) && item.href === '/assignments') {
       return false;
     }
     if (item.signedOutOnly) {

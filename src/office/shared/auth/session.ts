@@ -2,6 +2,7 @@
 // here: app.suliko.ge's copy is frozen.
 import "server-only";
 
+import { cookies } from "next/headers";
 import { cache } from "react";
 
 import type { OrgChoice } from "@office/shared/auth/actions";
@@ -10,6 +11,16 @@ import type { Permission, Role } from "@office/shared/auth/permissions";
 import { type Plan, toPlan } from "@office/shared/auth/plans";
 import { api, ApiError } from "@office/shared/lib/api";
 import { DEFAULT_TIMEZONE } from "@office/shared/lib/dates";
+import {
+  featureOfPermission,
+  hasNoModules,
+  personalWorkspaceTier,
+  tierFromOfficePlan,
+  TIER_SOURCE,
+  type Tier,
+} from "@/shared/entitlements";
+import { RENEWED_COOKIE } from "@office/shared/auth/renew";
+import { readSulikoTier } from "@office/shared/auth/suliko-tier";
 
 /**
  * Session access for Server Components.
@@ -52,6 +63,24 @@ export interface Session {
    * no permission guards, and for the onboarding and upgrade copy.
    */
   plan: Plan;
+  /**
+   * The tier this workspace works on: a bureau's from its plan, a personal
+   * workspace's from the person's own suliko.ge tier (`personalWorkspaceTier`).
+   */
+  tier: Tier;
+  /**
+   * A personal workspace whose owner has no plan with Office modules (pay as
+   * you go, Starter). `permissions` is then already without the modules', so
+   * only the screens no permission guards need to ask (`requireModule`).
+   */
+  modulesLocked: boolean;
+  /**
+   * The tier could not be read because the suliko.ge access token has run out,
+   * and renewing it has not been tried. Office's plan stands in meanwhile (a
+   * search or a download from an open page); a page load goes through
+   * `requireSession`, which renews it before showing anything.
+   */
+  tierStale: boolean;
   /** True while the tenant has signed up but not chosen a plan. */
   onboardingRequired: boolean;
   /**
@@ -148,6 +177,25 @@ function withImpliedInvite(permissions: Permission[]): Permission[] {
   return permissions;
 }
 
+/** The tier of the workspace this session is in. See `Session.tier`. */
+async function workspaceTier(
+  data: SessionResponse,
+  plan: Plan,
+): Promise<{ tier: Tier; tierStale: boolean }> {
+  const onPersonal =
+    !!data.tenant_slug &&
+    (data.personal?.tenant_slug === data.tenant_slug ||
+      (data.organizations ?? []).some((o) => o.is_personal && o.tenant_slug === data.tenant_slug));
+  if (!onPersonal || TIER_SOURCE === "office") {
+    return { tier: tierFromOfficePlan(plan), tierStale: false };
+  }
+  const reading = await readSulikoTier();
+  if (reading === "signedOut" && !(await cookies()).has(RENEWED_COOKIE)) {
+    return { tier: tierFromOfficePlan(plan), tierStale: true };
+  }
+  return { tier: personalWorkspaceTier(reading, plan), tierStale: false };
+}
+
 /**
  * The current session, or null when signed out or expired.
  *
@@ -164,6 +212,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   try {
     const data = await api<SessionResponse>("/api/v1/auth/session");
+    const plan = toPlan(data.plan);
+    const { tier, tierStale } = await workspaceTier(data, plan);
+    const modulesLocked = hasNoModules(tier);
+    const permissions = withImpliedInvite(data.permissions as Permission[]);
     return {
       userId: data.user_id,
       username: data.username,
@@ -172,11 +224,16 @@ export const getSession = cache(async (): Promise<Session | null> => {
       login: data.login ?? data.email ?? data.username,
       passwordManaged: data.password_managed_externally ?? false,
       role: data.role as Role,
-      permissions: withImpliedInvite(data.permissions as Permission[]),
+      permissions: modulesLocked
+        ? permissions.filter((permission) => !featureOfPermission(permission))
+        : permissions,
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
       tenantSlug: data.tenant_slug,
-      plan: toPlan(data.plan),
+      plan,
+      tier,
+      modulesLocked,
+      tierStale,
       onboardingRequired: data.onboarding_required ?? false,
       mustChangePassword: data.must_change_password ?? false,
       mfaSatisfied: data.mfa_satisfied,

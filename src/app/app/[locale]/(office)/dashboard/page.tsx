@@ -26,7 +26,7 @@ import type { OrderPage } from "@office/features/orders/types";
 import { getDashboard, type DashboardSummary, type StatusCount } from "@office/features/reports/api";
 import { Link } from "@office/i18n/navigation";
 import { Can } from "@office/shared/components/can";
-import { requireSession } from "@office/shared/auth/guards";
+import { requireModule } from "@office/shared/auth/guards";
 import { ApiUnavailable, ApiUnavailableInline } from "@office/shared/components/data/api-unavailable";
 import { PageHeader } from "@office/shared/components/page-header";
 import { StatusBadge } from "@office/shared/components/status-badge";
@@ -56,7 +56,7 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await requireSession(locale);
+  const session = await requireModule("dashboard", locale);
   const t = await getTranslations("dashboard");
   const tInvoice = await getTranslations("invoice");
 
