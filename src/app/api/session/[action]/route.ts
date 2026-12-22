@@ -182,7 +182,8 @@ export async function GET(
   { params }: { params: Promise<{ action: string }> },
 ): Promise<NextResponse> {
   const { action } = await params;
-  if (action !== "office") return NextResponse.json({ error: "not_found" }, { status: 404 });
+  // Everything else here is POST only.
+  if (action !== "office") return new NextResponse(null, { status: 405, headers: { Allow: "POST" } });
 
   const back = new URLSearchParams({ renewed: "1" });
   for (const name of ["locale", "next"]) {
