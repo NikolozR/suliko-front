@@ -74,7 +74,7 @@ export default defineConfig({
     {
       name: 'api',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /api\.spec\.ts/,
+      testMatch: /[\\/]api\.spec\.ts/, // not site-api or notary-api: those are public
     },
 
     // Authenticated user pages — needs the auth backend + a valid test account.
