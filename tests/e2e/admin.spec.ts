@@ -27,7 +27,11 @@ test.describe('Admin dashboard', () => {
   test('/en/admin/users — a page of users, searched on the server', async ({ page }) => {
     await page.goto('/en/admin/users', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 20_000 });
+    // Say what the page showed instead (an API error, still loading) when no rows appear.
+    await page.locator('table tbody tr').first().waitFor({ timeout: 20_000 }).catch(async () => {
+      const shown = await page.getByRole('main').innerText().catch(() => '(no main)');
+      throw new Error(`No users table at ${page.url()}. The page shows:\n${shown.slice(0, 600)}`);
+    });
   });
 
   test('Ctrl K opens the console search', async ({ page }) => {

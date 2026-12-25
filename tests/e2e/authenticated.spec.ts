@@ -7,7 +7,8 @@ test.describe('Authenticated pages', () => {
 
   test('/en/document — upload area and sidebar are shown', async ({ page }) => {
     await page.goto('/en/document', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('complementary')).toBeVisible({ timeout: 15_000 });
+    // The page has two <aside>s; the first is the app's sidebar.
+    await expect(page.getByRole('complementary').first()).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('input[type="file"]').first()).toBeAttached({ timeout: 15_000 });
     await expect(page.locator('body')).not.toContainText('Application error');
   });
