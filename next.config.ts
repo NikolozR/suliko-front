@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   webpack: (config) => {
     config.resolve.alias.canvas = false;
+    // Syncfusion 36.1: the module-by-module build of this package has a circular
+    // import that crashes the Word editor on load ("Object prototype may only be
+    // an Object or null"). Its one-file build declares classes in order.
+    config.resolve.alias["@syncfusion/ej2-docx$"] = "@syncfusion/ej2-docx/dist/es6/ej2-docx.es2015.js";
     return config;
   },
   // Blog covers and images are served by the API (/api/files/{id}).
