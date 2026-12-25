@@ -5,21 +5,12 @@ test.use({ storageState: 'playwright/.auth/user.json' });
 
 test.describe('Authenticated pages', () => {
 
-  test('/en/document — upload area is visible', async ({ page }) => {
+  test('/en/document — upload area and sidebar are shown', async ({ page }) => {
     await page.goto('/en/document', { waitUntil: 'domcontentloaded' });
+    // The page has two <aside>s; the first is the app's sidebar.
+    await expect(page.getByRole('complementary').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('input[type="file"]').first()).toBeAttached({ timeout: 15_000 });
     await expect(page.locator('body')).not.toContainText('Application error');
-    // DocumentTranslationPage renders a file input or a drop zone
-    await expect(
-      page.locator('input[type="file"], [data-testid="upload-zone"], label[for]').first()
-    ).toBeAttached({ timeout: 15_000 });
-  });
-
-  test('/en/document — sidebar is visible', async ({ page }) => {
-    await page.goto('/en/document', { waitUntil: 'domcontentloaded' });
-    // Sidebar renders navigation links in the main app layout
-    await expect(
-      page.locator('nav, aside, [data-testid="sidebar"]').first()
-    ).toBeVisible({ timeout: 10_000 });
   });
 
   test('/en/text — text input area is visible', async ({ page }) => {
@@ -30,19 +21,14 @@ test.describe('Authenticated pages', () => {
     ).toBeVisible({ timeout: 10_000 });
   });
 
-  test('/en/projects — heading is visible', async ({ page }) => {
+  test('/en/projects — heading and project list or empty state', async ({ page }) => {
     await page.goto('/en/projects', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).not.toContainText('Application error');
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 10_000 });
-  });
-
-  test('/en/projects — shows project list or empty state', async ({ page }) => {
-    await page.goto('/en/projects', { waitUntil: 'domcontentloaded' });
-    // Either project cards or the empty state "+" icon renders. Scoped to <main>:
-    // the first svg in the page is a hidden one in the sidebar.
+    // Scoped to <main>: the first svg in the page is a hidden one in the sidebar.
     await expect(
       page.getByRole('main').locator('[class*="card"], [class*="Card"], svg').first()
     ).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('body')).not.toContainText('Application error');
   });
 
   test('/en/profile — loads without error', async ({ page }) => {
@@ -74,16 +60,18 @@ test.describe('Authenticated pages', () => {
     ).toBeVisible({ timeout: 10_000 });
   });
 
-  test('/en/orders — loads without error', async ({ page }) => {
-    await page.goto('/en/orders', { waitUntil: 'domcontentloaded' });
+  // Bureau assignments moved here from /orders, which is Office's order list now.
+  test('/en/assignments — loads without error', async ({ page }) => {
+    await page.goto('/en/assignments', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('main')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('body')).not.toContainText('Application error');
-    await expect(page).toHaveURL(/\/en\/orders/);
+    await expect(page).toHaveURL(/\/en\/assignments/);
   });
 
-  test('/en/history — redirects to the projects page', async ({ page }) => {
+  test('/en/history — lists past translations', async ({ page }) => {
     await page.goto('/en/history', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/en\/projects/, { timeout: 15_000 });
+    await expect(page.getByRole('main').locator('h1')).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/history/);
   });
 
   test('sidebar links navigate to their pages', async ({ page }) => {

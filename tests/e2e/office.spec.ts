@@ -13,22 +13,20 @@ import { test, expect } from '@playwright/test';
  * (/office, /translate and /tms before them) lead to it, temporarily.
  */
 test.describe('The old Suliko Office address', () => {
-  for (const old of ['office', 'translate', 'tms']) {
+  test('every old address redirects, temporarily, to its own language', async ({ request }) => {
     for (const locale of ['en', 'ka']) {
-      test(`/${locale}/${old} redirects to the landing page`, async ({ page }) => {
-        const response = await page.goto(`/${locale}/${old}`, { waitUntil: 'domcontentloaded' });
-        expect(response?.request().redirectedFrom()?.url()).toMatch(new RegExp(`/${locale}/${old}$`));
-        await expect(page).toHaveURL(new RegExp(`/${locale}$`));
-        await expect(page.locator('h1').first()).toBeVisible();
-        await expect(page.locator('body')).not.toContainText('Application error');
-      });
+      for (const old of ['office', 'translate', 'tms']) {
+        const res = await request.get(`/${locale}/${old}`, { maxRedirects: 0 });
+        expect(res.status(), `/${locale}/${old}`).toBe(307);
+        expect(new URL(res.headers()['location'], 'http://x').pathname, `/${locale}/${old}`).toBe(`/${locale}`);
+      }
     }
-  }
+  });
 
-  test('the redirect is temporary', async ({ request }) => {
-    const res = await request.get('/en/office', { maxRedirects: 0 });
-    expect(res.status()).toBe(307);
-    expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/en');
+  test('a browser following it lands on the working landing page', async ({ page }) => {
+    await page.goto('/en/office', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator('h1').first()).toBeVisible();
   });
 
   test('the landing page no longer names Suliko Office', async ({ page }) => {

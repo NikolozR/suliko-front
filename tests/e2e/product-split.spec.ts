@@ -40,14 +40,6 @@ test.describe('One Suliko landing', () => {
     expect(location.searchParams.get('fbclid')).toBe('abc123');
   });
 
-  test('the old product addresses lead to the one landing page, temporarily', async ({ request }) => {
-    for (const path of ['/en/office', '/en/translate', '/en/tms', '/ka/office']) {
-      const res = await request.get(path, { maxRedirects: 0 });
-      expect(res.status(), path).toBe(307);
-      expect(new URL(res.headers()['location'], 'http://x').pathname, path).toMatch(/^\/(en|ka)$/);
-    }
-  });
-
   test('the landing page has one tier table: the gift pages and four plans', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
