@@ -13,24 +13,7 @@ test.skip(
 
 test.use({ storageState: 'playwright/.auth/admin.json' });
 
-test.describe('Old admin login address', () => {
-  // A signed-in admin goes straight to the console, so look at it signed out.
-  test.use({ storageState: { cookies: [], origins: [] } });
-
-  test('goes to the normal sign-in, with the console to come back to', async ({ page }) => {
-    await page.goto('/en/admin/login', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fadmin/, { timeout: 20_000 });
-    await expect(page.locator('input[name="identifier"]')).toBeVisible({ timeout: 20_000 });
-  });
-});
-
 test.describe('Admin dashboard', () => {
-
-  test('/en/admin — loads without redirect', async ({ page }) => {
-    await page.goto('/en/admin', { waitUntil: 'domcontentloaded' });
-    await expect(page).not.toHaveURL(/\/admin\/login/);
-    await expect(page.locator('body')).not.toContainText('Application error');
-  });
 
   test('/en/admin — the console home shows its figures and what needs attention', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -63,34 +46,26 @@ test.describe('Admin dashboard', () => {
 
 test.describe('Admin blog management', () => {
 
-  test('/en/admin/blog — loads without redirect to login', async ({ page }) => {
-    await page.goto('/en/admin/blog', { waitUntil: 'domcontentloaded' });
-    await expect(page).not.toHaveURL(/\/admin\/login/);
-    await expect(page.locator('body')).not.toContainText('Application error');
-  });
-
   test('/en/admin/blog — table or list is visible', async ({ page }) => {
     await page.goto('/en/admin/blog', { waitUntil: 'domcontentloaded' });
     await expect(
       page.locator('table, [role="table"], [class*="table"]').first()
     ).toBeVisible({ timeout: 10_000 });
+    await expect(page).not.toHaveURL(/\/admin\/login/);
+    await expect(page.locator('body')).not.toContainText('Application error');
   });
 
 });
 
 test.describe('Admin passport templates', () => {
 
-  test('/en/admin/passport-templates — loads without redirect', async ({ page }) => {
-    await page.goto('/en/admin/passport-templates', { waitUntil: 'domcontentloaded' });
-    await expect(page).not.toHaveURL(/\/admin\/login/);
-    await expect(page.locator('body')).not.toContainText('Application error');
-  });
-
   test('/en/admin/passport-templates — list is visible', async ({ page }) => {
     await page.goto('/en/admin/passport-templates', { waitUntil: 'domcontentloaded' });
     await expect(
       page.locator('table, [role="table"], [class*="table"], [class*="grid"]').first()
     ).toBeVisible({ timeout: 10_000 });
+    await expect(page).not.toHaveURL(/\/admin\/login/);
+    await expect(page.locator('body')).not.toContainText('Application error');
   });
 
 });

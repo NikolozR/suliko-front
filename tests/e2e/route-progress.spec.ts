@@ -33,7 +33,7 @@ async function startProgressAfterHydration(page: import('@playwright/test').Page
 
 test.describe('route transition progress bar', () => {
   test('always resolves, even when no navigation follows', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/en');
 
     // Announce a navigation that will never happen — the exact situation that
     // used to hang the old bar at 90% permanently.
@@ -47,7 +47,7 @@ test.describe('route transition progress bar', () => {
     // Hydration poll + the component's own 8s bailout + the fade-out all have
     // to fit inside one test.
     test.setTimeout(60_000);
-    await page.goto('/');
+    await page.goto('/en');
 
     await startProgressAfterHydration(page);
 
@@ -75,7 +75,7 @@ test.describe('route transition progress bar', () => {
   });
 
   test('does not flash for a link pointing at the current URL', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/en');
 
     // A same-URL anchor is not a navigation. The old handler started the bar
     // anyway and nothing was ever going to finish it.
@@ -93,7 +93,7 @@ test.describe('route transition progress bar', () => {
   });
 
   test('does not flash on a modified click that opens a new tab', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/en');
 
     await page.evaluate(() => {
       const a = document.createElement('a');

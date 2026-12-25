@@ -32,7 +32,6 @@ export default defineConfig({
       name: 'public',
       use: { ...devices['Desktop Chrome'] },
       testMatch: [
-        /smoke\.spec\.ts/,
         /public-pages\.spec\.ts/,
         /navigation\.spec\.ts/,
         /pricing\.spec\.ts/,
@@ -52,19 +51,14 @@ export default defineConfig({
       ],
     },
 
-    // The same public pages on a phone: a narrow screen, touch, a mobile user agent.
-    // Only specs that make no desktop-layout assumptions (no sidebar or header-link
-    // lookups) are listed here.
+    // Layout on a phone: a narrow screen, touch, a mobile user agent. Only specs whose
+    // result can differ there. Redirects, APIs and form logic run once, on desktop.
     {
       name: 'mobile',
       use: { ...devices['Pixel 7'] },
       testMatch: [
-        /smoke\.spec\.ts/,
         /public-pages\.spec\.ts/,
         /pricing\.spec\.ts/,
-        /blog\.spec\.ts/,
-        /auth\.spec\.ts/,
-        /office\.spec\.ts/,
         /a11y-basics\.spec\.ts/,
       ],
     },

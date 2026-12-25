@@ -1,4 +1,3 @@
-import { isProduction } from './helpers/environment';
 import { test, expect, type Page } from '@playwright/test';
 
 // The inline validation messages under the fields (zod, client-side).
@@ -28,7 +27,7 @@ test.describe('Sign-in form validation', () => {
   test('invalid phone format is rejected before any request is made', async ({ page }) => {
     let loginCalls = 0;
     page.on('request', (req) => {
-      if (req.url().includes('/api/session/login')) loginCalls++;
+      if (/\/api\/(session\/login|Auth\/login-with-phone)/.test(req.url())) loginCalls++;
     });
     await page.locator('input[name="identifier"]').fill('123');
     await page.locator('input[name="password"]').fill('whatever-123');
@@ -37,23 +36,21 @@ test.describe('Sign-in form validation', () => {
     expect(loginCalls).toBe(0);
   });
 
-  test('wrong credentials show an error and leave the visitor signed out', async ({ page, baseURL }) => {
+  test('wrong credentials show an error and leave the visitor signed out', async ({ page }) => {
     // The backend's answer is stubbed: a live login from a CI runner depends on the
     // backend's latency and on its own throttling, which is not what is under test.
+    // Web sessions (production) sign in through this site; previews call the API directly.
     let loginCalls = 0;
-    await page.route('**/api/session/login', async (route) => {
-      loginCalls++;
-      await route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"invalid_credentials"}' });
-    });
+    for (const url of ['**/api/session/login', '**/api/Auth/login-with-phone']) {
+      await page.route(url, async (route) => {
+        loginCalls++;
+        await route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"invalid_credentials"}' });
+      });
+    }
 
     await page.locator('input[name="identifier"]').fill('500000001');
     await page.locator('input[name="password"]').fill('Not-The-Password-1');
     await page.locator('button[type="submit"]').first().click();
-
-    // Web sessions are switched on by a production-only setting. Without it the form
-    // signs in directly and never calls /api/session/login, so there is nothing to stub.
-    await page.waitForTimeout(3_000);
-    test.skip(loginCalls === 0 && !isProduction(baseURL), 'web sessions are off on preview deployments');
 
     await expect(formAlert(page)).toBeVisible({ timeout: 10_000 });
     expect(loginCalls).toBe(1);

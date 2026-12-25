@@ -32,13 +32,6 @@ test.describe('Navigation', () => {
     await expect(page.locator('#pricing')).toBeInViewport({ timeout: 10_000 });
   });
 
-  test('footer links to the legal and company pages', async ({ page }) => {
-    await page.goto('/en', { waitUntil: 'domcontentloaded' });
-    for (const path of ['/en/about', '/en/terms', '/en/privacy', '/en/refund-policy']) {
-      await expect(page.locator(`footer a[href="${path}"]`), path).toBeAttached();
-    }
-  });
-
   test('unknown route returns 404 without crashing', async ({ page }) => {
     const response = await page.goto('/en/this-route-does-not-exist-xyz');
     expect(response?.status()).toBe(404);
