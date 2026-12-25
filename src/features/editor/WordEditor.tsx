@@ -1,6 +1,6 @@
 "use client";
 
-import { registerLicense } from "@syncfusion/ej2-base";
+import { registerLicense, Telemetry } from "@syncfusion/ej2-base";
 import {
   type DocumentEditor,
   DocumentEditorContainerComponent,
@@ -58,11 +58,13 @@ import "@syncfusion/ej2-fluent2-theme/styles/document-editor/document-editor.css
 import "@syncfusion/ej2-fluent2-theme/styles/document-editor-container/document-editor-container.css";
 
 // The licence key is version-specific (it must be for the major version
-// installed, 35) and is meant to be in the browser's code: it is a public
+// installed, 36) and is meant to be in the browser's code: it is a public
 // build-time setting, not a secret. Without one the editor runs in evaluation
 // mode and says so on the page.
 const licenseKey = process.env.NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY;
 if (licenseKey) registerLicense(licenseKey);
+// Since 36.1 the editor reports usage to Syncfusion unless it is told not to.
+Telemetry.disable();
 
 // The short toolbar for the editor beside the original, the ribbon for the full page.
 DocumentEditorContainerComponent.Inject(Toolbar, Ribbon);
