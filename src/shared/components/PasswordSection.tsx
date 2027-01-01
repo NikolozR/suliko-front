@@ -30,21 +30,11 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
         control={form.control}
         name="password"
         render={({ field }) => (
-          <FormItem>
-            {/* Label row — Forgot password link sits inline on the right (login only) */}
-            <div className="flex items-center justify-between">
+          <FormItem className="relative">
+            <div className="flex min-h-4 items-center">
               <FormLabel className="font-semibold dark:text-white">
                 {t("password")} <span className="text-red-700 dark:text-red-400">*</span>
               </FormLabel>
-              {isLoginMode && onForgotPassword && (
-                <button
-                  type="button"
-                  onClick={onForgotPassword}
-                  className="-my-2 py-2 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 text-xs font-medium text-accent-text dark:text-blue-300 hover:underline cursor-pointer"
-                >
-                  {t("forgotPassword")}
-                </button>
-              )}
             </div>
             {/* The rules come before the box, so they are known before anyone types. */}
             {!isLoginMode && <PasswordRequirements value={passwordValue} rules={rules} />}
@@ -74,6 +64,17 @@ const PasswordSection = ({ form, isLoginMode, onForgotPassword }: PasswordSectio
                 </button>
               </div>
             <FormMessage />
+            {/* After the input in the page, so Tab goes from the login field to the
+                password; drawn on the label row, to the right. */}
+            {isLoginMode && onForgotPassword && (
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                className="absolute right-0 top-0 -my-2 py-2 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 text-xs font-medium text-accent-text dark:text-blue-300 hover:underline cursor-pointer"
+              >
+                {t("forgotPassword")}
+              </button>
+            )}
           </FormItem>
         )}
       />
