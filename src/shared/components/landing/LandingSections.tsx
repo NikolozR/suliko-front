@@ -13,6 +13,7 @@ import {
   COMPANY_PHONE,
   COMPANY_PHONE_DISPLAY,
 } from "@/shared/constants/company";
+import CopyrightNotice from "../CopyrightNotice";
 import LandingCompare from "./LandingCompare";
 import LandingApiCode from "./LandingApiCode";
 import LandingCountUp from "./LandingCountUp";
@@ -533,7 +534,7 @@ export function LandingFooter() {
           </div>
         </dl>
         <div className="fb">
-          <span>{t("copyright")}</span>
+          <span><CopyrightNotice namespace="Landing.footer" /></span>
           <span>{ka ? "suliko.ge" : "suliko.ai"}</span>
         </div>
       </div>

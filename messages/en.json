@@ -1543,7 +1543,7 @@
       "error": "❌ Failed to subscribe. Please try again."
     },
     "bottom": {
-      "copyright": "© 2026 Suliko. All rights reserved."
+      "copyright": "© {year} Suliko. All rights reserved."
     },
     "notary": "Notarized translation"
   },
@@ -3097,7 +3097,7 @@
       "coAddr": "Registered address",
       "coMail": "Email",
       "coPhone": "Phone",
-      "copyright": "© 2026 Suliko. All rights reserved."
+      "copyright": "© {year} Suliko. All rights reserved."
     }
   }
 }

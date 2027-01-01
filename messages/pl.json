@@ -1543,7 +1543,7 @@
       "error": "❌ Nie udało się zasubskrybować. Spróbuj ponownie."
     },
     "bottom": {
-      "copyright": "© 2026 Suliko. Wszystkie prawa zastrzeżone."
+      "copyright": "© {year} Suliko. Wszystkie prawa zastrzeżone."
     },
     "notary": "Tłumaczenie notarialne"
   },
@@ -3091,7 +3091,7 @@
       "coAddr": "Registered address",
       "coMail": "Email",
       "coPhone": "Phone",
-      "copyright": "© 2026 Suliko. All rights reserved."
+      "copyright": "© {year} Suliko. All rights reserved."
     }
   }
 }
