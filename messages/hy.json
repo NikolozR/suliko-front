@@ -1543,7 +1543,7 @@
       "error": "❌ Բաժանորդագրվել չհաջողվեց։ Խնդրում ենք փորձել կրկին։"
     },
     "bottom": {
-      "copyright": "© 2026 Suliko։ Բոլոր իրավունքները պաշտպանված են։"
+      "copyright": "© {year} Suliko։ Բոլոր իրավունքները պաշտպանված են։"
     },
     "notary": "Նոտարական վավերացմամբ թարգմանություն"
   },
@@ -2651,7 +2651,7 @@
       "privacy": "Գաղտնիություն",
       "terms": "Պայմաններ",
       "refund": "Գումարի վերադարձի քաղաքականություն",
-      "copyright": "© 2026 Suliko։ Բոլոր իրավունքները պաշտպանված են։",
+      "copyright": "© {year} Suliko։ Բոլոր իրավունքները պաշտպանված են։",
       "inOnePlace": "Թարգմանություն և Suliko՝ մեկ տեղում։"
     }
   },
@@ -3198,7 +3198,7 @@
       "coAddr": "Registered address",
       "coMail": "Email",
       "coPhone": "Phone",
-      "copyright": "© 2026 Suliko. All rights reserved."
+      "copyright": "© {year} Suliko. All rights reserved."
     }
   }
 }

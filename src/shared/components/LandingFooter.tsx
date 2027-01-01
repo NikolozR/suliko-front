@@ -7,6 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import { NOTARY_PHONE_DISPLAY } from "@/shared/constants/notary";
 import { BOOK_DEMO_URL } from "@/shared/constants/booking";
+import CopyrightNotice from "@/shared/components/CopyrightNotice";
 import CompanyLegalInfo from "@/shared/components/CompanyLegalInfo";
 import { COMPANY_ADDRESS_EN, COMPANY_ADDRESS_KA } from "@/shared/constants/company";
 
@@ -173,7 +174,7 @@ export default function LandingFooter() {
         {/* Bottom bar */}
         <div className="flex flex-col gap-3 border-t border-border py-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm text-muted-foreground">{t("bottom.copyright")}</p>
+            <p className="text-sm text-muted-foreground"><CopyrightNotice namespace="LandingFooter.bottom" /></p>
             <CompanyLegalInfo />
           </div>
           {/* The documents a card processor checks before lifting a merchant limit. */}

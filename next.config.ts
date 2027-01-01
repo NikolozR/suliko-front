@@ -13,6 +13,8 @@ const withNextIntl = createNextIntlPlugin();
 const api = new URL(API_BASE_URL);
 
 const nextConfig: NextConfig = {
+  // The year the static pages are built in, for the footer copyright line.
+  env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   // Page title, description and canonical go in the <head> of the first chunk for
   // every visitor. Streamed metadata arrived ~100 KB into the document, where
   // PageSpeed and some crawlers do not see it.
